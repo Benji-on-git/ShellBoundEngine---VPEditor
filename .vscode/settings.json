@@ -24,30 +24,6 @@
     "gitDecoration.ignoredResourceForeground": "#808080"
   },
 
-  // Force class names to white (semantic tokens)
-  "editor.semanticTokenColorCustomizations": {
-    "enabled": true,
-    "rules": {
-      "class": "#FFFFFF",
-      "class.declaration": "#FFFFFF",
-      "type": "#FFFFFF"
-    }
-  },
-
-  // Fallback for themes using TextMate tokens
-  "editor.tokenColorCustomizations": {
-    "textMateRules": [
-      {
-        "scope": [
-          "entity.name.type.class",
-          "entity.name.type",
-          "support.class"
-        ],
-        "settings": { "foreground": "#FFFFFF" }
-      }
-    ]
-  },
-
   // Java UX (optional, non-visual)
   "java.inlayHints.parameterNames.enabled": "all",
   "java.referencesCodeLens.enabled": true,
@@ -55,5 +31,5 @@
   "java.configuration.checkProjectSettingsExclusions": false,
 
   // Slightly wider SCM gutter markers
-  "scm.diffDecorationsGutterWidth": 6
+  "scm.diffDecorationsGutterWidth": 5
 }
