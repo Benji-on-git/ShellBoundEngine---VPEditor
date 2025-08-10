@@ -1,0 +1,4 @@
+git rm -r --cached .vscode .vs bin out target build
+git add .gitignore
+git commit -m "Add .gitignore and remove ignored files from tracking"
+git push
