@@ -1,0 +1,52 @@
+package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbconfiglogic;
+
+import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbconfigdata.SBConfigLoaderData;
+import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbjsonlogic.SBJsonObjectLogic;
+import com.daddyzilla.sbengine.sbcore.sbtools.sbutils.SBJsonUtils;
+
+import java.io.InputStream;
+
+public class SBConfigLoaderLogic {
+
+    private final SBConfigLoaderData data;
+
+    public SBConfigLoaderLogic(SBConfigLoaderData data) {
+        this.data = data;
+    }
+
+    public SBConfigLogic load() {
+        return new SBConfigLogic(new com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbconfigdata.SBConfigData(data.getFile()));
+    }
+
+    public SBConfigLogic loadWithDefaults() {
+        SBConfigLogic configLogic = load();
+        InputStream defaultStream = data.getDefaultStream();
+
+        if (defaultStream == null) return configLogic;
+
+        try {
+            SBJsonObjectLogic defaults = SBJsonUtils.readJson(defaultStream);
+            mergeDefaults(configLogic.getRootLogic(), defaults);
+            configLogic.save();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return configLogic;
+    }
+
+        private void mergeDefaults(SBJsonObjectLogic target, SBJsonObjectLogic defaults) {
+        for (String key : defaults.keySet()) {
+            if (!target.has(key)) {
+                target.add(key, defaults.get(key));
+            } else {
+                var targetValue = target.get(key);
+                var defaultValue = defaults.get(key);
+                if (targetValue != null && defaultValue != null &&
+                    targetValue.isObject() && defaultValue.isObject()) {
+                    mergeDefaults(targetValue.getAsSBJsonObject(), defaultValue.getAsSBJsonObject());
+                }
+            }
+        }
+    }
+}

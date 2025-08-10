@@ -1,0 +1,128 @@
+package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.nbttagslogic;
+
+import com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver;
+import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.nbttagsdata.LongArrayTagData;
+import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbjsondata.*;
+import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbjsonlogic.SBJsonObjectLogic;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryInterface.NBTTagInterface;
+import com.daddyzilla.sbengine.sbcore.sbtools.sbtype.TagType;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Logic wrapper for LongArrayTagData implementing NBTTag and SBMethodResolver interface.
+ */
+public class LongArrayTagLogic implements NBTTagInterface, SBMethodResolver {
+
+    private final LongArrayTagData data;
+
+    public LongArrayTagLogic(LongArrayTagData data) {
+        this.data = data;
+    }
+
+    @Override
+    public byte getTypeId() {
+        return TagType.LONG_ARRAY.getId();
+    }
+
+    @Override
+    public String getName() {
+        return data.getName();
+    }
+
+    @Override
+    public void setName(String name) {
+        data.setName(name);
+    }
+
+    public long[] getValue() {
+        return data.getValue();
+    }
+
+    public void setValue(long[] value) {
+        data.setValue(value);
+    }
+
+    public LongArrayTagData getRawData() {
+        return data;
+    }
+
+    // === JSON Serialization ===
+
+    public SBJsonElementData toJson() {
+        SBJsonObjectData json = new SBJsonObjectData();
+        json.getMembers().put("type", new SBJsonPrimitiveData("long_array"));
+        json.getMembers().put("name", new SBJsonPrimitiveData(getName()));
+
+        SBJsonArrayData array = new SBJsonArrayData();
+        for (long val : getValue()) {
+            array.getElements().add(new SBJsonPrimitiveData(String.valueOf(val)));
+        }
+
+        json.getMembers().put("value", array);
+        return json;
+    }
+
+    // === JSON Deserialization ===
+
+    public static LongArrayTagLogic fromJson(SBJsonObjectData json) {
+        SBJsonObjectLogic logic = new SBJsonObjectLogic(json);
+
+        String name = logic.getAsStringOrDefault("name", "");
+        List<SBJsonElementData> elements = logic.getArray("value");
+
+        long[] values = new long[elements.size()];
+        for (int i = 0; i < elements.size(); i++) {
+            SBJsonElementData e = elements.get(i);
+            if (e instanceof SBJsonPrimitiveData primitive) {
+                values[i] = primitive.getAsLong();
+            } else {
+                throw new IllegalArgumentException("Invalid element in long_array at index " + i + ": " + e);
+            }
+        }
+
+        LongArrayTagData data = new LongArrayTagData();
+        data.setName(name);
+        data.setValue(values);
+
+        return new LongArrayTagLogic(data);
+    }
+
+    // === SBMethodResolver Implementation ===
+
+    @Override
+    public Set<String> getAvailableMethods() {
+        return Set.of("getName", "setName", "getValue", "setValue", "toJson");
+    }
+
+    @Override
+    public Object invoke(String methodName, Map<String, Object> args) {
+        return switch (methodName) {
+            case "getName" -> getName();
+            case "setName" -> {
+                setName(String.valueOf(args.get("name")));
+                yield null;
+            }
+            case "getValue" -> getValue();
+            case "setValue" -> {
+                Object raw = args.get("value");
+                if (raw instanceof long[] arr) {
+                    setValue(arr);
+                } else if (raw instanceof List<?> list) {
+                    long[] converted = new long[list.size()];
+                    for (int i = 0; i < list.size(); i++) {
+                        converted[i] = ((Number) list.get(i)).longValue();
+                    }
+                    setValue(converted);
+                } else {
+                    throw new IllegalArgumentException("value must be long[] or List<Number>");
+                }
+                yield null;
+            }
+            case "toJson" -> toJson();
+            default -> throw new IllegalArgumentException("Unknown method: " + methodName);
+        };
+    }
+}

@@ -1,0 +1,32 @@
+package com.daddyzilla.sbengine.sbcore.sbscheduler.sbexecutors_medium;
+
+import com.daddyzilla.sbengine.sbcore.sbscheduler.SBTask;
+import com.daddyzilla.sbengine.sbcore.sbscheduler.SBTaskHandle;
+import com.daddyzilla.sbengine.sbcore.sbscheduler.SBTaskScheduler;
+import com.daddyzilla.sbengine.sbcore.sbscheduler.sbexecutors_common.AsyncExecutor;
+
+public class AsyncExecutor_M implements AsyncExecutor {
+
+    private final SBTaskScheduler scheduler;
+
+    public AsyncExecutor_M() {
+        // Medium spec: moderate thread pool size
+        this.scheduler = new SBTaskScheduler(6);
+    }
+
+    public SBTaskHandle runAsync(SBTask task) {
+        return scheduler.runLater(task, 0);
+    }
+
+    public SBTaskHandle runAsyncDelayed(SBTask task, long delayMillis) {
+        return scheduler.runLater(task, delayMillis);
+    }
+
+    public SBTaskHandle runAsyncRepeating(SBTask task, long initialDelayMillis, long periodMillis) {
+        return scheduler.runRepeating(task, initialDelayMillis, periodMillis);
+    }
+
+    public void shutdown() {
+        scheduler.shutdown();
+    }
+}

@@ -1,0 +1,97 @@
+package com.daddyzilla.sbengine.sbcore.sbtools.sbutils;
+
+import javax.swing.*;
+
+import com.daddyzilla.sbengine.sbcore.sbguicomponents.sbswingcompat.SBViewportPanel;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.SBRawImage;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.SBViewportSurface;
+
+import java.awt.*;
+import java.util.Objects;
+import java.util.function.Consumer;
+
+/**
+ * Minimal Swing-side utilities for mounting an SBViewportSurface into a Swing UI
+ * and wiring HiDPI-aware framebuffer resizing + frame presentation.
+ *
+ * Use ONLY from your Swing editor layer; your engine stays Swing-free.
+ */
+public final class SBSwingUtil {
+    private SBSwingUtil() {}
+
+    /** Ensure a runnable is executed on the EDT. */
+    public static void onEDT(Runnable r) {
+        if (SwingUtilities.isEventDispatchThread()) r.run();
+        else SwingUtilities.invokeLater(r);
+    }
+
+    /** Create and show a JFrame that hosts the given surface. Returns the frame. (Call on EDT.) */
+    public static JFrame createWindow(String title, SBViewportSurface surface, int logicalW, int logicalH, boolean maximize) {
+        Objects.requireNonNull(surface, "surface");
+        JFrame frame = new JFrame(title != null ? title : "SBEngine");
+        frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
+
+        JComponent comp = extractSwingComponent(surface);
+        comp.setPreferredSize(new Dimension(Math.max(1, logicalW), Math.max(1, logicalH)));
+
+        frame.setContentPane(comp);
+        frame.pack();
+        if (maximize) frame.setExtendedState(JFrame.MAXIMIZED_BOTH);
+        frame.setLocationRelativeTo(null);
+        frame.setVisible(true);
+
+        // Let surface know it’s open (logical size is now valid)
+        surface.open(comp.getWidth(), comp.getHeight(), title);
+        return frame;
+    }
+
+    /** Attach surface to an existing Swing container (BorderLayout.CENTER). */
+    public static void mount(Container parent, SBViewportSurface surface) {
+        Objects.requireNonNull(parent, "parent");
+        parent.add(extractSwingComponent(surface), BorderLayout.CENTER);
+        parent.revalidate();
+        parent.repaint();
+    }
+
+    /**
+     * Wire surface resize → engine framebuffer resize (device pixels).
+     * Call this once after mounting; pass a lambda that resizes your SB2DCanvas.
+     */
+    public static void bindHiDpiResize(SBViewportSurface surface, Consumer<Dimension> resizeFramebufferFn) {
+        Objects.requireNonNull(surface, "surface");
+        Objects.requireNonNull(resizeFramebufferFn, "resizeFramebufferFn");
+
+        // initial
+        resizeFramebufferFn.accept(deviceFramebufferSize(surface));
+
+        // live updates
+        surface.onResize(s -> resizeFramebufferFn.accept(deviceFramebufferSize(s)));
+    }
+
+    /** Convenience: mount + bind in one call. */
+    public static void mountAndBind(Container parent, SBViewportSurface surface, Consumer<Dimension> resizeFramebufferFn) {
+        mount(parent, surface);
+        bindHiDpiResize(surface, resizeFramebufferFn);
+    }
+
+    /** Present a new frame from your engine to the surface (thread-safe for callers). */
+    public static void present(SBViewportSurface surface, SBRawImage frame) {
+        surface.present(frame);
+    }
+
+    /** Helper to compute device-pixel framebuffer size from the surface’s logical size + scale. */
+    public static Dimension deviceFramebufferSize(SBViewportSurface s) {
+        int fbW = Math.max(1, s.getLogicalWidth()  * Math.max(1, s.getDeviceScaleX()));
+        int fbH = Math.max(1, s.getLogicalHeight() * Math.max(1, s.getDeviceScaleY()));
+        return new Dimension(fbW, fbH);
+    }
+
+    // ---- Internal adapter: pull the Swing component from our Swing-backed implementation ----
+    private static JComponent extractSwingComponent(SBViewportSurface surface) {
+        if (surface instanceof SBViewportPanel panel) {
+            return panel.getSwingComponent(); // public bridge kept inside SBViewportPanel
+        }
+        throw new IllegalArgumentException(
+            "Unknown SBViewportSurface implementation for Swing mounting: " + surface.getClass().getName());
+    }
+}

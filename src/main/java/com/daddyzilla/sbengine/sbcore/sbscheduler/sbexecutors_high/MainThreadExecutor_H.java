@@ -1,0 +1,34 @@
+package com.daddyzilla.sbengine.sbcore.sbscheduler.sbexecutors_high;
+
+import java.util.concurrent.ConcurrentLinkedQueue;
+
+import com.daddyzilla.sbengine.sbcore.sbscheduler.SBTask;
+import com.daddyzilla.sbengine.sbcore.sbscheduler.sbexecutors_common.MainThreadExecutor;
+
+public class MainThreadExecutor_H implements MainThreadExecutor {
+
+    private final ConcurrentLinkedQueue<Runnable> taskQueue = new ConcurrentLinkedQueue<>();
+
+    public void execute(Runnable task) {
+        taskQueue.offer(task);
+    }
+
+    public void executePendingTasks() {
+        Runnable task;
+        while ((task = taskQueue.poll()) != null) {
+            try {
+                task.run();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    public void executeSBTask(SBTask sbTask) {
+        execute(() -> {
+            if (!sbTask.isCancelled()) {
+                sbTask.run();
+            }
+        });
+    }
+}

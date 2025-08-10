@@ -1,0 +1,163 @@
+package com.daddyzilla.sbengine.sbcore.bridgelayer;
+
+import com.daddyzilla.sbengine.sbcore.productionlayer.productionlayerregistry.ProductionRegistry;
+import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbjsonlogic.SBJsonElementLogic;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factorycache.factorycachelogic.SBTypeCacheLogic;
+import com.daddyzilla.sbengine.sbcore.productionlayer.facade.facademanager.NBTFacadeManager;
+import com.daddyzilla.sbengine.sbcore.productionlayer.facade.facademanager.SBJsonFacadeManager;
+import com.daddyzilla.sbengine.sbcore.productionlayer.facade.facademanager.SBTypeFacadeManager;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryInterface.NBTTagInterface;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryInterface.SBTypeInterface;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factorycache.factorycachelogic.NBTCacheLogic;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factorycache.factorycachelogic.SBConfigCacheLogic;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factorycache.factorycachelogic.SBJsonCacheLogic;
+import com.daddyzilla.sbengine.sbcore.productionlayer.lists.listslogic.NBTTagListLogic;
+import com.daddyzilla.sbengine.sbcore.productionlayer.lists.listslogic.SBTypeListLogic;
+import com.daddyzilla.sbengine.sbcore.productionlayer.facade.facademanager.SBConfigManager;
+import com.daddyzilla.sbengine.sbcore.productionlayer.lists.listsdata.CacheListData;
+import com.daddyzilla.sbengine.sbcore.productionlayer.lists.listslogic.CacheListLogic;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryInterface.PersistentInterface;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryclass.NBTFactory;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryclass.SBConfigFactory;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryclass.SBJsonFactory;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryclass.SBTypeFactory;
+
+
+import java.util.Collection;
+import java.util.Set;
+
+public final class AccessManager {
+
+    private static AccessManager INSTANCE;
+
+    private final ProductionRegistry productionRegistry;
+
+    private final NBTTagListLogic nbtLogic;
+    private final SBTypeListLogic typeLogic;
+    private final SBConfigManager configManager;
+    private final CacheListLogic cacheListLogic;
+
+    private AccessManager(ProductionRegistry productionRegistry) {
+        this.productionRegistry = productionRegistry;
+
+        this.nbtLogic = new NBTTagListLogic();
+        this.typeLogic = new SBTypeListLogic();
+        this.configManager = productionRegistry.getSbConfigManager();
+        this.cacheListLogic = new CacheListLogic(new CacheListData());
+    }
+
+    public static void initialize(ProductionRegistry registry) {
+        if (INSTANCE != null) {
+            throw new IllegalStateException("AccessManager already initialized");
+        }
+        INSTANCE = new AccessManager(registry);
+    }
+
+    public static AccessManager getInstance() {
+        if (INSTANCE == null) {
+            throw new IllegalStateException("AccessManager not initialized. Call initialize() first.");
+        }
+        return INSTANCE;
+    }
+
+    // === NBT Access ===
+    public NBTTagInterface createNBTByName(String name, Object... args) {
+        return productionRegistry.getNbtFacadeManager().createByName(name, args);
+    }
+
+    public NBTTagInterface createNBTById(byte id, Object... args) {
+        return productionRegistry.getNbtFacadeManager().createById(id, args);
+    }
+
+    public NBTTagListLogic getNBTLogic() {
+        return nbtLogic;
+    }
+
+    public NBTFacadeManager<NBTTagInterface> getNbtFacadeManager() {
+        return productionRegistry.getNbtFacadeManager();
+    }
+
+    public NBTCacheLogic getNbtCache() {
+        return productionRegistry.getNbtCacheLogic();
+    }
+
+    public NBTFactory getNbtFactory() {
+        return productionRegistry.getNbtFactory();
+    }
+
+    // === JSON Access ===
+    public SBJsonElementLogic createJsonByName(String name, Object... args) {
+        return productionRegistry.getSbJsonFacadeManager().createByName(name, args);
+    }
+
+    public SBJsonElementLogic createJsonById(byte id, Object... args) {
+        return productionRegistry.getSbJsonFacadeManager().createById(id, args);
+    }
+
+    public SBJsonFacadeManager<SBJsonElementLogic> getJsonManager() {
+        return productionRegistry.getSbJsonFacadeManager();
+    }
+
+    public SBJsonCacheLogic getJsonCache() {
+        return productionRegistry.getSbJsonCacheLogic();
+    }
+
+    public SBJsonFactory getSbJsonFactory() {
+        return productionRegistry.getSbJsonFactory();
+    }
+
+    // === SBType Access ===
+    public SBTypeInterface<?> getTypeByName(String name) {
+        return getSbTypeFacadeManager().createByName(name);
+    }
+
+    public SBTypeListLogic getTypeLogic() {
+        return typeLogic;
+    }
+
+    public SBTypeCacheLogic getTypeCache() {
+        return productionRegistry.getSbTypeCacheLogic();
+    }
+
+    public SBTypeFactory getSbTypeFactory() {
+        return productionRegistry.getSbTypeFactory();
+    }
+
+    public SBTypeFacadeManager<SBTypeInterface<?>> getSbTypeFacadeManager() {
+        return productionRegistry.getSbTypeFacadeManager();
+    }
+
+    // === Config Access ===
+    public SBConfigManager getConfigManager() {
+        return configManager;
+    }
+
+    public SBConfigCacheLogic getConfigCache() {
+        return productionRegistry.getSbConfigCacheLogic();
+    }
+
+    public SBConfigFactory getSbConfigFactory() {
+        return productionRegistry.getSbConfigFactory();
+    }
+
+    // === Central Cache Registry Access ===
+    public void registerCache(String name, PersistentInterface<?> cache) {
+        cacheListLogic.register(name, cache);
+    }
+
+    public PersistentInterface<?> getCache(String name) {
+        return cacheListLogic.get(name);
+    }
+
+    public Set<String> getAllCacheNames() {
+        return cacheListLogic.getAllNames();
+    }
+
+    public Collection<PersistentInterface<?>> getAllCaches() {
+        return cacheListLogic.getAllCaches();
+    }
+
+    public CacheListLogic getCacheListLogic() {
+        return cacheListLogic;
+    }
+}
