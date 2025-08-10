@@ -1,4 +1,54 @@
-git rm -r --cached .vscode .vs bin out target build
-git add .gitignore
-git commit -m "Add .gitignore and remove ignored files from tracking"
-git push
+# ========================
+# Java + VS Code Git Ignore for SBEngine
+# ========================
+
+# --- IDE settings ---
+.vscode/
+.vs/
+.idea/
+
+# --- Build output ---
+bin/
+out/
+target/
+build/
+*.class
+
+# --- Dependency archives ---
+*.jar
+*.war
+*.ear
+
+# --- Logs & temp files ---
+*.log
+*.tmp
+*.temp
+
+# --- OS-specific junk ---
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# --- Backup files ---
+*~
+*.bak
+*.swp
+
+# --- SBEngine-specific ignores ---
+# Cache for layer thumbnails in viewport editor
+*.vpthumbcache/
+*.vpthumbcache
+
+# Temporary save states
+*.autosave
+*.bakproject
+*.tmpmap
+
+# SBEngine generated runtime data
+runtimecache/
+temp/
+cache/
+
+# Local-only assets for testing
+local_assets/
