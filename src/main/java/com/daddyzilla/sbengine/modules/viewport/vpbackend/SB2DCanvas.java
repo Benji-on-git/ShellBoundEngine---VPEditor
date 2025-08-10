@@ -112,9 +112,20 @@ public class SB2DCanvas implements Renderer {
         // Decide full vs partial this frame
         FramePlan plan = redrawer.planFrame(camera);
 
-        CanvasRenderPipeline.IntRect clip = (!plan.full) ?
-                new CanvasRenderPipeline.IntRect(plan.clip.x, plan.clip.y, plan.clip.w, plan.clip.h)
+        CanvasRenderPipeline.IntRect clip = (!plan.full)
+                ? new CanvasRenderPipeline.IntRect(plan.clip.x, plan.clip.y, plan.clip.w, plan.clip.h)
                 : null;
+
+        // --- NEW: background clear before the pipeline ---
+        SBGraphics2D g = framebuffer.createGraphics();
+        if (clip == null) {
+            g.setColor(backgroundARGB);
+            g.fillRect(0, 0, framebuffer.getWidth(), framebuffer.getHeight());
+        } else {
+            g.setColor(backgroundARGB);
+            g.fillRect(clip.x, clip.y, clip.w, clip.h);
+        }
+        // --------------------------------------------------
 
         pipeline.renderTo(
                 framebuffer,

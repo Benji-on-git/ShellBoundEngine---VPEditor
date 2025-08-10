@@ -1,7 +1,59 @@
 {
+  // Java project config
   "java.project.sourcePaths": ["src/main/java"],
   "java.project.outputPath": "bin",
   "java.project.referencedLibraries": [
     "lib/**/*.jar"
-  ]
+  ],
+
+  // Java metadata handling (no deprecation warnings)
+  "java.import.generatesMetadataFilesAtProjectRoot": true,
+  "files.exclude": {
+    "**/.classpath": true,
+    "**/.project": true,
+    "**/.factorypath": true,
+    "**/.settings": true
+  },
+
+  // Git decorations (ONLY the M is magenta)
+  "workbench.colorCustomizations": {
+    "gitDecoration.modifiedResourceForeground": "#FF00FF",
+    "gitDecoration.addedResourceForeground": "#2ECC71",
+    "gitDecoration.deletedResourceForeground": "#FF5555",
+    "gitDecoration.untrackedResourceForeground": "#00BFFF",
+    "gitDecoration.ignoredResourceForeground": "#808080"
+  },
+
+  // Force class names to white (semantic tokens)
+  "editor.semanticTokenColorCustomizations": {
+    "enabled": true,
+    "rules": {
+      "class": "#FFFFFF",
+      "class.declaration": "#FFFFFF",
+      "type": "#FFFFFF"
+    }
+  },
+
+  // Fallback for themes using TextMate tokens
+  "editor.tokenColorCustomizations": {
+    "textMateRules": [
+      {
+        "scope": [
+          "entity.name.type.class",
+          "entity.name.type",
+          "support.class"
+        ],
+        "settings": { "foreground": "#FFFFFF" }
+      }
+    ]
+  },
+
+  // Java UX (optional, non-visual)
+  "java.inlayHints.parameterNames.enabled": "all",
+  "java.referencesCodeLens.enabled": true,
+  "java.errors.incompleteClasspath.severity": "warning",
+  "java.configuration.checkProjectSettingsExclusions": false,
+
+  // Slightly wider SCM gutter markers
+  "scm.diffDecorationsGutterWidth": 6
 }
