@@ -52,3 +52,6 @@ cache/
 
 # Local-only assets for testing
 local_assets/
+
+# --- Skip large local-only folder ---
+src/main/java/com/daddyzilla/sbengine/games/
