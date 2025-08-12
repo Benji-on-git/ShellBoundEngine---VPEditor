@@ -1,22 +1,23 @@
 package com.daddyzilla.sbengine.modules.viewport.vpcore.pipelinemanagers;
 
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbtext.SBTextRenderer;
 import com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera;
-
-import java.awt.*;
 
 public class DebugHudRenderer {
     private static final boolean SHOW_WINDOW_CENTER = false;
 
-    public void draw(Graphics2D g, Camera cam, int width, int height) {
-        g.setColor(Color.WHITE);
-        g.drawString("Zoom: " + String.format("%.2f", cam.getZoom()), 10, 20);
-        g.drawString("Pos: (" + String.format("%.1f", cam.getX()) + ", " +
-                               String.format("%.1f", cam.getY()) + ")", 10, 35);
+    public void draw(SBGraphics2D g, Camera cam, int width, int height) {
+        String zoom = String.format("%.2f", cam.getZoom());
+        String pos  = String.format("%.1f", cam.getX()) + "," + String.format("%.1f", cam.getY());
+
+        SBTextRenderer.drawTextColored(g, "zoom " + zoom, 10, 14, 0xFFFFFFFF);
+        SBTextRenderer.drawTextColored(g, "pos  " + pos,  10, 26, 0xFFFFFFFF);
 
         if (SHOW_WINDOW_CENTER) {
-            g.setColor(Color.RED);
+            g.setColor(255, 0, 0, 255);
             int cx = width / 2, cy = height / 2;
-            g.fillOval(cx - 3, cy - 3, 6, 6);
+            g.fillRect(cx - 3, cy - 3, 6, 6);
         }
     }
 }

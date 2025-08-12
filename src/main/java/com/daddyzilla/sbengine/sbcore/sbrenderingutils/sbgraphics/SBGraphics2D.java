@@ -209,4 +209,18 @@ public final class SBGraphics2D {
         // Keep dest alpha as-is
         return (dst & 0xFF000000) | (r << 16) | (g << 8) | b;
     }
+    // --- Add to SBGraphics2D ---
+
+    /** Set color using separate channels (0–255 each). Packs to ARGB and delegates. */
+    public void setColor(int r, int g, int b, int a) {
+        setColor(((a & 0xFF) << 24)
+            | ((r & 0xFF) << 16)
+            | ((g & 0xFF) << 8)
+            |  (b & 0xFF));
+    }
+
+    /** Set opaque color with RGB channels (alpha = 255). */
+    public void setColor(int r, int g, int b) {
+        setColor(r, g, b, 255);
+    }
 }

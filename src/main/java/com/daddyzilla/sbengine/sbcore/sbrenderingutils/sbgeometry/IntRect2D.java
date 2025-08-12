@@ -8,6 +8,22 @@ import java.io.Serializable;
  */
 public final class IntRect2D implements Serializable {
 
+    public static final IntRect2D EMPTY = new IntRect2D(0, 0, 0, 0);
+
+    public static IntRect2D empty() {
+        return EMPTY;
+    }
+
+    public static IntRect2D of(int x, int y, int width, int height) {
+        // Preserve normalization rules in constructor
+        return new IntRect2D(x, y, width, height);
+    }
+
+    /** Build from inclusive min to exclusive max coordinates. */
+    public static IntRect2D fromMinMax(int minX, int minY, int maxX, int maxY) {
+        return new IntRect2D(minX, minY, maxX - minX, maxY - minY);
+    }
+
     public final int x;
     public final int y;
     public final int width;
@@ -83,7 +99,7 @@ public final class IntRect2D implements Serializable {
         int nwidth = nmaxX - nx;
         int nheight = nmaxY - ny;
         if (nwidth <= 0 || nheight <= 0) {
-            return new IntRect2D(0, 0, 0, 0);
+            return EMPTY;
         }
         return new IntRect2D(nx, ny, nwidth, nheight);
     }
