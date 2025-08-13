@@ -15,31 +15,54 @@ public final class SBRawImage {
     // ----- Constructors -----
     /** Creates a blank (transparent) image. */
     public SBRawImage(int width, int height) {
-        if (width <= 0 || height <= 0) throw new IllegalArgumentException("width/height must be > 0");
+        validateSize(width, height);
+        int area = safeArea(width, height);
         this.width = width;
         this.height = height;
-        this.pixels = new int[width * height];
+        this.pixels = new int[area];
     }
 
     /** Creates an image filled with a color (0xAARRGGBB). */
     public SBRawImage(int width, int height, int fillColor) {
-        if (width <= 0 || height <= 0) throw new IllegalArgumentException("width/height must be > 0");
+        validateSize(width, height);
+        int area = safeArea(width, height);
         this.width = width;
         this.height = height;
-        this.pixels = new int[width * height];
+        this.pixels = new int[area];
         fill(fillColor);
     }
 
     /** Internal constructor used by factories. */
     private SBRawImage(int width, int height, int[] pixels, boolean noCopy) {
+        validateSize(width, height);
+        int area = safeArea(width, height);
         this.width = width;
         this.height = height;
         if (noCopy) {
+            if (pixels == null || pixels.length < area) {
+                throw new IllegalArgumentException("pixels buffer too small: " +
+                        (pixels == null ? "null" : pixels.length) + " < " + area);
+            }
             this.pixels = pixels;
         } else {
-            this.pixels = new int[width * height];
-            System.arraycopy(pixels, 0, this.pixels, 0, this.pixels.length);
+            this.pixels = new int[area];
+            System.arraycopy(pixels, 0, this.pixels, 0, area);
         }
+    }
+
+    private static void validateSize(int width, int height) {
+        if (width <= 0 || height <= 0) {
+            throw new IllegalArgumentException("width/height must be > 0, got " + width + "x" + height);
+        }
+    }
+
+    /** Returns width*height as an int, after checking for 32-bit overflow. */
+    private static int safeArea(int width, int height) {
+        long area = (long) width * (long) height;
+        if (area > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException("Image too large: " + width + "x" + height + " (area=" + area + ")");
+        }
+        return (int) area;
     }
 
     // ----- Standard factories (for zero-reflection backends) -----
@@ -56,10 +79,12 @@ public final class SBRawImage {
     }
 
     private static void requireArray(int width, int height, int[] pixels) {
-        if (width <= 0 || height <= 0) throw new IllegalArgumentException("width/height must be > 0");
+        validateSize(width, height);
         if (pixels == null) throw new IllegalArgumentException("pixels == null");
-        int need = width * height;
-        if (pixels.length < need) throw new IllegalArgumentException("pixels length (" + pixels.length + ") < " + need);
+        int need = safeArea(width, height);
+        if (pixels.length < need) {
+            throw new IllegalArgumentException("pixels length (" + pixels.length + ") < " + need);
+        }
     }
 
     // ----- Basics -----
@@ -90,14 +115,20 @@ public final class SBRawImage {
 
     /** Replace entire buffer contents from src (length must be width*height). */
     public void setPixels(int[] src) {
-        requireArray(width, height, src);
-        System.arraycopy(src, 0, this.pixels, 0, width * height);
+        int need = safeArea(width, height);
+        if (src == null || src.length < need) {
+            throw new IllegalArgumentException("src length (" + (src == null ? -1 : src.length) + ") < " + need);
+        }
+        System.arraycopy(src, 0, this.pixels, 0, need);
     }
 
     // ----- Bulk ops -----
     /** Fast copy from another SBRawImage (same dimensions required). */
     public void copyFrom(SBRawImage src) {
-        if (src.width != width || src.height != height) throw new IllegalArgumentException("Source size mismatch");
+        if (src.width != width || src.height != height) {
+            throw new IllegalArgumentException("Source size mismatch: " + src.width + "x" + src.height +
+                                               " vs " + width + "x" + height);
+        }
         System.arraycopy(src.pixels, 0, this.pixels, 0, this.pixels.length);
     }
 

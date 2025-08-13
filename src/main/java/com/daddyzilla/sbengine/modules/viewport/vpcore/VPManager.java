@@ -15,39 +15,16 @@ import com.daddyzilla.sbengine.modules.viewport.vprenderer.SceneGraph;
 import com.daddyzilla.sbengine.modules.viewport.vptools.PlacementTool;
 import com.daddyzilla.sbengine.modules.viewport.vptoolsystem.EditorToolManager;
 
-// HUD overlay
 import com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.VPToolPanel;
-
-// ✅ NEW cross-platform input (sbcore)
 import com.daddyzilla.sbengine.sbcore.sbinput.inputmanager;
-
 import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImage;
 
-import static com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImageAccess.*; // width(), height(), pixels()
+import static com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImageAccess.*;
 
-/**
- * Headless/RIG-backed viewport manager.
- *
- * This version uses ONLY the sbcore inputmanager (no legacy vpinput).
- * Any downstream classes still referencing old handlers will fail to compile,
- * making it obvious what needs to be migrated.
- */
 public class VPManager {
 
     private static final int VIEWPORT_BG_ARGB = 0xFF3C3C3C;
     private static final int BASE_GRID_SIZE   = 32;
-
-    // RIG event type ints (must match RigWin.c)
-    private static final int KEY_PRESS   = 0;
-    private static final int KEY_RELEASE = 1;
-
-    private static final int MOUSE_MOVE  = 0;
-    private static final int MOUSE_DOWN  = 1;
-    private static final int MOUSE_UP    = 2;
-    private static final int MOUSE_WHEEL = 3;
-    private static final int MOUSE_ENTER = 4;
-    private static final int MOUSE_EXIT  = 5;
-    private static final int MOUSE_DRAG  = 6;
 
     private final VPConfig config;
     private final VPState  state = new VPState();
@@ -56,10 +33,9 @@ public class VPManager {
     private final CameraManager    cameraManager;
     private final Camera           camera;
 
-    // ✅ New input façade (strict)
+    // Input
     private final inputmanager coreInput = new inputmanager();
 
-    // Controller now expected to use sbcore inputmanager
     private final CameraController controller;
 
     // Scene / layers / renderer
@@ -72,7 +48,7 @@ public class VPManager {
     private final GridLayer    gridLayer;
     private final EditorLayer  editorLayer;
 
-    // Tools (will likely need migration to read from inputmanager)
+    // Tools
     private final EditorToolManager tools = new EditorToolManager();
     private final PlacementTool     placementTool;
 
@@ -85,7 +61,7 @@ public class VPManager {
     private int winW, winH;
     private final boolean[] running = { true };
 
-    // Track absolute & relative mouse for core input
+    // Mouse tracking for dx/dy
     private int lastMouseX = 0, lastMouseY = 0;
     private boolean haveLastMouse = false;
 
@@ -96,7 +72,6 @@ public class VPManager {
         this.cameraManager = new CameraManager(cfg.getWidth(), cfg.getHeight());
         this.camera        = cameraManager.getCamera();
 
-        // 🚨 BREAKING CHANGE: CameraController should accept sbcore inputmanager now
         this.controller    = new CameraController(camera, coreInput, cfg.getWidth(), cfg.getHeight());
 
         // Scene uses the shared camera
@@ -118,7 +93,7 @@ public class VPManager {
         scene.addLayer(gridLayer);
         scene.addLayer(editorLayer);
 
-        // Tools (PlacementTool likely needs migration later to query input via coreInput)
+        // Tools
         this.placementTool = new PlacementTool(BASE_GRID_SIZE, layers, camera, tools, this::getRenderer);
 
         // Renderer orchestrator (AWT-free)
@@ -136,9 +111,11 @@ public class VPManager {
     }
 
     public void onViewportResized(int width, int height) {
-        cameraManager.resize(width, height);
-        controller.updateViewportSize(width, height);
-        renderer.resize(width, height);
+        int w = Math.max(1, width);
+        int h = Math.max(1, height);
+        cameraManager.resize(w, h);
+        controller.updateViewportSize(w, h);
+        renderer.resize(w, h);
     }
 
     public void launch() {
@@ -159,39 +136,53 @@ public class VPManager {
         window = new RigWindow(d, new RigCallbacks() {
             @Override
             public void onKey(int type, int keycode, int modifiers, long timeNanos) {
-                // Normalize to sbcore inputmanager events
-                switch (type) {
-                    case KEY_PRESS -> coreInput.pushEvent(inputmanager.keyDown(mapKeycode(keycode, modifiers)));
-                    case KEY_RELEASE -> coreInput.pushEvent(inputmanager.keyUp(mapKeycode(keycode, modifiers)));
+                if (type == RigCallbacks.KEY_PRESS) {
+                    coreInput.pushEvent(inputmanager.keyDown(mapKeycode(keycode, modifiers)));
+                } else if (type == RigCallbacks.KEY_RELEASE) {
+                    coreInput.pushEvent(inputmanager.keyUp(mapKeycode(keycode, modifiers)));
                 }
 
-                // Quick-exit on ESC (using raw keycode for now)
-                if (type == KEY_PRESS && keycode == 27) {
+                // Route to tools (hotkeys)
+                tools.onKey(coreInput);
+
+                // Quick-exit on ESC
+                if (type == RigCallbacks.KEY_PRESS && keycode == 27) {
                     running[0] = false;
                 }
             }
 
             @Override
             public void onMouse(int type, int x, int y, int button, int wheelDelta, int modifiers, long timeNanos) {
-                // Give HUD first shot; if it consumes, we still feed core mouse pos for consistency
+                // HUD first; may consume
                 boolean hudConsumed = toolHUD.onMouse(type, x, y, button, wheelDelta, modifiers, timeNanos);
 
-                // Compute deltas
+                // deltas
                 int dx = haveLastMouse ? (x - lastMouseX) : 0;
                 int dy = haveLastMouse ? (y - lastMouseY) : 0;
                 lastMouseX = x; lastMouseY = y; haveLastMouse = true;
 
-                // Always keep core input updated (even if HUD consumed)
-                switch (type) {
-                    case MOUSE_MOVE, MOUSE_DRAG -> coreInput.pushEvent(inputmanager.moveTo(x, y, dx, dy));
-                    case MOUSE_DOWN -> coreInput.pushEvent(inputmanager.mouseDown(mapMouseButton(button)));
-                    case MOUSE_UP   -> coreInput.pushEvent(inputmanager.mouseUp(mapMouseButton(button)));
-                    case MOUSE_WHEEL-> coreInput.pushEvent(inputmanager.wheel(wheelDelta));
-                    default -> { /* ignore ENTER/EXIT for now */ }
+                // feed sbinput
+                if (type == RigCallbacks.MOUSE_MOVE || type == RigCallbacks.MOUSE_DRAG) {
+                    coreInput.pushEvent(inputmanager.moveTo(x, y, dx, dy));
+                } else if (type == RigCallbacks.MOUSE_DOWN) {
+                    coreInput.pushEvent(inputmanager.mouseDown(mapMouseButton(button)));
+                } else if (type == RigCallbacks.MOUSE_UP) {
+                    coreInput.pushEvent(inputmanager.mouseUp(mapMouseButton(button)));
+                } else if (type == RigCallbacks.MOUSE_WHEEL) {
+                    coreInput.pushEvent(inputmanager.wheel(wheelDelta));
                 }
 
-                // If HUD didn’t consume, your tools may still be hooked elsewhere.
-                // They will likely need migration to read coreInput directly.
+                // route to tools unless HUD ate it
+                if (!hudConsumed) {
+                    switch (type) {
+                        case RigCallbacks.MOUSE_DOWN  -> tools.onMousePressed(coreInput);
+                        case RigCallbacks.MOUSE_UP    -> tools.onMouseReleased(coreInput);
+                        case RigCallbacks.MOUSE_MOVE  -> tools.onMouseMoved(coreInput);
+                        case RigCallbacks.MOUSE_DRAG  -> tools.onMouseDragged(coreInput);
+                        case RigCallbacks.MOUSE_WHEEL -> tools.onMouseMoved(coreInput);
+                        default -> { }
+                    }
+                }
             }
 
             @Override
@@ -210,33 +201,24 @@ public class VPManager {
             float dt = (now - last) * 1e-9f;
             last = now;
 
-            // Frame lifecycle for core input
             coreInput.beginFrame();
 
-            // Track size changes (also handled by callback)
-            int ww = window.width();
-            int hh = window.height();
+            int ww = Math.max(1, window.width());
+            int hh = Math.max(1, window.height());
             if (ww != winW || hh != winH) {
                 winW = ww; winH = hh;
                 onViewportResized(ww, hh);
             }
 
-            // Update camera/tools — CameraController should now read from coreInput
             controller.update(dt);
+            tools.update(coreInput, dt); // optional per-frame tool tick
 
-            // Render scene + HUD overlay
             renderer.render(state, toolHUD);
             SBRawImage frame = renderer.getFrame();
             if (frame != null) {
-                Rig.present(
-                    hwnd,
-                    pixels(frame),
-                    width(frame),
-                    height(frame)
-                );
+                Rig.present(hwnd, pixels(frame), width(frame), height(frame));
             }
 
-            // Pump Win32 messages
             Rig.poll();
 
             coreInput.endFrame();
@@ -275,7 +257,6 @@ public class VPManager {
     // -----------------------
 
     private static String mapKeycode(int keycode, int modifiers) {
-        // Minimal mapping; expand as needed
         // Alphas A–Z
         if (keycode >= 65 && keycode <= 90) {
             char c = (char) keycode;
@@ -288,7 +269,7 @@ public class VPManager {
             return "kb.DIGIT" + d;
         }
 
-        // Arrows (common VK codes; adjust if your Rig uses different codes)
+        // Arrows (VK codes)
         if (keycode == 37) return inputmanager.KB.LEFT;
         if (keycode == 38) return inputmanager.KB.UP;
         if (keycode == 39) return inputmanager.KB.RIGHT;
@@ -303,21 +284,19 @@ public class VPManager {
         if (keycode == 10 || keycode == 13) return inputmanager.KB.ENTER;
 
         // Plus / minus (US layout assumptions)
-        if (keycode == 187) return inputmanager.KB.EQUAL;    // '=' / '+'
-        if (keycode == 189) return inputmanager.KB.MINUS;    // '-' / '_'
-        if (keycode == 107) return inputmanager.KB.NUM_PLUS; // numpad '+'
-        if (keycode == 109) return inputmanager.KB.NUM_MINUS;// numpad '-'
+        if (keycode == 187) return inputmanager.KB.EQUAL;     // '=' / '+'
+        if (keycode == 189) return inputmanager.KB.MINUS;     // '-' / '_'
+        if (keycode == 107) return inputmanager.KB.NUM_PLUS;  // numpad '+'
+        if (keycode == 109) return inputmanager.KB.NUM_MINUS; // numpad '-'
 
-        // Fallback: treat unknown as ESC-safe default to avoid NPE
+        // Fallback
         return inputmanager.KB.ESC;
     }
 
     private static String mapMouseButton(int button) {
-        // Adjust if your Rig uses different button ids
-        if (button == 1) return inputmanager.MS.LMB;
-        if (button == 2) return inputmanager.MS.MMB;
-        if (button == 3) return inputmanager.MS.RMB;
-        // Fallback to LMB
+        if (button == RigCallbacks.BUTTON_LEFT)   return inputmanager.MS.LMB;
+        if (button == RigCallbacks.BUTTON_RIGHT)  return inputmanager.MS.RMB;
+        if (button == RigCallbacks.BUTTON_MIDDLE) return inputmanager.MS.MMB;
         return inputmanager.MS.LMB;
     }
 }

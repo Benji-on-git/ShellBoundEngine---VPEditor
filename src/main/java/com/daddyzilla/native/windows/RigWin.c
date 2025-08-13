@@ -1,4 +1,4 @@
-// rig_win.c  (build as RigWin.dll for x64)
+// rigwin.c  (build as RigWin.dll for x64)
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <windowsx.h>  // GET_X_LPARAM, GET_Y_LPARAM, GET_WHEEL_DELTA_WPARAM
@@ -107,8 +107,7 @@ static LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
     }
 
     case WM_KEYDOWN:
-        // Filter out auto-repeat if desired (optional):
-        // if (lParam & (1 << 30)) return 0;
+        // if (lParam & (1 << 30)) return 0; // optional: suppress auto-repeat
         cb_onKey(hWnd, KEY_PRESS, (int)wParam);
         return 0;
 
@@ -120,11 +119,13 @@ static LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
     case WM_LBUTTONDOWN: SetCapture(hWnd); cb_onMouse(hWnd, MOUSE_DOWN, GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), 0, 0); return 0;
     case WM_LBUTTONUP:   ReleaseCapture(); cb_onMouse(hWnd, MOUSE_UP,   GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), 0, 0); return 0;
 
-    case WM_RBUTTONDOWN: SetCapture(hWnd); cb_onMouse(hWnd, MOUSE_DOWN, GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), 2, 0); return 0;
-    case WM_RBUTTONUP:   ReleaseCapture(); cb_onMouse(hWnd, MOUSE_UP,   GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), 2, 0); return 0;
+    // RMB -> 1
+    case WM_RBUTTONDOWN: SetCapture(hWnd); cb_onMouse(hWnd, MOUSE_DOWN, GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), 1, 0); return 0;
+    case WM_RBUTTONUP:   ReleaseCapture(); cb_onMouse(hWnd, MOUSE_UP,   GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), 1, 0); return 0;
 
-    case WM_MBUTTONDOWN: SetCapture(hWnd); cb_onMouse(hWnd, MOUSE_DOWN, GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), 1, 0); return 0;
-    case WM_MBUTTONUP:   ReleaseCapture(); cb_onMouse(hWnd, MOUSE_UP,   GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), 1, 0); return 0;
+    // MMB -> 2
+    case WM_MBUTTONDOWN: SetCapture(hWnd); cb_onMouse(hWnd, MOUSE_DOWN, GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), 2, 0); return 0;
+    case WM_MBUTTONUP:   ReleaseCapture(); cb_onMouse(hWnd, MOUSE_UP,   GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), 2, 0); return 0;
 
     // --------------------- Mouse move / drag ---------------------
     case WM_MOUSEMOVE: {
@@ -136,7 +137,6 @@ static LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
 
         // If any button is held, treat as DRAG
         if (wParam & (MK_LBUTTON | MK_RBUTTON | MK_MBUTTON)) {
-            // btn id not needed for drag; Java side can read modifiers to know which is down
             cb_onMouse(hWnd, MOUSE_DRAG, x, y, -1, 0);
         } else {
             cb_onMouse(hWnd, MOUSE_MOVE, x, y, -1, 0);
@@ -184,7 +184,6 @@ JNIEXPORT void JNICALL Java_com_daddyzilla_rig_Rig_init(JNIEnv* env, jclass cls)
         wc.lpszClassName = kWndClass;
         wc.hCursor       = LoadCursor(NULL, IDC_ARROW);
         g_classAtom = RegisterClassA(&wc);
-        // If RegisterClassA fails because already registered, atom stays 0. That's ok.
     }
 
     jclass cb = (*env)->FindClass(env, "com/daddyzilla/rig/RigCallbacks");

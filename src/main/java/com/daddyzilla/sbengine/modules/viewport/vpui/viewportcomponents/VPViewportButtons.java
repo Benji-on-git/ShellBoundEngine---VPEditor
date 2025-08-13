@@ -31,11 +31,6 @@ public final class VPViewportButtons {
      * Compatibility stub: in RIG/SB mode there is no Swing toolbar.
      * This returns null intentionally to keep compilation working while you migrate callers.
      */
-    @SuppressWarnings("exports")
-    public javax.swing.JToolBar build() {
-        System.err.println("[VPViewportButtons] build() called in SB/RIG mode; returning null (no Swing UI).");
-        return null;
-    }
 
     /* ---------------- Settings operations (call from your RIG UI or keybinds) ---------------- */
 

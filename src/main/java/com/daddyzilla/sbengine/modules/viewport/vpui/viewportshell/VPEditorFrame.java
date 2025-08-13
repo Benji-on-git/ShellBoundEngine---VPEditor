@@ -58,6 +58,7 @@ public final class VPEditorFrame {
         boolean confirm(String message);
         void requestRepaint();
     }
+    @SuppressWarnings("unused")
     private final RigBridge rig;
 
     public VPEditorFrame(VPManager vp, RigBridge rig) {

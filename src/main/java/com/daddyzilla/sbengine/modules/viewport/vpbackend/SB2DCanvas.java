@@ -48,6 +48,9 @@ public class SB2DCanvas implements Renderer {
     private final CanvasRenderPipeline pipeline = new CanvasRenderPipeline();
     private final ViewportRedrawer redrawer = new ViewportRedrawer();
 
+    // Safety cap: prevents absurd allocations even before SBRawImage checks.
+    private static final int MAX_DIM = 16384; // tune as needed
+
     public SB2DCanvas() { }
 
     // ---- Wiring ----
@@ -116,7 +119,7 @@ public class SB2DCanvas implements Renderer {
                 ? new CanvasRenderPipeline.IntRect(plan.clip.x, plan.clip.y, plan.clip.w, plan.clip.h)
                 : null;
 
-        // --- NEW: background clear before the pipeline ---
+        // Background clear (redundant with pipeline's clear but harmless; keep to be explicit)
         SBGraphics2D g = framebuffer.createGraphics();
         if (clip == null) {
             g.setColor(backgroundARGB);
@@ -125,7 +128,6 @@ public class SB2DCanvas implements Renderer {
             g.setColor(backgroundARGB);
             g.fillRect(clip.x, clip.y, clip.w, clip.h);
         }
-        // --------------------------------------------------
 
         pipeline.renderTo(
                 framebuffer,
@@ -178,12 +180,33 @@ public class SB2DCanvas implements Renderer {
 
     // ---- Framebuffer mgmt ----
     public void resize(int w, int h) {
-        if (w <= 0 || h <= 0) { framebuffer = null; return; }
-        if (framebuffer == null || framebuffer.getWidth() != w || framebuffer.getHeight() != h) {
-            framebuffer = new SBRawImage(w, h, backgroundARGB);
-            markDirty();
+        // Clamp safely; avoid zero/negative and absurd sizes.
+        int cw = clampDim(w);
+        int ch = clampDim(h);
+
+        // If minimized or invalid, drop framebuffer.
+        if (cw <= 0 || ch <= 0) {
+            framebuffer = null;
+            return;
         }
-        if (camera != null) camera.setViewportSize(w, h);
+
+        // No-op if unchanged
+        if (framebuffer != null && framebuffer.getWidth() == cw && framebuffer.getHeight() == ch) {
+            if (camera != null) camera.setViewportSize(cw, ch);
+            return;
+        }
+
+        // Allocate (SBRawImage does its own overflow checks, too)
+        framebuffer = new SBRawImage(cw, ch, backgroundARGB);
+        markDirty();
+
+        if (camera != null) camera.setViewportSize(cw, ch);
+    }
+
+    private int clampDim(int d) {
+        if (d <= 0) return 0;                  // allows us to null framebuffer on minimize
+        if (d > MAX_DIM) return MAX_DIM;       // safety cap
+        return d;
     }
 
     /** Returns the current framebuffer (caller can display/save it). */

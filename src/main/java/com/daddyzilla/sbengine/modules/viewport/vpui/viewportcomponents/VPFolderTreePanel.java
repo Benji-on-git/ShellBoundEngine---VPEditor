@@ -87,8 +87,6 @@ public final class VPFolderTreePanel implements Renderable {
     private long lastClickTimeMs = 0;
     private int lastClickRow = -1;
 
-    private static final int PAD_GRIDS = 5; // (kept from earlier design; not strictly needed now)
-
     // ---------------- Public API ----------------
     public VPFolderTreePanel(File rootFolder) {
         setRoot(rootFolder != null ? rootFolder : new File(System.getProperty("user.dir")));
