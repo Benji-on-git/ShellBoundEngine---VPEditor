@@ -176,14 +176,33 @@ public class VPManager {
                         coreInput.pushEvent(inputmanager.wheel(wheelDelta));
                     }
 
-                    // route to tools unless HUD ate it
+                    // Block tool interactions unless it's **exclusively** LMB
+                    boolean lmb = (button == RigCallbacks.BUTTON_LEFT);
+                    boolean rmbHeld = coreInput.is(inputmanager.MS.RMB);
+                    boolean mmbHeld = coreInput.is(inputmanager.MS.MMB);
+
                     if (!hudConsumed) {
                         switch (type) {
-                            case RigCallbacks.MOUSE_DOWN  -> tools.onMousePressed(coreInput);
-                            case RigCallbacks.MOUSE_UP    -> tools.onMouseReleased(coreInput);
-                            case RigCallbacks.MOUSE_MOVE  -> tools.onMouseMoved(coreInput);
-                            case RigCallbacks.MOUSE_DRAG  -> tools.onMouseDragged(coreInput);
-                            case RigCallbacks.MOUSE_WHEEL -> tools.onMouseMoved(coreInput);
+                            case RigCallbacks.MOUSE_DOWN -> {
+                                if (lmb && !rmbHeld && !mmbHeld) tools.onMousePressed(coreInput);
+                            }
+                            case RigCallbacks.MOUSE_UP -> {
+                                if (lmb) tools.onMouseReleased(coreInput);
+                            }
+                            case RigCallbacks.MOUSE_MOVE, RigCallbacks.MOUSE_DRAG -> {
+                                // Only treat as a drawing/placement drag if LMB is held and no pan buttons.
+                                boolean lmbHeld = coreInput.is(inputmanager.MS.LMB);
+                                if (lmbHeld && !rmbHeld && !mmbHeld) {
+                                    tools.onMouseDragged(coreInput);
+                                } else {
+                                    // otherwise treat as move (for hover previews etc.)
+                                    tools.onMouseMoved(coreInput);
+                                }
+                            }
+                            case RigCallbacks.MOUSE_WHEEL -> {
+                                // Wheel may be used by tools for brush size etc.
+                                tools.onMouseMoved(coreInput);
+                            }
                             default -> { }
                         }
                     }
@@ -195,9 +214,11 @@ public class VPManager {
                 }
             });
 
+            // Window handle + keyboard focus
             hwnd = window.getHandle();
             winW = d.width;
             winH = d.height;
+            window.requestFocus(); // <-- instance wrapper that calls native focus(handle)
 
             long last = System.nanoTime();
             while (running[0]) {
@@ -272,18 +293,17 @@ public class VPManager {
 
         // Digits 0–9
         if (keycode >= 48 && keycode <= 57) {
-            int d = keycode - 48;
-            switch (d) {
-                case 0: return inputmanager.KB.DIGIT0;
-                case 1: return inputmanager.KB.DIGIT1;
-                case 2: return inputmanager.KB.DIGIT2;
-                case 3: return inputmanager.KB.DIGIT3;
-                case 4: return inputmanager.KB.DIGIT4;
-                case 5: return inputmanager.KB.DIGIT5;
-                case 6: return inputmanager.KB.DIGIT6;
-                case 7: return inputmanager.KB.DIGIT7;
-                case 8: return inputmanager.KB.DIGIT8;
-                case 9: return inputmanager.KB.DIGIT9;
+            switch (keycode) {
+                case 48: return inputmanager.KB.DIGIT0;
+                case 49: return inputmanager.KB.DIGIT1;
+                case 50: return inputmanager.KB.DIGIT2;
+                case 51: return inputmanager.KB.DIGIT3;
+                case 52: return inputmanager.KB.DIGIT4;
+                case 53: return inputmanager.KB.DIGIT5;
+                case 54: return inputmanager.KB.DIGIT6;
+                case 55: return inputmanager.KB.DIGIT7;
+                case 56: return inputmanager.KB.DIGIT8;
+                case 57: return inputmanager.KB.DIGIT9;
             }
         }
 

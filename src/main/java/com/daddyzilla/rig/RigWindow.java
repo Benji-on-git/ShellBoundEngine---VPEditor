@@ -84,19 +84,21 @@ public class RigWindow {
   public void setTitle(String t)  { setTitle(handle, t); }
   public void show()              { setVisible(handle, true); }
   public void hide()              { setVisible(handle, false); }
+  /** Give this window keyboard focus immediately. */
   public void requestFocus()      { focus(handle); }
   public long getHandle()         { return this.handle; }
 
-  // JNI signatures must match your C functions
+  // ===== Native hooks (must match RigWin.c JNI) =====
   private static native long create(String title, int w, int h, boolean resizable, boolean visible);
   private static native void destroy(long hwnd);
   private static native void setTitle(long hwnd, String title);
   private static native int  getWidth(long hwnd);
   private static native int  getHeight(long hwnd);
   private static native void setVisible(long hwnd, boolean visible);
-  private static native void focus(long hwnd);
   private static native void registerCallbacks(long hwnd, RigCallbacks cb);
+  private static native void focus(long hwnd); // <-- real native call
 
+  // Simple descriptor
   public static final class Desc {
     public String title = "SBEngine";
     public int width = 1280, height = 720;
