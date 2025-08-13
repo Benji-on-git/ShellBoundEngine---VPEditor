@@ -9,8 +9,7 @@ import com.daddyzilla.sbengine.modules.viewport.vpcore.VPLayerManager;
 import com.daddyzilla.sbengine.modules.viewport.vptilemap.TileLayer;
 import com.daddyzilla.sbengine.modules.viewport.vptoolsystem.EditorTool;
 import com.daddyzilla.sbengine.modules.viewport.vptoolsystem.EditorToolManager;
-import com.daddyzilla.sbengine.modules.viewport.vpinput.KeyboardInputHandler;
-import com.daddyzilla.sbengine.modules.viewport.vpinput.MouseInputHandler;
+import com.daddyzilla.sbengine.sbcore.sbinput.inputmanager;
 import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
 import java.util.function.Supplier;
@@ -21,7 +20,7 @@ import java.util.function.Supplier;
  * - Drag places across multiple cells
  * - Shows a semi-transparent preview tile under the cursor
  *
- * Expects EditorToolManager to route MouseInputHandler events.
+ * Expects EditorToolManager to route inputmanager events.
  */
 public final class PlacementTool implements EditorTool {
 
@@ -49,10 +48,10 @@ public final class PlacementTool implements EditorTool {
                          Camera cam,
                          EditorToolManager toolMgr,
                          Supplier<Renderer> rendererSupplier) {
-        this.grid            = gridSize;
-        this.layerMgr        = mgr;
-        this.cam             = cam;
-        this.history         = toolMgr;
+        this.grid             = gridSize;
+        this.layerMgr         = mgr;
+        this.cam              = cam;
+        this.history          = toolMgr;
         this.rendererSupplier = (rendererSupplier != null) ? rendererSupplier : () -> null;
     }
 
@@ -93,17 +92,14 @@ public final class PlacementTool implements EditorTool {
 
     /* ----------------------------- Keyboard ----------------------------- */
     @Override
-    public void onKey(KeyboardInputHandler e) {
-        // (optional) swap brush with number keys, etc.
-        // keep empty for now
+    public void onKey(inputmanager input) {
+        // (optional) swap brush with number keys later via input.is(inputmanager.KB.DIGIT1) etc.
     }
 
     /* ------------------------------ Mouse -------------------------------- */
     @Override
-    public void onMousePressed(MouseInputHandler e) {
-        hasMouse = true;
-        mouseX = e.getX();
-        mouseY = e.getY();
+    public void onMousePressed(inputmanager input) {
+        updateMouseFromInput(input);
 
         final TileLayer tl = currentTileLayer();
         if (tl == null) return;
@@ -116,10 +112,8 @@ public final class PlacementTool implements EditorTool {
     }
 
     @Override
-    public void onMouseDragged(MouseInputHandler e) {
-        hasMouse = true;
-        mouseX = e.getX();
-        mouseY = e.getY();
+    public void onMouseDragged(inputmanager input) {
+        updateMouseFromInput(input);
 
         final TileLayer tl = currentTileLayer();
         if (tl == null) return;
@@ -134,26 +128,30 @@ public final class PlacementTool implements EditorTool {
     }
 
     @Override
-    public void onMouseReleased(MouseInputHandler e) {
-        hasMouse = true;
-        mouseX = e.getX();
-        mouseY = e.getY();
-
+    public void onMouseReleased(inputmanager input) {
+        updateMouseFromInput(input);
         lastTx = Integer.MIN_VALUE;
         lastTy = Integer.MIN_VALUE;
     }
 
     @Override
-    public void onMouseMoved(MouseInputHandler e) {
-        hasMouse = true;
-        mouseX = e.getX();
-        mouseY = e.getY();
-
+    public void onMouseMoved(inputmanager input) {
+        updateMouseFromInput(input);
         final int[] t = screenToTile(mouseX, mouseY);
         lastTx = t[0]; lastTy = t[1];
     }
 
     /* ----------------------------- Helpers ------------------------------ */
+    private void updateMouseFromInput(inputmanager input) {
+        float mx = input.value(inputmanager.MS.PosX);
+        float my = input.value(inputmanager.MS.PosY);
+        if (!Float.isNaN(mx) && !Float.isNaN(my)) {
+            mouseX = (int) mx;
+            mouseY = (int) my;
+            hasMouse = true;
+        }
+    }
+
     private int[] screenToTile(int sx, int sy) {
         final int screenW = (int) cam.getViewportWidth();
         final int screenH = (int) cam.getViewportHeight();

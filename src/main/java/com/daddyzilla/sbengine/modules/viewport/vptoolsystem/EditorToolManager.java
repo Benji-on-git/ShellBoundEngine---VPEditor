@@ -3,8 +3,7 @@ package com.daddyzilla.sbengine.modules.viewport.vptoolsystem;
 import java.util.*;
 import java.util.function.Consumer;
 
-import com.daddyzilla.sbengine.modules.viewport.vpinput.KeyboardInputHandler;
-import com.daddyzilla.sbengine.modules.viewport.vpinput.MouseInputHandler;
+import com.daddyzilla.sbengine.sbcore.sbinput.inputmanager;
 import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
 public class EditorToolManager {
@@ -56,8 +55,14 @@ public class EditorToolManager {
     public void removeActiveToolListener(ActiveToolListener l){
         activeToolListeners.remove(l);
     }
+  
     public void addActiveToolListener(Consumer<EditorTool> onNewTool){
-        if (onNewTool != null) activeToolListeners.add((n, __) -> onNewTool.accept(n));
+        if (onNewTool == null) return;
+        activeToolListeners.add(new ActiveToolListener() {
+       
+    @Override
+    public void onActiveToolChanged(EditorTool newTool, EditorTool oldTool)
+        { onNewTool.accept(newTool); } });
     }
 
     private void fireActiveToolChanged(EditorTool newTool, EditorTool oldTool){
@@ -99,14 +104,20 @@ public class EditorToolManager {
         if (activeTool != null) activeTool.renderOverlay(g);
     }
 
-    public void onKey(KeyboardInputHandler e){
-        if (activeTool != null) activeTool.onKey(e);
+    // New input path (sbcore)
+    public void onKey(inputmanager input){
+        if (activeTool != null) activeTool.onKey(input);
     }
 
-    public void onMousePressed (MouseInputHandler e){ if (activeTool != null) activeTool.onMousePressed(e); }
-    public void onMouseReleased(MouseInputHandler e){ if (activeTool != null) activeTool.onMouseReleased(e); }
-    public void onMouseMoved   (MouseInputHandler e){ if (activeTool != null) activeTool.onMouseMoved(e); }
-    public void onMouseDragged (MouseInputHandler e){ if (activeTool != null) activeTool.onMouseDragged(e); }
+    public void onMousePressed (inputmanager input){ if (activeTool != null) activeTool.onMousePressed(input); }
+    public void onMouseReleased(inputmanager input){ if (activeTool != null) activeTool.onMouseReleased(input); }
+    public void onMouseMoved   (inputmanager input){ if (activeTool != null) activeTool.onMouseMoved(input); }
+    public void onMouseDragged (inputmanager input){ if (activeTool != null) activeTool.onMouseDragged(input); }
+
+    /** Optional per-frame update pass-through for continuous behavior. */
+    public void update(inputmanager input, float dtSeconds){
+        if (activeTool != null) activeTool.update(input, dtSeconds);
+    }
 
     /* ------------------------- Housekeeping ------------------------- */
     public void clearTools(){

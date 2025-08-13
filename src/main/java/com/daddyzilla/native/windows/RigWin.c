@@ -9,6 +9,7 @@
 typedef struct {
     jobject cbGlobalRef;
     int width, height;
+    BOOL trackingMouse;   // for enter/leave
 } WindowState;
 
 static JavaVM* g_vm = NULL;
@@ -18,6 +19,20 @@ static jclass    g_cbClass = NULL;
 static jmethodID g_onKey = NULL, g_onMouse = NULL, g_onResize = NULL;
 
 static ATOM g_classAtom = 0; // ensure single registration
+
+// -------- Modifiers bitmask (shared across key/mouse callbacks) --------
+// SHIFT=1, CTRL=2, ALT=4, LMB=8, RMB=16, MMB=32
+static int query_mods()
+{
+    int m = 0;
+    if (GetKeyState(VK_SHIFT)   & 0x8000) m |= 1;
+    if (GetKeyState(VK_CONTROL) & 0x8000) m |= 2;
+    if (GetKeyState(VK_MENU)    & 0x8000) m |= 4;
+    if (GetKeyState(VK_LBUTTON) & 0x8000) m |= 8;
+    if (GetKeyState(VK_RBUTTON) & 0x8000) m |= 16;
+    if (GetKeyState(VK_MBUTTON) & 0x8000) m |= 32;
+    return m;
+}
 
 static JNIEnv* get_env(void){
     JNIEnv* env = NULL;
@@ -33,51 +48,130 @@ static void cb_onResize(HWND hWnd, int w, int h){
     JNIEnv* env = get_env();
     (*env)->CallVoidMethod(env, st->cbGlobalRef, g_onResize, (jint)w, (jint)h);
 }
-static void cb_onKey(HWND hWnd, int type, int keycode, int mods){
+static void cb_onKey(HWND hWnd, int type, int keycode){
     WindowState* st = (WindowState*)GetWindowLongPtr(hWnd, GWLP_USERDATA);
     if (!st || !st->cbGlobalRef || !g_onKey) return;
     JNIEnv* env = get_env();
     jlong now = (jlong)GetTickCount64() * 1000000LL;
+    int mods = query_mods();
     (*env)->CallVoidMethod(env, st->cbGlobalRef, g_onKey, (jint)type, (jint)keycode, (jint)mods, now);
 }
-static void cb_onMouse(HWND hWnd, int type, int x, int y, int btn, int wheel, int mods){
+static void cb_onMouse(HWND hWnd, int type, int x, int y, int btn, int wheel){
     WindowState* st = (WindowState*)GetWindowLongPtr(hWnd, GWLP_USERDATA);
     if (!st || !st->cbGlobalRef || !g_onMouse) return;
     JNIEnv* env = get_env();
     jlong now = (jlong)GetTickCount64() * 1000000LL;
+    int mods = query_mods();
     (*env)->CallVoidMethod(env, st->cbGlobalRef, g_onMouse,
         (jint)type, (jint)x, (jint)y, (jint)btn, (jint)wheel, (jint)mods, now);
 }
 
+// RIG event type ints (must match Java)
+enum {
+    KEY_PRESS   = 0,
+    KEY_RELEASE = 1,
+
+    MOUSE_MOVE  = 0,
+    MOUSE_DOWN  = 1,
+    MOUSE_UP    = 2,
+    MOUSE_WHEEL = 3,
+    MOUSE_ENTER = 4,
+    MOUSE_EXIT  = 5,
+    MOUSE_DRAG  = 6
+};
+
+// helper: start tracking mouse leave
+static void ensure_track_mouse(HWND hWnd, WindowState* st)
+{
+    if (st && !st->trackingMouse) {
+        TRACKMOUSEEVENT tme = {0};
+        tme.cbSize = sizeof(tme);
+        tme.dwFlags = TME_LEAVE;
+        tme.hwndTrack = hWnd;
+        if (TrackMouseEvent(&tme)) {
+            st->trackingMouse = TRUE;
+            // Emit ENTER once when we start tracking (first move into client)
+            // Convert screen cursor to client to send a consistent position
+            POINT pt; GetCursorPos(&pt); ScreenToClient(hWnd, &pt);
+            cb_onMouse(hWnd, MOUSE_ENTER, pt.x, pt.y, -1, 0);
+        }
+    }
+}
+
 static LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam){
+    WindowState* st = (WindowState*)GetWindowLongPtr(hWnd, GWLP_USERDATA);
     switch (msg){
     case WM_SIZE: {
-        cb_onResize(hWnd, LOWORD(lParam), HIWORD(lParam)); 
+        cb_onResize(hWnd, LOWORD(lParam), HIWORD(lParam));
         return 0;
     }
-    case WM_KEYDOWN:   cb_onKey(hWnd, 0, (int)wParam, 0); return 0;
-    case WM_KEYUP:     cb_onKey(hWnd, 1, (int)wParam, 0); return 0;
 
-    case WM_LBUTTONDOWN: cb_onMouse(hWnd, 1, GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), 0, 0, 0); return 0;
-    case WM_LBUTTONUP:   cb_onMouse(hWnd, 2, GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), 0, 0, 0); return 0;
-    case WM_MOUSEMOVE:   cb_onMouse(hWnd, 0, GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), -1, 0, 0); return 0;
+    case WM_KEYDOWN:
+        // Filter out auto-repeat if desired (optional):
+        // if (lParam & (1 << 30)) return 0;
+        cb_onKey(hWnd, KEY_PRESS, (int)wParam);
+        return 0;
 
+    case WM_KEYUP:
+        cb_onKey(hWnd, KEY_RELEASE, (int)wParam);
+        return 0;
+
+    // --------------------- Mouse buttons ---------------------
+    case WM_LBUTTONDOWN: SetCapture(hWnd); cb_onMouse(hWnd, MOUSE_DOWN, GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), 0, 0); return 0;
+    case WM_LBUTTONUP:   ReleaseCapture(); cb_onMouse(hWnd, MOUSE_UP,   GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), 0, 0); return 0;
+
+    case WM_RBUTTONDOWN: SetCapture(hWnd); cb_onMouse(hWnd, MOUSE_DOWN, GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), 2, 0); return 0;
+    case WM_RBUTTONUP:   ReleaseCapture(); cb_onMouse(hWnd, MOUSE_UP,   GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), 2, 0); return 0;
+
+    case WM_MBUTTONDOWN: SetCapture(hWnd); cb_onMouse(hWnd, MOUSE_DOWN, GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), 1, 0); return 0;
+    case WM_MBUTTONUP:   ReleaseCapture(); cb_onMouse(hWnd, MOUSE_UP,   GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), 1, 0); return 0;
+
+    // --------------------- Mouse move / drag ---------------------
+    case WM_MOUSEMOVE: {
+        // Begin tracking ENTER/LEAVE
+        ensure_track_mouse(hWnd, st);
+
+        int x = GET_X_LPARAM(lParam);
+        int y = GET_Y_LPARAM(lParam);
+
+        // If any button is held, treat as DRAG
+        if (wParam & (MK_LBUTTON | MK_RBUTTON | MK_MBUTTON)) {
+            // btn id not needed for drag; Java side can read modifiers to know which is down
+            cb_onMouse(hWnd, MOUSE_DRAG, x, y, -1, 0);
+        } else {
+            cb_onMouse(hWnd, MOUSE_MOVE, x, y, -1, 0);
+        }
+        return 0;
+    }
+
+    // --------------------- Mouse wheel ---------------------
     case WM_MOUSEWHEEL: {
         // lParam is in SCREEN coords for WHEEL -> convert to CLIENT
         POINT pt = { GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam) };
         ScreenToClient(hWnd, &pt);
-        int delta = GET_WHEEL_DELTA_WPARAM(wParam) / WHEEL_DELTA;
-        cb_onMouse(hWnd, 3, pt.x, pt.y, -1, delta, 0);
+        int delta = GET_WHEEL_DELTA_WPARAM(wParam) / WHEEL_DELTA; // +/- 1 per notch
+        cb_onMouse(hWnd, MOUSE_WHEEL, pt.x, pt.y, -1, delta);
         return 0;
     }
 
-    case WM_DESTROY: PostQuitMessage(0); return 0;
+    // --------------------- Mouse leave ---------------------
+    case WM_MOUSELEAVE: {
+        if (st) st->trackingMouse = FALSE;
+        // Provide last known cursor (convert screen to client)
+        POINT pt; GetCursorPos(&pt); ScreenToClient(hWnd, &pt);
+        cb_onMouse(hWnd, MOUSE_EXIT, pt.x, pt.y, -1, 0);
+        return 0;
+    }
+
+    case WM_DESTROY:
+        PostQuitMessage(0);
+        return 0;
     }
     return DefWindowProc(hWnd, msg, wParam, lParam);
 }
 
 JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void* reserved){
-    g_vm = vm; 
+    g_vm = vm;
     return JNI_VERSION_1_8;
 }
 
@@ -131,6 +225,7 @@ JNIEXPORT jlong JNICALL Java_com_daddyzilla_rig_RigWindow_create
     }
 
     WindowState* st = (WindowState*)calloc(1, sizeof(WindowState));
+    st->trackingMouse = FALSE;
     SetWindowLongPtrA(hwnd, GWLP_USERDATA, (LONG_PTR)st);
 
     if (visible) ShowWindow(hwnd, SW_SHOW);
