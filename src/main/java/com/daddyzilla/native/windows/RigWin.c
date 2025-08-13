@@ -1,4 +1,4 @@
-// rigwin.c  (build as RigWin.dll for x64)
+// RigWin.c  (build as RigWin.dll for x64)
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <windowsx.h>  // GET_X_LPARAM, GET_Y_LPARAM, GET_WHEEL_DELTA_WPARAM
@@ -129,13 +129,9 @@ static LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
 
     // --------------------- Mouse move / drag ---------------------
     case WM_MOUSEMOVE: {
-        // Begin tracking ENTER/LEAVE
         ensure_track_mouse(hWnd, st);
-
         int x = GET_X_LPARAM(lParam);
         int y = GET_Y_LPARAM(lParam);
-
-        // If any button is held, treat as DRAG
         if (wParam & (MK_LBUTTON | MK_RBUTTON | MK_MBUTTON)) {
             cb_onMouse(hWnd, MOUSE_DRAG, x, y, -1, 0);
         } else {
@@ -157,10 +153,21 @@ static LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
     // --------------------- Mouse leave ---------------------
     case WM_MOUSELEAVE: {
         if (st) st->trackingMouse = FALSE;
-        // Provide last known cursor (convert screen to client)
         POINT pt; GetCursorPos(&pt); ScreenToClient(hWnd, &pt);
         cb_onMouse(hWnd, MOUSE_EXIT, pt.x, pt.y, -1, 0);
         return 0;
+    }
+
+    case WM_NCDESTROY: {
+        // ensure state is freed if DestroyWindow bypassed our JNI destroy
+        WindowState* st2 = (WindowState*)GetWindowLongPtr(hWnd, GWLP_USERDATA);
+        if (st2) {
+            JNIEnv* env = get_env();
+            if (st2->cbGlobalRef) (*env)->DeleteGlobalRef(env, st2->cbGlobalRef);
+            free(st2);
+            SetWindowLongPtr(hWnd, GWLP_USERDATA, 0);
+        }
+        break;
     }
 
     case WM_DESTROY:
@@ -196,6 +203,9 @@ JNIEXPORT void JNICALL Java_com_daddyzilla_rig_Rig_shutdown(JNIEnv* env, jclass 
     if (g_cbClass){ (*env)->DeleteGlobalRef(env, g_cbClass); g_cbClass = NULL; }
 }
 
+/* =============================
+ * RigWindow JNI (lifecycle)
+ * ============================= */
 JNIEXPORT jlong JNICALL Java_com_daddyzilla_rig_RigWindow_create
   (JNIEnv* env, jclass cls, jstring jtitle, jint w, jint h, jboolean resizable, jboolean visible)
 {
@@ -206,7 +216,6 @@ JNIEXPORT jlong JNICALL Java_com_daddyzilla_rig_RigWindow_create
         style &= ~(WS_THICKFRAME | WS_MAXIMIZEBOX);
     }
 
-    // ensure requested CLIENT area is w x h
     RECT rc = {0, 0, w, h};
     AdjustWindowRectEx(&rc, style, FALSE, 0);
     int WW = rc.right - rc.left;
@@ -240,6 +249,7 @@ JNIEXPORT void JNICALL Java_com_daddyzilla_rig_RigWindow_destroy
     if (st) {
         if (st->cbGlobalRef) (*env)->DeleteGlobalRef(env, st->cbGlobalRef);
         free(st);
+        SetWindowLongPtr(hwnd, GWLP_USERDATA, 0);
     }
     DestroyWindow(hwnd);
 }
@@ -312,4 +322,50 @@ JNIEXPORT void JNICALL Java_com_daddyzilla_rig_Rig_waitEvents
     GetMessageA(&msg, NULL, 0, 0);
     TranslateMessage(&msg);
     DispatchMessageA(&msg);
+}
+
+/* =============================
+ * Rig.present — blit ARGB int[] to HWND
+ * ============================= */
+JNIEXPORT void JNICALL Java_com_daddyzilla_rig_Rig_present
+  (JNIEnv* env, jclass cls, jlong hwndLong, jintArray jpixels, jint w, jint h)
+{
+    HWND hwnd = (HWND)(intptr_t)hwndLong;
+    if (!hwnd || !jpixels || w <= 0 || h <= 0) return;
+
+    HDC hdc = GetDC(hwnd);
+    if (!hdc) return;
+
+    // Build BITMAPINFO for 32-bit top-down DIB (BGRA expected; ARGB int[] in LE memory matches BGRA bytes)
+    BITMAPINFO bmi;
+    ZeroMemory(&bmi, sizeof(bmi));
+    bmi.bmiHeader.biSize        = sizeof(BITMAPINFOHEADER);
+    bmi.bmiHeader.biWidth       = w;
+    bmi.bmiHeader.biHeight      = -h;         // negative -> top-down
+    bmi.bmiHeader.biPlanes      = 1;
+    bmi.bmiHeader.biBitCount    = 32;
+    bmi.bmiHeader.biCompression = BI_RGB;
+
+    jboolean isCopy = JNI_FALSE;
+    jint* pixels = (*env)->GetIntArrayElements(env, jpixels, &isCopy);
+    if (pixels) {
+        RECT cr; GetClientRect(hwnd, &cr);
+        int dstW = cr.right - cr.left;
+        int dstH = cr.bottom - cr.top;
+
+        // Stretch to client size if needed
+        StretchDIBits(
+            hdc,
+            0, 0, dstW, dstH,
+            0, 0, w, h,
+            pixels,
+            &bmi,
+            DIB_RGB_COLORS,
+            SRCCOPY
+        );
+
+        (*env)->ReleaseIntArrayElements(env, jpixels, pixels, JNI_ABORT);
+    }
+
+    ReleaseDC(hwnd, hdc);
 }

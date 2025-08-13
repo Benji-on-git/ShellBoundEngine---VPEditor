@@ -119,114 +119,121 @@ public class VPManager {
     }
 
     public void launch() {
-        // Init renderer/tooling
-        renderer.init(config);
-        tools.register(placementTool);
-        tools.activate("Placement");
+        // Ensure native is ready before any RigWindow calls
+        Rig.init();
 
-        // Build window
-        RigWindow.Desc d = new RigWindow.Desc();
-        d.title = "SBEngine Viewport";
-        d.width = config.getWidth();
-        d.height = config.getHeight();
-        d.resizable = true;
-        d.visible = true;
+        try {
+            // Init renderer/tooling
+            renderer.init(config);
+            tools.register(placementTool);
+            tools.activate("Placement");
 
-        // Create window & register callbacks
-        window = new RigWindow(d, new RigCallbacks() {
-            @Override
-            public void onKey(int type, int keycode, int modifiers, long timeNanos) {
-                if (type == RigCallbacks.KEY_PRESS) {
-                    coreInput.pushEvent(inputmanager.keyDown(mapKeycode(keycode, modifiers)));
-                } else if (type == RigCallbacks.KEY_RELEASE) {
-                    coreInput.pushEvent(inputmanager.keyUp(mapKeycode(keycode, modifiers)));
-                }
+            // Build window
+            RigWindow.Desc d = new RigWindow.Desc();
+            d.title = "SBEngine Viewport";
+            d.width = config.getWidth();
+            d.height = config.getHeight();
+            d.resizable = true;
+            d.visible = true;
 
-                // Route to tools (hotkeys)
-                tools.onKey(coreInput);
+            // Create window & register callbacks
+            window = new RigWindow(d, new RigCallbacks() {
+                @Override
+                public void onKey(int type, int keycode, int modifiers, long timeNanos) {
+                    if (type == RigCallbacks.KEY_PRESS) {
+                        coreInput.pushEvent(inputmanager.keyDown(mapKeycode(keycode, modifiers)));
+                    } else if (type == RigCallbacks.KEY_RELEASE) {
+                        coreInput.pushEvent(inputmanager.keyUp(mapKeycode(keycode, modifiers)));
+                    }
 
-                // Quick-exit on ESC
-                if (type == RigCallbacks.KEY_PRESS && keycode == 27) {
-                    running[0] = false;
-                }
-            }
+                    // Route to tools (hotkeys)
+                    tools.onKey(coreInput);
 
-            @Override
-            public void onMouse(int type, int x, int y, int button, int wheelDelta, int modifiers, long timeNanos) {
-                // HUD first; may consume
-                boolean hudConsumed = toolHUD.onMouse(type, x, y, button, wheelDelta, modifiers, timeNanos);
-
-                // deltas
-                int dx = haveLastMouse ? (x - lastMouseX) : 0;
-                int dy = haveLastMouse ? (y - lastMouseY) : 0;
-                lastMouseX = x; lastMouseY = y; haveLastMouse = true;
-
-                // feed sbinput
-                if (type == RigCallbacks.MOUSE_MOVE || type == RigCallbacks.MOUSE_DRAG) {
-                    coreInput.pushEvent(inputmanager.moveTo(x, y, dx, dy));
-                } else if (type == RigCallbacks.MOUSE_DOWN) {
-                    coreInput.pushEvent(inputmanager.mouseDown(mapMouseButton(button)));
-                } else if (type == RigCallbacks.MOUSE_UP) {
-                    coreInput.pushEvent(inputmanager.mouseUp(mapMouseButton(button)));
-                } else if (type == RigCallbacks.MOUSE_WHEEL) {
-                    coreInput.pushEvent(inputmanager.wheel(wheelDelta));
-                }
-
-                // route to tools unless HUD ate it
-                if (!hudConsumed) {
-                    switch (type) {
-                        case RigCallbacks.MOUSE_DOWN  -> tools.onMousePressed(coreInput);
-                        case RigCallbacks.MOUSE_UP    -> tools.onMouseReleased(coreInput);
-                        case RigCallbacks.MOUSE_MOVE  -> tools.onMouseMoved(coreInput);
-                        case RigCallbacks.MOUSE_DRAG  -> tools.onMouseDragged(coreInput);
-                        case RigCallbacks.MOUSE_WHEEL -> tools.onMouseMoved(coreInput);
-                        default -> { }
+                    // Quick-exit on ESC
+                    if (type == RigCallbacks.KEY_PRESS && keycode == 27) {
+                        running[0] = false;
                     }
                 }
+
+                @Override
+                public void onMouse(int type, int x, int y, int button, int wheelDelta, int modifiers, long timeNanos) {
+                    // HUD first; may consume
+                    boolean hudConsumed = toolHUD.onMouse(type, x, y, button, wheelDelta, modifiers, timeNanos);
+
+                    // deltas
+                    int dx = haveLastMouse ? (x - lastMouseX) : 0;
+                    int dy = haveLastMouse ? (y - lastMouseY) : 0;
+                    lastMouseX = x; lastMouseY = y; haveLastMouse = true;
+
+                    // feed sbinput
+                    if (type == RigCallbacks.MOUSE_MOVE || type == RigCallbacks.MOUSE_DRAG) {
+                        coreInput.pushEvent(inputmanager.moveTo(x, y, dx, dy));
+                    } else if (type == RigCallbacks.MOUSE_DOWN) {
+                        coreInput.pushEvent(inputmanager.mouseDown(mapMouseButton(button)));
+                    } else if (type == RigCallbacks.MOUSE_UP) {
+                        coreInput.pushEvent(inputmanager.mouseUp(mapMouseButton(button)));
+                    } else if (type == RigCallbacks.MOUSE_WHEEL) {
+                        coreInput.pushEvent(inputmanager.wheel(wheelDelta));
+                    }
+
+                    // route to tools unless HUD ate it
+                    if (!hudConsumed) {
+                        switch (type) {
+                            case RigCallbacks.MOUSE_DOWN  -> tools.onMousePressed(coreInput);
+                            case RigCallbacks.MOUSE_UP    -> tools.onMouseReleased(coreInput);
+                            case RigCallbacks.MOUSE_MOVE  -> tools.onMouseMoved(coreInput);
+                            case RigCallbacks.MOUSE_DRAG  -> tools.onMouseDragged(coreInput);
+                            case RigCallbacks.MOUSE_WHEEL -> tools.onMouseMoved(coreInput);
+                            default -> { }
+                        }
+                    }
+                }
+
+                @Override
+                public void onResize(int w, int h) {
+                    onViewportResized(w, h);
+                }
+            });
+
+            hwnd = window.getHandle();
+            winW = d.width;
+            winH = d.height;
+
+            long last = System.nanoTime();
+            while (running[0]) {
+                long now = System.nanoTime();
+                float dt = (now - last) * 1e-9f;
+                last = now;
+
+                coreInput.beginFrame();
+
+                int ww = Math.max(1, window.width());
+                int hh = Math.max(1, window.height());
+                if (ww != winW || hh != winH) {
+                    winW = ww; winH = hh;
+                    onViewportResized(ww, hh);
+                }
+
+                controller.update(dt);
+                tools.update(coreInput, dt); // optional per-frame tool tick
+
+                renderer.render(state, toolHUD);
+                SBRawImage frame = renderer.getFrame();
+                if (frame != null) {
+                    Rig.present(hwnd, pixels(frame), width(frame), height(frame));
+                }
+
+                Rig.poll();
+
+                coreInput.endFrame();
+
+                try { Thread.sleep(1); } catch (InterruptedException ignored) {}
             }
 
-            @Override
-            public void onResize(int w, int h) {
-                onViewportResized(w, h);
-            }
-        });
-
-        hwnd = window.getHandle();
-        winW = d.width;
-        winH = d.height;
-
-        long last = System.nanoTime();
-        while (running[0]) {
-            long now = System.nanoTime();
-            float dt = (now - last) * 1e-9f;
-            last = now;
-
-            coreInput.beginFrame();
-
-            int ww = Math.max(1, window.width());
-            int hh = Math.max(1, window.height());
-            if (ww != winW || hh != winH) {
-                winW = ww; winH = hh;
-                onViewportResized(ww, hh);
-            }
-
-            controller.update(dt);
-            tools.update(coreInput, dt); // optional per-frame tool tick
-
-            renderer.render(state, toolHUD);
-            SBRawImage frame = renderer.getFrame();
-            if (frame != null) {
-                Rig.present(hwnd, pixels(frame), width(frame), height(frame));
-            }
-
-            Rig.poll();
-
-            coreInput.endFrame();
-
-            try { Thread.sleep(1); } catch (InterruptedException ignored) {}
+            window.close();
+        } finally {
+            Rig.shutdown();
         }
-
-        window.close();
     }
 
     /* ========= getters ========= */
@@ -266,7 +273,18 @@ public class VPManager {
         // Digits 0–9
         if (keycode >= 48 && keycode <= 57) {
             int d = keycode - 48;
-            return "kb.DIGIT" + d;
+            switch (d) {
+                case 0: return inputmanager.KB.DIGIT0;
+                case 1: return inputmanager.KB.DIGIT1;
+                case 2: return inputmanager.KB.DIGIT2;
+                case 3: return inputmanager.KB.DIGIT3;
+                case 4: return inputmanager.KB.DIGIT4;
+                case 5: return inputmanager.KB.DIGIT5;
+                case 6: return inputmanager.KB.DIGIT6;
+                case 7: return inputmanager.KB.DIGIT7;
+                case 8: return inputmanager.KB.DIGIT8;
+                case 9: return inputmanager.KB.DIGIT9;
+            }
         }
 
         // Arrows (VK codes)
