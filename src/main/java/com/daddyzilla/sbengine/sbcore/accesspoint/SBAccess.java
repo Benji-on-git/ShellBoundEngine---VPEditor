@@ -18,9 +18,7 @@ import java.util.Set;
  */
 public final class SBAccess {
 
-    private SBAccess() {
-        // Prevent instantiation
-    }
+    private SBAccess() { }
 
     // === JSON Serialization ===
 
@@ -51,10 +49,26 @@ public final class SBAccess {
     }
 
     public static AccessManager getAccessManager() {
-        if (accessManager == null) {
+        if (accessManager != null) return accessManager;
+        // Fallback to the singleton if present
+        try {
+            return AccessManager.getInstance();
+        } catch (IllegalStateException ignored) {
             throw new IllegalStateException("AccessManager not initialized");
         }
-        return accessManager;
+    }
+
+    // === Universal dynamic method calls (your friendly entry point) ===
+
+    /** Preferred: SBAccess.use("presentFrame", drawList); */
+    public static Object use(String methodName, Object... args) {
+        return getAccessManager().use(methodName, args);
+    }
+
+    /** Typed helper: SBAccess.use(Boolean.class, "isFeatureOn") */
+    public static <T> T use(Class<T> returnType, String methodName, Object... args) {
+        Object r = use(methodName, args);
+        return returnType.isInstance(r) ? returnType.cast(r) : null;
     }
 
     // === NBT Facade Manager ===
@@ -160,5 +174,4 @@ public final class SBAccess {
     public static String toJsonString(SBComponent component) {
         return getJsonSerializer().toJsonString(component);
     }
-
 }

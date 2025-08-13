@@ -22,9 +22,11 @@ import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryclass.SBCon
 import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryclass.SBJsonFactory;
 import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryclass.SBTypeFactory;
 
-
 import java.util.Collection;
 import java.util.Set;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Function;
 
 public final class AccessManager {
 
@@ -36,6 +38,10 @@ public final class AccessManager {
     private final SBTypeListLogic typeLogic;
     private final SBConfigManager configManager;
     private final CacheListLogic cacheListLogic;
+
+    // === NEW: tiny dynamic method registry backing SBAccess.use(...) ===
+    private final Map<String, Function<Object[], Object>> handlers = new HashMap<>();
+    private final Map<String, String> aliases = new HashMap<>();
 
     private AccessManager(ProductionRegistry productionRegistry) {
         this.productionRegistry = productionRegistry;
@@ -58,6 +64,25 @@ public final class AccessManager {
             throw new IllegalStateException("AccessManager not initialized. Call initialize() first.");
         }
         return INSTANCE;
+    }
+
+    // === NEW: universal “use” entry point ===
+    public Object use(String name, Object... args) {
+        String key = aliases.getOrDefault(name, name);
+        Function<Object[], Object> fn = handlers.get(key);
+        if (fn == null) throw new IllegalArgumentException("No handler for: " + name + " (resolved: " + key + ")");
+        return fn.apply(args);
+    }
+
+    /** Register a canonical handler: e.g., registerMethod("presentFrame", args -> { ...; return null; }) */
+    public void registerMethod(String canonicalName, Function<Object[], Object> impl) {
+        handlers.put(canonicalName, impl);
+        aliases.putIfAbsent(canonicalName, canonicalName);
+    }
+
+    /** Add a friendly alias that resolves to a canonical name. */
+    public void alias(String alias, String canonicalName) {
+        aliases.put(alias, canonicalName);
     }
 
     // === NBT Access ===
