@@ -39,11 +39,18 @@ public class CameraController {
     }
 
     // Right/Middle drag pan: screen delta (px) -> world delta (units)
-    public void applyMousePan(float deltaScreenX, float deltaScreenY) {
-        if (cam == null) return;
+    public boolean applyMousePan(float deltaScreenX, float deltaScreenY) {
+        if (cam == null) return false;
+        if (deltaScreenX == 0f && deltaScreenY == 0f) return false;
+
+        float beforeX = cam.getX();
+        float beforeY = cam.getY();
+
         float z = Math.max(1e-6f, cam.getZoom());
         cam.translate(-(deltaScreenX * panSensitivity) / z,
                       -(deltaScreenY * panSensitivity) / z);
+
+        return (cam.getX() != beforeX) || (cam.getY() != beforeY);
     }
 
     /**
@@ -51,8 +58,12 @@ public class CameraController {
      * zoomDeltaLinear: wheel passes step*0.1f; keys pass small ± values.
      * Gentle exponential mapping. No deadzone (so tiny deltas still work).
      */
-    public void applyMouseZoom(float zoomDeltaLinear) {
-        if (cam == null || zoomDeltaLinear == 0f) return;
+    public boolean applyMouseZoom(float zoomDeltaLinear) {
+        if (cam == null || zoomDeltaLinear == 0f) return false;
+
+        float beforeZoom = cam.getZoom();
+        float beforeX = cam.getX();
+        float beforeY = cam.getY();
 
         // Clamp per event to avoid huge jumps if events are coalesced
         float d = Math.max(-0.5f, Math.min(0.5f, zoomDeltaLinear));
@@ -66,25 +77,31 @@ public class CameraController {
         // Anchor: world point under (mouseSX, mouseSY)
         var before = VPWorldspace.screenToWorld(mouseSX, mouseSY, cam, vpW, vpH);
 
-        float newZoom = cam.getZoom() * factor;
+        float newZoom = beforeZoom * factor;
         if (newZoom < minZoom) newZoom = minZoom;
         if (newZoom > maxZoom) newZoom = maxZoom;
+
+        if (newZoom == beforeZoom) {
+            return false; // no change after clamping
+        }
+
         cam.setZoom(newZoom);
 
         var after = VPWorldspace.screenToWorld(mouseSX, mouseSY, cam, vpW, vpH);
-
         cam.setPosition(
             cam.getX() + (before.x - after.x),
             cam.getY() + (before.y - after.y)
         );
+
+        return (cam.getZoom() != beforeZoom) || (cam.getX() != beforeX) || (cam.getY() != beforeY);
     }
 
     // Center-anchored zoom helper (used by keyboard path)
-    public void zoomAtViewportCenter(float zoomDeltaLinear) {
+    public boolean zoomAtViewportCenter(float zoomDeltaLinear) {
         int vpW = (int) cam.getViewportWidth();
         int vpH = (int) cam.getViewportHeight();
         setMousePosition(vpW / 2, vpH / 2);
-        applyMouseZoom(zoomDeltaLinear);
+        return applyMouseZoom(zoomDeltaLinear);
     }
 
     // API expected elsewhere
@@ -93,29 +110,37 @@ public class CameraController {
     }
 
     /**
-     * Per-frame update (new inputmanager version):
+     * Per-frame update (new inputmanager version).
+     * Returns true if the camera changed (so caller can mark the renderer dirty).
+     *
      *  - Sync mouse position from input (ms.PosX / ms.PosY)
      *  - Mouse wheel zoom (anchored at mouse)
      *  - RMB/MMB drag to pan using MoveX/MoveY
      *  - W/S zoom (center-anchored)
      *  - Arrow-key panning at constant screen speed (converted to world by 1/zoom)
      */
-    public void update(float dtSeconds) {
-        if (cam == null || input == null) return;
+    public boolean update(float dtSeconds) {
+        if (cam == null || input == null) return false;
+        boolean changed = false;
 
         // --- sync mouse position from input (if provided) ---
         float mx = input.value(inputmanager.MS.PosX);
         float my = input.value(inputmanager.MS.PosY);
         if (!Float.isNaN(mx) && !Float.isNaN(my)) {
-            mouseSX = (int) mx;
-            mouseSY = (int) my;
+            int newSX = (int) mx;
+            int newSY = (int) my;
+            if (newSX != mouseSX || newSY != mouseSY) {
+                mouseSX = newSX;
+                mouseSY = newSY;
+                // (mouse move alone doesn't necessarily change camera)
+            }
         }
 
         // --- mouse wheel zoom (anchor at cursor) ---
         float wheel = input.axis(inputmanager.MS.Wheel); // +up / -down (accum per frame)
         if (wheel != 0f) {
             // Map 1 wheel notch ~ 0.1 linear delta (tweakable)
-            applyMouseZoom(wheel * 0.1f);
+            changed |= applyMouseZoom(wheel * 0.1f);
         }
 
         // --- mouse drag pan (RMB or MMB held) ---
@@ -124,7 +149,7 @@ public class CameraController {
             float dx = input.axis(inputmanager.MS.MoveX);
             float dy = input.axis(inputmanager.MS.MoveY);
             if (dx != 0f || dy != 0f) {
-                applyMousePan(dx, dy);
+                changed |= applyMousePan(dx, dy);
             }
         }
 
@@ -133,7 +158,7 @@ public class CameraController {
         if (input.is(inputmanager.KB.W)) zDelta += keyZoomRate * dtSeconds; // zoom in
         if (input.is(inputmanager.KB.S)) zDelta -= keyZoomRate * dtSeconds; // zoom out
         if (zDelta != 0f) {
-            zoomAtViewportCenter(zDelta);
+            changed |= zoomAtViewportCenter(zDelta);
         }
 
         // --- keyboard pan (arrows) ---
@@ -144,11 +169,18 @@ public class CameraController {
         if (input.is(inputmanager.KB.DOWN))  panPxY -= keyPanPixelsPerSecond;
 
         if (panPxX != 0f || panPxY != 0f) {
+            float beforeX = cam.getX();
+            float beforeY = cam.getY();
+
             float z = Math.max(1e-6f, cam.getZoom());
             float dxWorld = (panPxX * dtSeconds) / z;
             float dyWorld = (panPxY * dtSeconds) / z;
             cam.translate(dxWorld, dyWorld);
+
+            changed |= (cam.getX() != beforeX) || (cam.getY() != beforeY);
         }
+
+        return changed;
     }
 
     // knobs

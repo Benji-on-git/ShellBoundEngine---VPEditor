@@ -218,7 +218,7 @@ public class VPManager {
             hwnd = window.getHandle();
             winW = d.width;
             winH = d.height;
-            window.requestFocus(); // <-- instance wrapper that calls native focus(handle)
+            window.requestFocus(); // ensure keys work without RMB clicking first
 
             long last = System.nanoTime();
             while (running[0]) {
@@ -236,6 +236,10 @@ public class VPManager {
                 }
 
                 controller.update(dt);
+
+                // keyboard moved/zoomed the camera → make sure we repaint
+                renderer.markDirty();
+
                 tools.update(coreInput, dt); // optional per-frame tool tick
 
                 renderer.render(state, toolHUD);
