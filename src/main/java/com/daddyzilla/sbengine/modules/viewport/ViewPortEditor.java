@@ -2,33 +2,26 @@ package com.daddyzilla.sbengine.modules.viewport;
 
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPConfig;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPManager;
-import com.daddyzilla.sbengine.modules.viewport.vpui.viewportshell.VPEditorFrame;
-import com.daddyzilla.sbengine.modules.viewport.vpui.vpsplash.SplashScreen;
 
-import javax.swing.*;
+/**
+ * Headless entry point for the SBEngine Viewport Editor.
+ * No Swing/AWT. Let VPManager/RIG own the window & render loop.
+ */
+public final class ViewPortEditor {
+    private ViewPortEditor() {}
 
-public class ViewPortEditor {
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            // Initialize everything first
-            VPConfig config = new VPConfig(1024, 768, false);
-            VPManager manager = new VPManager(config);
-            VPEditorFrame frame = new VPEditorFrame(manager);
+        // Engine config: width, height, vsync (or whatever your VPConfig ctor expects)
+        VPConfig config = new VPConfig(1024, 768, false);
 
-            // Force it to front
-            frame.setExtendedState(JFrame.MAXIMIZED_BOTH);
-            frame.setVisible(true);
-            frame.toFront();
-            frame.requestFocus();
+        // Construct the editor/viewport manager
+        VPManager manager = new VPManager(config);
 
-            // Splash layer on top
-            SplashScreen splash = new SplashScreen(
-                "src/main/java/com/daddyzilla/sbengine/sbcore/images/logo/splash/VPSplash.png"
-            );
-            splash.showSplash(4000);
+        // Optional: initial camera setup
+        manager.centerCameraOnOrigin();
 
-            // Launch main runtime
-            new Thread(manager::launch).start();
-        });
+        // Hand off to the engine’s main loop (RIG-backed windowing/rendering)
+        // This should block until the app exits.
+        manager.launch();
     }
 }

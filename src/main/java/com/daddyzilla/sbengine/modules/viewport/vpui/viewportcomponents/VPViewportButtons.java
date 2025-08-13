@@ -1,100 +1,74 @@
 package com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents;
 
-import com.daddyzilla.sbengine.modules.viewport.vpcore.VPManager;
 import com.daddyzilla.sbengine.modules.viewport.vpbackend.SB2DCanvas;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.Renderer;
-
-import javax.swing.*;
-import java.awt.*;
+import com.daddyzilla.sbengine.modules.viewport.vpcore.VPManager;
 
 /**
- * Builds the top-right viewport toolbar with grid, axis, snapping, interpolation, and recenter buttons.
- * Compatible with the AWT-free SB2DCanvas (no Text AA controls yet).
+ * RIG/SBEngine version of the old Swing toolbar.
+ *
+ * - No AWT/Swing UI.
+ * - Applies grid/axis/snap/interpolation settings directly to SB2DCanvas + VPManager.
+ * - Keeps the old API surface so other files still compile during migration.
+ *
+ * NOTE: build() now returns null on purpose. In the RIG path there is no Swing toolbar.
+ *       Remove old Swing shells (VPEditorFrame, etc.) once you’ve migrated everything.
  */
-public class VPViewportButtons {
+public final class VPViewportButtons {
 
     private final VPManager vp;
 
     public VPViewportButtons(VPManager vp) {
         this.vp = vp;
+        // Apply sane defaults (what the old toolbar did at startup)
+        enableGrid(true);
+        enableAxis(true);
+        setPixelSnapping(isPixelSnappingInitiallyOn());
+        setInterpolation(currentInterpolationMode()); // keep whatever canvas reports
     }
 
-    public JToolBar build() {
-        JToolBar bar = new JToolBar();
-        bar.setFloatable(false);
-        bar.setRollover(true);
-        bar.setLayout(new BoxLayout(bar, BoxLayout.X_AXIS));
+    /**
+     * Compatibility stub: in RIG/SB mode there is no Swing toolbar.
+     * This returns null intentionally to keep compilation working while you migrate callers.
+     */
+    @SuppressWarnings("exports")
+    public javax.swing.JToolBar build() {
+        System.err.println("[VPViewportButtons] build() called in SB/RIG mode; returning null (no Swing UI).");
+        return null;
+    }
 
-        // Push to right side
-        bar.add(Box.createHorizontalGlue());
+    /* ---------------- Settings operations (call from your RIG UI or keybinds) ---------------- */
 
-        /* ── Grid toggle ───────────────────────────────────────────── */
-        JToggleButton gridBtn = new JToggleButton("Grid");
-        gridBtn.setSelected(true);
-        gridBtn.addActionListener(_ ->
-            vp.getGridSettings().enabled = gridBtn.isSelected());
-        bar.add(gridBtn);
+    /** Toggle grid visibility. */
+    public void enableGrid(boolean on) {
+        vp.getGridSettings().enabled = on;
+        markDirty();
+    }
 
-        /* ── Axis toggle ───────────────────────────────────────────── */
-        JToggleButton axisBtn = new JToggleButton("Axis");
-        axisBtn.setSelected(true);
-        axisBtn.addActionListener(_ ->
-            vp.getGridSettings().showAxis = axisBtn.isSelected());
-        bar.add(axisBtn);
+    /** Toggle axis visibility. */
+    public void enableAxis(boolean on) {
+        vp.getGridSettings().showAxis = on;
+        markDirty();
+    }
 
-        /* ── Pixel Snap toggle ─────────────────────────────────────── */
-        JToggleButton snapBtn = new JToggleButton("Snap");
-        snapBtn.setToolTipText("Toggle pixel-perfect snapping");
-        snapBtn.setSelected(isPixelSnappingInitiallyOn());
-        snapBtn.addActionListener(_ -> withCanvas(c -> {
-            c.setPixelSnappingEnabled(snapBtn.isSelected());
+    /** Toggle pixel-perfect snapping on the SB2DCanvas. */
+    public void setPixelSnapping(boolean on) {
+        withCanvas(c -> {
+            c.setPixelSnappingEnabled(on);
             c.markDirty();
-        }));
-        bar.add(snapBtn);
-
-        /* ── Interpolation dropdown ────────────────────────────────── */
-        JButton interpBtn = new JButton(labelForCurrentInterpolation());
-        interpBtn.setToolTipText("Scaling quality / interpolation mode");
-        JPopupMenu interpMenu = new JPopupMenu();
-
-        addInterpItem(interpMenu, "Nearest",  SB2DCanvas.InterpolationMode.NEAREST,  interpBtn);
-        addInterpItem(interpMenu, "Bilinear", SB2DCanvas.InterpolationMode.BILINEAR, interpBtn);
-        addInterpItem(interpMenu, "Bicubic",  SB2DCanvas.InterpolationMode.BICUBIC,  interpBtn);
-        addInterpItem(interpMenu, "Lanczos",  SB2DCanvas.InterpolationMode.LANCZOS,  interpBtn);
-
-        interpBtn.addActionListener(e -> {
-            Component src = (Component) e.getSource();
-            interpMenu.show(src, 0, src.getHeight());
         });
-        bar.add(interpBtn);
-
-        /* ── Re-center camera ──────────────────────────────────────── */
-        JButton recenter = new JButton("Re-center");
-        recenter.setToolTipText("Center camera on world (0,0)");
-        recenter.addActionListener(_ -> vp.centerCameraOnOrigin());
-        bar.add(recenter);
-
-        return bar;
     }
 
-    /* Helper: Add an interpolation option to the dropdown menu */
-    private void addInterpItem(JPopupMenu menu, String label, SB2DCanvas.InterpolationMode mode, JButton interpBtn) {
-        JMenuItem item = new JMenuItem(label);
-        item.addActionListener(_ -> withCanvas(c -> {
+    /** Set interpolation/scaling quality. */
+    public void setInterpolation(SB2DCanvas.InterpolationMode mode) {
+        if (mode == null) return;
+        withCanvas(c -> {
             c.setInterpolationMode(mode);
             c.markDirty();
-            interpBtn.setText(labelFor(mode));
-        }));
-        menu.add(item);
+        });
     }
 
-    /* Helper: Run a lambda if renderer is SB2DCanvas */
-    private void withCanvas(java.util.function.Consumer<SB2DCanvas> fn) {
-        Renderer r = vp.getRenderer();
-        if (r instanceof SB2DCanvas c) {
-            fn.accept(c);
-        }
-    }
+    /* ---------------- Helpers ---------------- */
 
     private boolean isPixelSnappingInitiallyOn() {
         Renderer r = vp.getRenderer();
@@ -102,15 +76,27 @@ public class VPViewportButtons {
         return false;
     }
 
-    private String labelForCurrentInterpolation() {
+    private SB2DCanvas.InterpolationMode currentInterpolationMode() {
         Renderer r = vp.getRenderer();
-        if (r instanceof SB2DCanvas c) return labelFor(c.getInterpolationMode());
-        return "Interpolation";
+        if (r instanceof SB2DCanvas c) return c.getInterpolationMode();
+        return SB2DCanvas.InterpolationMode.NEAREST;
     }
 
-    private String labelFor(SB2DCanvas.InterpolationMode mode) {
+    private void withCanvas(java.util.function.Consumer<SB2DCanvas> fn) {
+        Renderer r = vp.getRenderer();
+        if (r instanceof SB2DCanvas c) {
+            fn.accept(c);
+        }
+    }
+
+    private void markDirty() {
+        withCanvas(SB2DCanvas::markDirty);
+    }
+
+    /* Optional: string label if you need to show text in a custom RIG overlay */
+    public static String labelFor(SB2DCanvas.InterpolationMode mode) {
         return switch (mode) {
-            case NEAREST -> "Nearest";
+            case NEAREST  -> "Nearest";
             case BILINEAR -> "Bilinear";
             case BICUBIC  -> "Bicubic";
             case LANCZOS  -> "Lanczos";

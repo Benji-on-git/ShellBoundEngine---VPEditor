@@ -9,116 +9,211 @@ import com.daddyzilla.sbengine.modules.viewport.vpcore.VPLayerManager;
 import com.daddyzilla.sbengine.modules.viewport.vptilemap.TileLayer;
 import com.daddyzilla.sbengine.modules.viewport.vptoolsystem.EditorTool;
 import com.daddyzilla.sbengine.modules.viewport.vptoolsystem.EditorToolManager;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.SBGraphics2D;
+import com.daddyzilla.sbengine.modules.viewport.vpinput.KeyboardInputHandler;
+import com.daddyzilla.sbengine.modules.viewport.vpinput.MouseInputHandler;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
-import java.awt.event.MouseEvent;
 import java.util.function.Supplier;
 
-public class PlacementTool implements EditorTool {
+/**
+ * Placement tool (AWT/Swing-free).
+ * - Left-click places the current brush tile ("grass" placeholder)
+ * - Drag places across multiple cells
+ * - Shows a semi-transparent preview tile under the cursor
+ *
+ * Expects EditorToolManager to route MouseInputHandler events.
+ */
+public final class PlacementTool implements EditorTool {
 
-    /* ------------------------------------------------------------------ */
-    /* FIELDS                                                             */
-    /* ------------------------------------------------------------------ */
-    private final int                 grid;                 // tile size in world units (pixels)
-    private final VPLayerManager      layerMgr;
-    private final Camera              cam;
-    private final EditorToolManager   history;
-    private final Supplier<Renderer>  rendererSupplier;     // keeps tool decoupled
+    /* ---------------------------- Config/refs ---------------------------- */
+    private final int                grid;               // tile size in pixels
+    private final VPLayerManager     layerMgr;
+    private final Camera             cam;
+    private final EditorToolManager  history;
+    private final Supplier<Renderer> rendererSupplier;   // for dirty rect updates
 
-    // last placed tile (tile-space coords)
-    private int lastTx = Integer.MIN_VALUE;
+    /* ----------------------------- State -------------------------------- */
+    private int lastTx = Integer.MIN_VALUE; // last placed tile (tile-space)
     private int lastTy = Integer.MIN_VALUE;
 
-    // most recent mouse event (for overlay)
-    private MouseEvent currentMouseEvent = null;
+    // for overlay preview
+    private int mouseX = -1;
+    private int mouseY = -1;
+    private boolean hasMouse = false;
+
+    // simple brush name (until you plug in a palette)
+    private String brushId = "grass";
 
     public PlacementTool(int gridSize,
                          VPLayerManager mgr,
                          Camera cam,
                          EditorToolManager toolMgr,
                          Supplier<Renderer> rendererSupplier) {
-        this.grid     = gridSize;
-        this.layerMgr = mgr;
-        this.cam      = cam;
-        this.history  = toolMgr;
-        this.rendererSupplier = rendererSupplier != null ? rendererSupplier : () -> null;
+        this.grid            = gridSize;
+        this.layerMgr        = mgr;
+        this.cam             = cam;
+        this.history         = toolMgr;
+        this.rendererSupplier = (rendererSupplier != null) ? rendererSupplier : () -> null;
     }
 
-    /* ------------------------------------------------------------------ */
-    /* TOOL META                                                          */
-    /* ------------------------------------------------------------------ */
-    @Override public String getName() { return "Placement"; }
-    @Override public void activate()   { System.out.println("[Tool] Placement activated"); }
-    @Override public void deactivate() { System.out.println("[Tool] Placement deactivated"); }
+    /* ----------------------------- Tool meta ---------------------------- */
+    @Override public String getName()      { return "Placement"; }
+    @Override public void activate()       { System.out.println("[Tool] Placement activated"); }
+    @Override public void deactivate()     { System.out.println("[Tool] Placement deactivated"); }
 
-    /* ------------------------------------------------------------------ */
-    /* OVERLAY PREVIEW (AWT-free)                                         */
-    /* ------------------------------------------------------------------ */
+    /* --------------------------- Overlay preview ------------------------ */
     @Override
     public void renderOverlay(SBGraphics2D g) {
-        if (currentMouseEvent == null) return;
+        if (!hasMouse) return;
 
         final int screenW = (int) cam.getViewportWidth();
         final int screenH = (int) cam.getViewportHeight();
         if (screenW <= 0 || screenH <= 0) return;
 
-        // Mouse in screen space
-        int mouseX = currentMouseEvent.getX();
-        int mouseY = currentMouseEvent.getY();
-
         // screen -> world
-        float cx = cam.getX();
-        float cy = cam.getY();
-        float zoom = cam.getZoom();
+        final float cx = cam.getX();
+        final float cy = cam.getY();
+        final float z  = cam.getZoom();
 
-        float worldX = (mouseX - screenW * 0.5f) / zoom + cx;
-        float worldY = (mouseY - screenH * 0.5f) / zoom + cy;
+        final float worldX = (mouseX - screenW * 0.5f) / z + cx;
+        final float worldY = (mouseY - screenH * 0.5f) / z + cy;
 
         // world -> tile
-        int tx = (int) Math.floor(worldX / grid);
-        int ty = (int) Math.floor(worldY / grid);
+        final int tx = (int) Math.floor(worldX / grid);
+        final int ty = (int) Math.floor(worldY / grid);
 
-        // tile top-left -> screen for crisp preview
-        int sx = Math.round((tx * (float) grid - cx) * zoom + screenW * 0.5f);
-        int sy = Math.round((ty * (float) grid - cy) * zoom + screenH * 0.5f);
-        int size = Math.max(1, Math.round(grid * zoom));
+        // snap top-left of that tile back to screen (crisp)
+        final int sx = Math.round((tx * (float) grid - cx) * z + screenW * 0.5f);
+        final int sy = Math.round((ty * (float) grid - cy) * z + screenH * 0.5f);
+        final int size = Math.max(1, Math.round(grid * z));
 
         // semi-transparent white preview
         g.setColor(0x64FFFFFF).fillRect(sx, sy, size, size);
     }
 
-    /* ------------------------------------------------------------------ */
-    /* HELPERS (AWT-free math)                                            */
-    /* ------------------------------------------------------------------ */
-    private int[] screenToTile(MouseEvent e) {
+    /* ----------------------------- Keyboard ----------------------------- */
+    @Override
+    public void onKey(KeyboardInputHandler e) {
+        // (optional) swap brush with number keys, etc.
+        // keep empty for now
+    }
+
+    /* ------------------------------ Mouse -------------------------------- */
+    @Override
+    public void onMousePressed(MouseInputHandler e) {
+        hasMouse = true;
+        mouseX = e.getX();
+        mouseY = e.getY();
+
+        final TileLayer tl = currentTileLayer();
+        if (tl == null) return;
+
+        final int[] t = screenToTile(mouseX, mouseY);
+        final int tx = t[0], ty = t[1];
+
+        placeTile(tl, tx, ty);
+        lastTx = tx; lastTy = ty;
+    }
+
+    @Override
+    public void onMouseDragged(MouseInputHandler e) {
+        hasMouse = true;
+        mouseX = e.getX();
+        mouseY = e.getY();
+
+        final TileLayer tl = currentTileLayer();
+        if (tl == null) return;
+
+        final int[] t = screenToTile(mouseX, mouseY);
+        final int tx = t[0], ty = t[1];
+
+        if (tx != lastTx || ty != lastTy) {
+            placeTile(tl, tx, ty);
+            lastTx = tx; lastTy = ty;
+        }
+    }
+
+    @Override
+    public void onMouseReleased(MouseInputHandler e) {
+        hasMouse = true;
+        mouseX = e.getX();
+        mouseY = e.getY();
+
+        lastTx = Integer.MIN_VALUE;
+        lastTy = Integer.MIN_VALUE;
+    }
+
+    @Override
+    public void onMouseMoved(MouseInputHandler e) {
+        hasMouse = true;
+        mouseX = e.getX();
+        mouseY = e.getY();
+
+        final int[] t = screenToTile(mouseX, mouseY);
+        lastTx = t[0]; lastTy = t[1];
+    }
+
+    /* ----------------------------- Helpers ------------------------------ */
+    private int[] screenToTile(int sx, int sy) {
         final int screenW = (int) cam.getViewportWidth();
         final int screenH = (int) cam.getViewportHeight();
-        float cx = cam.getX(), cy = cam.getY(), z = cam.getZoom();
+        final float cx = cam.getX(), cy = cam.getY(), z = cam.getZoom();
 
-        float worldX = (e.getX() - screenW * 0.5f) / z + cx;
-        float worldY = (e.getY() - screenH * 0.5f) / z + cy;
+        final float worldX = (sx - screenW * 0.5f) / z + cx;
+        final float worldY = (sy - screenH * 0.5f) / z + cy;
 
-        int tx = (int) Math.floor(worldX / grid);
-        int ty = (int) Math.floor(worldY / grid);
+        final int tx = (int) Math.floor(worldX / grid);
+        final int ty = (int) Math.floor(worldY / grid);
         return new int[]{ tx, ty };
     }
 
     private TileLayer currentTileLayer() {
-        VPLayer active = layerMgr.getActiveLayer();
+        final VPLayer active = layerMgr.getActiveLayer();
         return (active instanceof DefaultVPLayer d) ? d.getTileLayer() : null;
     }
 
+    private void placeTile(final TileLayer tl, final int tx, final int ty) {
+        final String prev = tl.getTile(tx, ty);
+        tl.setTile(tx, ty, brushId);
+
+        history.pushCommand(new EditorToolManager.EditorCommand() {
+            public void undo() {
+                if (prev == null) tl.removeTile(tx, ty);
+                else              tl.setTile(tx, ty, prev);
+                afterChange(tx, ty);
+            }
+            public void redo() {
+                tl.setTile(tx, ty, brushId);
+                afterChange(tx, ty);
+            }
+            private void afterChange(int xTile, int yTile) {
+                markActiveLayerThumbDirty();
+                markDirtyForTile(xTile, yTile);
+            }
+        });
+
+        markActiveLayerThumbDirty();
+        markDirtyForTile(tx, ty);
+    }
+
+    private void markActiveLayerThumbDirty() {
+        final VPLayer active = layerMgr.getActiveLayer();
+        if (active instanceof DefaultVPLayer d) {
+            d.markThumbnailDirty();
+        }
+    }
+
     private void markDirtyForTile(int tx, int ty) {
-        Renderer r = rendererSupplier.get();
+        final Renderer r = rendererSupplier.get();
         if (!(r instanceof SB2DCanvas c)) return;
 
         final int screenW = (int) cam.getViewportWidth();
         final int screenH = (int) cam.getViewportHeight();
-        float cx = cam.getX(), cy = cam.getY(), z = cam.getZoom();
+        final float cx = cam.getX(), cy = cam.getY(), z = cam.getZoom();
 
-        int sx = Math.round((tx * (float) grid - cx) * z + screenW * 0.5f);
-        int sy = Math.round((ty * (float) grid - cy) * z + screenH * 0.5f);
-        int size = Math.max(1, Math.round(grid * z));
+        final int sx = Math.round((tx * (float) grid - cx) * z + screenW * 0.5f);
+        final int sy = Math.round((ty * (float) grid - cy) * z + screenH * 0.5f);
+        final int size = Math.max(1, Math.round(grid * z));
 
         if (c.isDirtyRectanglesEnabled()) {
             c.markDirtyRegion(sx, sy, size, size);
@@ -127,72 +222,9 @@ public class PlacementTool implements EditorTool {
         }
     }
 
-    private void placeTile(TileLayer tl, int tx, int ty) {
-        String prev = tl.getTile(tx, ty);
-        tl.setTile(tx, ty, "grass");
-
-        // record undo/redo and keep thumbnails updated
-        history.pushCommand(new EditorToolManager.EditorCommand() {
-            public void undo() {
-                if (prev == null) tl.removeTile(tx, ty);
-                else              tl.setTile(tx, ty, prev);
-                markLayerDirtyAndRefreshThumb(tx, ty);
-            }
-            public void redo() {
-                tl.setTile(tx, ty, "grass");
-                markLayerDirtyAndRefreshThumb(tx, ty);
-            }
-            private void markLayerDirtyAndRefreshThumb(int xTile, int yTile) {
-                if (layerMgr.getActiveLayer() instanceof DefaultVPLayer d) {
-                    d.markThumbnailDirty();
-                }
-                markDirtyForTile(xTile, yTile);
-            }
-        });
-
-        if (layerMgr.getActiveLayer() instanceof DefaultVPLayer d) {
-            d.markThumbnailDirty();
-        }
-        markDirtyForTile(tx, ty);
+    /* --------------------------- Optional API --------------------------- */
+    public void setBrushId(String id) {
+        if (id != null && !id.isEmpty()) this.brushId = id;
     }
-
-    /* ------------------------------------------------------------------ */
-    /* MOUSE EVENTS                                                       */
-    /* ------------------------------------------------------------------ */
-    @Override
-    public void onMousePressed(MouseEvent e) {
-        TileLayer tl = currentTileLayer();
-        if (tl == null) return;
-
-        int[] t = screenToTile(e);
-        int tx = t[0], ty = t[1];
-        placeTile(tl, tx, ty);
-        lastTx = tx; lastTy = ty;
-        currentMouseEvent = e;
-    }
-
-    @Override
-    public void onMouseDragged(MouseEvent e) {
-        TileLayer tl = currentTileLayer();
-        if (tl == null) return;
-
-        int[] t = screenToTile(e);
-        int tx = t[0], ty = t[1];
-        if (tx != lastTx || ty != lastTy) {
-            placeTile(tl, tx, ty);
-            lastTx = tx; lastTy = ty;
-        }
-        currentMouseEvent = e;
-    }
-
-    @Override public void onMouseReleased(MouseEvent e) {
-        lastTx = Integer.MIN_VALUE;
-        lastTy = Integer.MIN_VALUE;
-    }
-
-    @Override public void onMouseMoved(MouseEvent e) {
-        int[] t = screenToTile(e);
-        lastTx = t[0]; lastTy = t[1];
-        currentMouseEvent = e;
-    }
+    public String getBrushId() { return brushId; }
 }

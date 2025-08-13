@@ -1,14 +1,29 @@
 package com.daddyzilla.sbengine.sbcore.sbgpu.gpurenderers;
 
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.*;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.SBGraphics2D.BlendMode;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.commands.*;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.state.*;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.commands.ClearCommand;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.commands.DrawImageCommand;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.commands.DrawLineCommand;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.commands.FillRectCommand;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.commands.SetStateCommand;
+
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBDrawCommand;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBDrawList;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImage;
+
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D.BlendMode;
+
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.state.SBBlendMode;
+
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.color.SBColor;
 
 import java.util.List;
 
+import static com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBDrawAccess.*; // rect(...), line(...)
+
+
 /**
- * Replays a NewSBDrawList into a software SBRawImage using SBGraphics2D.
+ * Replays a SBDrawList into a software SBRawImage using SBGraphics2D.
  * Call setTarget(...) each frame (or once if static).
  */
 public final class SBSoftwareBackend implements SBGPUBackend {
@@ -38,23 +53,31 @@ public final class SBSoftwareBackend implements SBGPUBackend {
         List<SBDrawCommand> cmds = list.commands();
         for (SBDrawCommand c : cmds) {
             if (c instanceof ClearCommand cc) {
-                g.clearSolid(rgbaFToARGB(cc.r, cc.g, cc.b, cc.a));
+                g.clearSolid(cc.color().argb());
+
             } else if (c instanceof FillRectCommand fr) {
-                if (fr.rgbaOverride != null) g.setColor(rgbaFToARGB(fr.rgbaOverride));
-                g.fillRect((int)fr.x, (int)fr.y, (int)fr.w, (int)fr.h);
+                var r = rect(fr);
+                SBColor col = r.color();
+                if (col != null) g.setColor(col.argb());
+                g.fillRect((int) r.x(), (int) r.y(), (int) r.width(), (int) r.height());
+
             } else if (c instanceof DrawLineCommand dl) {
-                if (dl.rgbaOverride != null) g.setColor(rgbaFToARGB(dl.rgbaOverride));
-                g.drawLine((int)dl.x1, (int)dl.y1, (int)dl.x2, (int)dl.y2);
+                var l = line(dl);
+                SBColor col = l.color();
+                if (col != null) g.setColor(col.argb());
+                g.drawLine((int) l.x0(), (int) l.y0(), (int) l.x1(), (int) l.y1());
+
             } else if (c instanceof SetStateCommand st) {
                 if (st.blendMode != null) g.setBlendMode(mapBlend(st.blendMode));
                 // tint/scissor/transform ignored in software for now; add as needed
+
             } else if (c instanceof DrawImageCommand di) {
                 SBRawImage src = list.getImage(di.textureId);
                 if (src == null) continue;
-                if ((int)di.dw == (int)di.sw && (int)di.dh == (int)di.sh) {
-                    g.blit(src, (int)di.dx, (int)di.dy);
+                if ((int) di.dw == (int) di.sw && (int) di.dh == (int) di.sh) {
+                    g.blit(src, (int) di.dx, (int) di.dy);
                 } else {
-                    blitNearestScaled(src, dst, (int)di.dx, (int)di.dy, (int)di.dw, (int)di.dh);
+                    blitNearestScaled(src, dst, (int) di.dx, (int) di.dy, (int) di.dw, (int) di.dh);
                 }
             }
         }
@@ -62,23 +85,14 @@ public final class SBSoftwareBackend implements SBGPUBackend {
 
     private static SBGraphics2D.BlendMode mapBlend(SBBlendMode m) {
         return switch (m) {
-            case OPAQUE       -> BlendMode.OVERWRITE;
-            case ALPHA        -> BlendMode.ALPHA_OVER;
-            case ALPHA_UNDER  -> BlendMode.ALPHA_UNDER;
-            case PREMULTIPLIED-> BlendMode.ALPHA;
-            case ADDITIVE     -> BlendMode.ALPHA_OVER; // simple fallback
-            case MULTIPLY     -> BlendMode.ALPHA_OVER; // simple fallback
+            case OPAQUE        -> BlendMode.OVERWRITE;
+            case ALPHA         -> BlendMode.ALPHA_OVER;
+            case ALPHA_UNDER   -> BlendMode.ALPHA_UNDER;
+            case PREMULTIPLIED -> BlendMode.ALPHA;
+            case ADDITIVE      -> BlendMode.ALPHA_OVER; // simple fallback
+            case MULTIPLY      -> BlendMode.ALPHA_OVER; // simple fallback
         };
     }
-
-    private static int rgbaFToARGB(float r, float g, float b, float a) {
-        int R = Math.min(255, Math.max(0, (int)(r*255f + 0.5f)));
-        int G = Math.min(255, Math.max(0, (int)(g*255f + 0.5f)));
-        int B = Math.min(255, Math.max(0, (int)(b*255f + 0.5f)));
-        int A = Math.min(255, Math.max(0, (int)(a*255f + 0.5f)));
-        return (A<<24)|(R<<16)|(G<<8)|B;
-    }
-    private static int rgbaFToARGB(float[] rgba) { return rgbaFToARGB(rgba[0], rgba[1], rgba[2], rgba[3]); }
 
     /** Simple nearest-neighbor scale into dst at (dx,dy) with (dw,dh). Clipped to dst bounds. */
     private static void blitNearestScaled(SBRawImage src, SBRawImage dst, int dx, int dy, int dw, int dh) {

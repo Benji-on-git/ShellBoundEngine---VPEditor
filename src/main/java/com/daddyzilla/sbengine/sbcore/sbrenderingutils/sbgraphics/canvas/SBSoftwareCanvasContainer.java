@@ -1,4 +1,4 @@
-package com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics;
+package com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.canvas;
 
 /**
  * Software-based rendering backend for SBEngine canvas.

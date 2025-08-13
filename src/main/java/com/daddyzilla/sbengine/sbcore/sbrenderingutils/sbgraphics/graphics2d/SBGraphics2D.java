@@ -1,4 +1,6 @@
-package com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics;
+package com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d;
+
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImage;
 
 /**
  * Minimal, fast 2D renderer for SBRawImage (ARGB).

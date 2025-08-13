@@ -3,8 +3,8 @@ package com.daddyzilla.sbengine.sbcore.sbtools.sbutils;
 import javax.swing.*;
 
 import com.daddyzilla.sbengine.sbcore.sbguicomponents.sbswingcompat.SBViewportPanel;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.SBRawImage;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.SBViewportSurface;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.canvas.SBViewportSurface;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImage;
 
 import java.awt.*;
 import java.util.Objects;

@@ -1,41 +1,165 @@
 package com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents;
 
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPManager;
-import com.daddyzilla.sbengine.modules.viewport.vpui.viewportshell.VPEditorFrame;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.color.SBColor;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImage;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
-import javax.swing.*;
-import java.awt.*;
+import static com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImageAccess.*; // width(), height()
 
-public class VPContextPanel extends JPanel {
-    
+/**
+ * Headless context panel (no Swing/AWT).
+ * Renders itself into an SBRawImage and accepts mouse input.
+ * Host (RIG) provides text rendering and repaint via Listener.
+ */
+public final class VPContextPanel {
+
+    // --- layout ---
+    private static final int HEADER_H = 28;
+    private static final int PAD = 8;
+    private static final int BTN_W = 24;
+    private static final int BTN_H = 20;
+    private static final int BTN_X = 6;   // inside header
+    private static final int BTN_Y = 4;
+
+    // --- colors (SBColor = single source of truth) ---
+    private static final SBColor COL_BG        = SBColor.argb(0xFFF0F0F0);
+    private static final SBColor COL_HEADER_BG = SBColor.argb(0xFFE6E6E6);
+    private static final SBColor COL_BORDER    = SBColor.argb(0xFFB0B0B0);
+    private static final SBColor COL_TEXT      = SBColor.argb(0xFF202020);
+    private static final SBColor COL_BTN_BG    = SBColor.argb(0xFFD9D9D9);
+    private static final SBColor COL_BTN_BG_H  = SBColor.argb(0xFFE2E2E2);
+    private static final SBColor COL_BTN_FG    = SBColor.argb(0xFF404040);
+
+    // --- deps/state ---
     @SuppressWarnings("unused")
     private final VPManager vpManager;
+    private final Listener listener;
 
-    public VPContextPanel(VPManager vpManager) {
-        this.vpManager = vpManager;
-        setLayout(new BorderLayout());
-        setPreferredSize(new Dimension(200, 600));
-        setBackground(new Color(240, 240, 240));
+    private int width = 200;
+    private int height = 600;
 
-        // === Minimize Button (top-left corner) ===
-        JPanel header = new JPanel(new BorderLayout());
-        JButton minimizeButton = new JButton("⏵");
-        minimizeButton.setMargin(new Insets(2, 6, 2, 6));
-        minimizeButton.addActionListener(_ -> triggerMinimize());
-        header.add(minimizeButton, BorderLayout.WEST);
-        add(header, BorderLayout.NORTH);
+    private boolean visible = true;
+    private boolean dirty = true;
 
-        // === Placeholder label ===
-        add(new JLabel("Context Panel (layers, props, anim)", SwingConstants.CENTER), BorderLayout.CENTER);
+    // hover state
+    private boolean btnHover = false;
+
+    /** RIG host bridge for text + repaint. */
+    public interface Listener {
+        void drawText(SBRawImage dst, int x, int y, String text, int argb);
+        void requestRepaint();
     }
 
-    private void triggerMinimize() {
-        Container parent = this.getParent();
-        while (parent != null && !(parent instanceof VPEditorFrame)) {
-            parent = parent.getParent();
+    public VPContextPanel(VPManager vpManager, Listener listener) {
+        this.vpManager = vpManager;
+        this.listener = listener;
+    }
+
+    // --- public API --------------------------------------------------------------
+
+    public void setSize(int w, int h) {
+        if (w <= 0 || h <= 0) return;
+        if (w != this.width || h != this.height) {
+            this.width = w;
+            this.height = h;
+            markDirty();
         }
-        if (parent instanceof VPEditorFrame) {
+    }
+
+    public void setVisible(boolean v) {
+        if (this.visible != v) {
+            this.visible = v;
+            markDirty();
+        }
+    }
+
+    public boolean isVisible() { return visible; }
+
+    /** Host calls when it wants the panel to render into dst. */
+    public void draw(SBRawImage dst) {
+        if (!visible) return;
+
+        // keep in sync with target size if host didn't set explicitly
+        int W = width(dst), H = height(dst);
+        if (W != width || H != height) {
+            width = W; height = H;
+        }
+
+        SBGraphics2D g = new SBGraphics2D(dst);
+
+        // body
+        g.setColor(COL_BG.argb()).fillRect(0, 0, width, height);
+        g.setColor(COL_BORDER.argb()).drawRect(0, 0, width, height);
+
+        // header
+        g.setColor(COL_HEADER_BG.argb()).fillRect(0, 0, width, HEADER_H);
+        g.setColor(COL_BORDER.argb()).drawRect(0, 0, width, HEADER_H);
+
+        // minimize button (top-left)
+        int bx = BTN_X, by = BTN_Y;
+        int bw = BTN_W, bh = BTN_H;
+        g.setColor((btnHover ? COL_BTN_BG_H : COL_BTN_BG).argb()).fillRect(bx, by, bw, bh);
+        g.setColor(COL_BORDER.argb()).drawRect(bx, by, bw, bh);
+
+        // draw a simple right-pointing chevron
+        g.setColor(COL_BTN_FG.argb());
+        int cx = bx + bw/2 - 3;
+        int cy = by + bh/2;
+        g.drawLine(cx - 2, cy - 3, cx + 2, cy    );
+        g.drawLine(cx - 2, cy + 3, cx + 2, cy    );
+
+        // title
+        if (listener != null) {
+            listener.drawText(dst, bx + bw + PAD, HEADER_H/2 + 5, "Context Panel (layers, props, anim)", COL_TEXT.argb());
+        }
+
+        // placeholder body text
+        if (listener != null) {
+            listener.drawText(dst, PAD, HEADER_H + 24, "— content goes here —", COL_TEXT.argb());
+        }
+
+        dirty = false;
+    }
+
+    public boolean isDirty() { return dirty; }
+
+    // --- input -------------------------------------------------------------------
+
+    public void onMouseMove(int x, int y) {
+        if (!visible) return;
+        boolean h = hitButton(x, y);
+        if (h != btnHover) {
+            btnHover = h;
+            markDirty();
+        }
+    }
+
+    /** button: 0=left, 1=right, 2=middle */
+    public void onMouseDown(int x, int y, int button) {
+        if (!visible) return;
+        if (button == 0 && hitButton(x, y)) {
+            // "minimize": hide self; host layout should stop drawing this panel
             setVisible(false);
         }
+    }
+
+    public void onMouseLeave() {
+        if (!visible) return;
+        if (btnHover) {
+            btnHover = false;
+            markDirty();
+        }
+    }
+
+    // --- internals ---------------------------------------------------------------
+
+    private boolean hitButton(int x, int y) {
+        return x >= BTN_X && x < BTN_X + BTN_W && y >= BTN_Y && y < BTN_Y + BTN_H;
+    }
+
+    private void markDirty() {
+        dirty = true;
+        if (listener != null) listener.requestRepaint();
     }
 }

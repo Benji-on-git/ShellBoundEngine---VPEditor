@@ -6,8 +6,8 @@ import com.daddyzilla.sbengine.modules.viewport.vpcore.VPLayer;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.DefaultVPLayer;
 import com.daddyzilla.sbengine.modules.viewport.vptilemap.TileLayer;
 import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgeometry.IntRect2D;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.SBGraphics2D;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.SBRawImage;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImage;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
 import java.util.Objects;
 import java.util.Map;

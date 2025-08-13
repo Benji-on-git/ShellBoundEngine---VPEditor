@@ -1,8 +1,8 @@
 package com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbtext;
 
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.SBGraphics2D;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.SBFonts.SBGlyphLibrary.SBGlyphLib;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.SBFonts.SBGlyphLibrary.SBGlyphSet;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbfonts.sbglyphlibrary.SBGlyphLib;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbfonts.sbglyphlibrary.SBGlyphSet;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
 /**
  * Simple, engine-wide text drawing facade.

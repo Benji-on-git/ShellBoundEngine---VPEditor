@@ -1,4 +1,4 @@
-package com.daddyzilla.sbengine.sbcore.sbrenderingutils.SBFonts.SBGlyphLibrary;
+package com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbfonts.sbglyphlibrary;
 
 public interface SBGlyphSet {
     int width();

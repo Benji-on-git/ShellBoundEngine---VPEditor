@@ -1,6 +1,8 @@
-package com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics;
+package com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.canvas;
 
 import java.util.function.Consumer;
+
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImage;
 
 /** Engine-owned viewport surface abstraction (no AWT/Swing types). */
 public interface SBViewportSurface {

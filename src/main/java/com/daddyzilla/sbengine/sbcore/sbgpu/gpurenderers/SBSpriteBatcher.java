@@ -1,6 +1,6 @@
 package com.daddyzilla.sbengine.sbcore.sbgpu.gpurenderers;
 
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.SBDrawList;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBDrawList;
 
 public class SBSpriteBatcher {
 

@@ -3,27 +3,41 @@ package com.daddyzilla.sbengine.modules.viewport.vpui.viewportshell;
 import com.daddyzilla.sbengine.modules.viewport.vpbackend.SB2DCanvas;
 import com.daddyzilla.sbengine.modules.viewport.vpcamera.CameraController;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPManager;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.SBRawImage;
 
-import javax.swing.*;
-import java.awt.*;
-import java.awt.event.HierarchyEvent;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.color.SBColor;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImage;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
-public class VPViewportPanel extends JPanel {
+import static com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImageAccess.*; // width(), height(), blit(...)
+
+/**
+ * Headless viewport panel (no Swing/AWT).
+ * Host (RIG) should:
+ *  - call setSize(w,h) on window resize
+ *  - each frame: call draw(backbuffer)
+ * Inputs are expected to be handled by your central input layer and forwarded to VPManager.
+ */
+public final class VPViewportPanel {
 
     private final VPManager vpManager;
     private final CameraController cameraController;
-    private final SB2DCanvas sbCanvas;
+    private final SB2DCanvas sbCanvas; // required renderer
+
+    // panel size
+    private int width;
+    private int height;
+
+    // render control
+    private boolean forceRenderNext = true;
+
+    // fallback colors (SBColor single source)
+    private static final SBColor BG_FALLBACK   = SBColor.argb(0xFF1E1E1E);
+    private static final SBColor FG_FALLBACK   = SBColor.argb(0xFFB4B4B4);
+    private static final SBColor BORDER_FALLBK = SBColor.argb(0xFF2E2E2E);
 
     public VPViewportPanel(VPManager vpManager) {
         this.vpManager = vpManager;
         this.cameraController = vpManager.getCameraController();
-
-        setLayout(new BorderLayout());
-        setDoubleBuffered(true);
-        setFocusable(true);
-        setRequestFocusEnabled(true);
-        setFocusTraversalKeysEnabled(false);
 
         SB2DCanvas canvas = null;
         try {
@@ -31,96 +45,86 @@ public class VPViewportPanel extends JPanel {
             if (r instanceof SB2DCanvas c) {
                 canvas = c;
             } else {
-                System.err.println("[VPViewportPanel] Renderer is not SB2DCanvas; cannot embed directly.");
+                throw new IllegalStateException("[VPViewportPanel] Renderer is not SB2DCanvas; cannot embed directly.");
             }
         } catch (Throwable t) {
-            System.err.println("[VPViewportPanel] Failed to access renderer: " + t);
+            throw new IllegalStateException("[VPViewportPanel] Failed to access renderer", t);
         }
         this.sbCanvas = canvas;
-
-        // Attach engine input
-        addKeyListener(vpManager.getKeyboardInputHandler());
-        var mouse = vpManager.getMouseInputHandler();
-        addMouseListener(mouse);
-        addMouseMotionListener(mouse);
-        addMouseWheelListener(mouse);
-
-        // Keep keyboard focus after clicks/drags
-        addMouseListener(new java.awt.event.MouseAdapter() {
-            @Override public void mousePressed(java.awt.event.MouseEvent e) {
-                if (!hasFocus()) requestFocusInWindow();
-            }
-        });
-
-        // Grab focus when shown
-        addHierarchyListener(e -> {
-            if ((e.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0 && isShowing()) {
-                requestFocusInWindow();
-            }
-        });
-
-        // Simple repaint timer (~60 FPS)
-        new Timer(16, _ -> repaint()).start();
     }
 
-    @Override
-    public void addNotify() {
-        super.addNotify();
-        requestFocusInWindow();
+    /** Update viewport size. Host should call on window/backbuffer resize. */
+    public void setSize(int w, int h) {
+        if (w <= 0 || h <= 0) return;
+        if (w == this.width && h == this.height) return;
+        this.width = w;
+        this.height = h;
+
+        // Tell the engine/camera about the new viewport
+        cameraController.updateViewportSize(w, h);
+        vpManager.onViewportResized(w, h);
+
+        // Ensure we render at least once with the new size
+        forceRenderNext = true;
     }
 
-    @Override
-    public void doLayout() {
-        super.doLayout();
-        cameraController.updateViewportSize(getWidth(), getHeight());
-        vpManager.onViewportResized(getWidth(), getHeight());
+    /** Returns true if a fresh render is recommended before draw (size change or engine dirty). */
+    public boolean isDirty() {
+        return forceRenderNext || (sbCanvas != null && sbCanvas.isDirty());
     }
 
-    @Override
-    protected void paintComponent(Graphics g0) {
-        super.paintComponent(g0);
+    /** Render viewport if needed and composite into the given target (1:1). */
+    public void draw(SBRawImage target) {
+        // keep our size in sync with target (if host didn't setSize explicitly)
+        int tw = width(target), th = height(target);
+        if (tw != width || th != height) {
+            setSize(tw, th);
+        }
+
         if (sbCanvas == null) {
-            drawFallback(g0);
+            drawFallback(target);
             return;
         }
 
-        final int panelW = getWidth();
-        final int panelH = getHeight();
-
-        // If the canvas framebuffer doesn’t match the panel, resize it now
+        // Make sure the SB2DCanvas framebuffer matches our panel size
         SBRawImage frame = sbCanvas.getFrame();
-        if (frame == null || frame.getWidth() != panelW || frame.getHeight() != panelH) {
-            vpManager.onViewportResized(panelW, panelH); // this should call sbCanvas.resize(...)
-            sbCanvas.renderNow();                        // render a fresh frame at the new size
+        if (frame == null || width(frame) != width || height(frame) != height) {
+            vpManager.onViewportResized(width, height); // triggers sbCanvas.resize(...)
+            sbCanvas.renderNow();                       // render a fresh frame at the new size
             frame = sbCanvas.getFrame();
-            if (frame == null) { drawFallback(g0); return; }
+            if (frame == null) {
+                drawFallback(target);
+                return;
+            }
+            forceRenderNext = false; // we just rendered
         }
 
-        // Render if anything dirtied since last time
-        if (sbCanvas.isDirty()) {
+        // Render if anything dirtied since last time (or we requested it)
+        if (forceRenderNext || sbCanvas.isDirty()) {
             sbCanvas.renderNow();
             frame = sbCanvas.getFrame();
-            if (frame == null) { drawFallback(g0); return; }
+            if (frame == null) {
+                drawFallback(target);
+                return;
+            }
+            forceRenderNext = false;
         }
 
-        // Convert to BufferedImage just for Swing paint
-        Image img = frame.toBufferedImage();
-        Graphics2D g = (Graphics2D) g0;
-
-        // Prevent moiré: never filter the final blit
-        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
-                        RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
-
-        // 1:1 draw – no scaling, no borders (since sizes match now)
-        g.drawImage(img, 0, 0, null);
+        // Composite 1:1 into the target
+        blit(frame, target, 0, 0);
     }
 
+    // ---- Fallback (headless, no text) -------------------------------------------
 
-        private void drawFallback(Graphics g) {
-            int w = getWidth(), h = getHeight();
-            g.setColor(new Color(30, 30, 30));
-            g.fillRect(0, 0, w, h);
-            g.setColor(new Color(200, 200, 200, 180));
-            g.drawString("Viewport unavailable", 12, 20);
-        }
+    private void drawFallback(SBRawImage dst) {
+        SBGraphics2D g = new SBGraphics2D(dst);
+        g.setColor(BG_FALLBACK.argb()).fillRect(0, 0, width(dst), height(dst));
+        // simple “X” and border as a visual indicator
+        int W = width(dst), H = height(dst);
+        g.setColor(FG_FALLBACK.argb());
+        g.drawLine(0,      0,      W - 1, H - 1);
+        g.drawLine(W - 1,  0,      0,     H - 1);
+        g.setColor(BORDER_FALLBK.argb());
+        g.drawRect(0, 0, W, H);
     }
+}

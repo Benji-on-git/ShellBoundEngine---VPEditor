@@ -1,11 +1,25 @@
 package com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.commands;
 
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.SBDrawCommand;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.color.SBColor;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBDrawCommand;
 
-/** Clear the frame to an RGBA color (0..1). */
+/** Clear the framebuffer to a solid color. */
 public final class ClearCommand implements SBDrawCommand {
-    public final float r, g, b, a;
-    public ClearCommand(float r, float g, float b, float a) {
-        this.r = r; this.g = g; this.b = b; this.a = a;
+
+    private final SBColor color;
+
+    /** SBColor-only API. */
+    public ClearCommand(SBColor color) {
+        this.color = (color != null) ? color : SBColor.BLACK;
+    }
+
+    /** Primary accessor. */
+    public SBColor color() {
+        return color;
+    }
+
+    @Override
+    public String toString() {
+        return "ClearCommand{argb=0x" + Integer.toHexString(color.argb()).toUpperCase() + "}";
     }
 }

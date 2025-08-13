@@ -1,6 +1,6 @@
 package com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.commands;
 
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.SBDrawCommand;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBDrawCommand;
 
 /**
  * Textured quad. textureId is backend-defined:

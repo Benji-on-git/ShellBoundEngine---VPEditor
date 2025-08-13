@@ -7,256 +7,373 @@ import com.daddyzilla.sbengine.modules.viewport.vpcore.VPLayer;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPLayerManager;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPManager;
 import com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.panelmangers.VPThumbnailManager;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.SBRawImage;
 
-import javax.swing.*;
-import java.awt.*;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import java.util.*;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.color.SBColor;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImage;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
+
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+
+import static com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImageAccess.*; // width(), height(), blit(...)
 
 /**
- * Swing layer list panel wired to the AWT-free rendering stack.
- * Uses VPThumbnailService (SBRawImage) and converts to ImageIcon at the UI boundary.
+ * Headless, SBEngine-drawn layer panel (no Swing/AWT).
+ * Renders into an SBRawImage and accepts mouse events.
+ * Host (RIG) implements PanelListener for text and dialogs.
  */
-public class VPLayerPanel extends JInternalFrame {
+public final class VPLayerPanel {
 
-    private static final int THUMB_PX = 48;
+    // --- layout config ---
+    private static final int ROW_H  = 64;
+    private static final int PAD    = 6;
+    private static final int THUMB  = 48;
+    private static final int BTN_W  = 22;
+    private static final int BTN_H  = 20;
+    private static final int GAP    = 8;
 
-    private final VPManager      vpManager;
+    // --- colors (SBColor = single source of truth) ---
+    private static final SBColor COL_BG        = SBColor.argb(0xFF202020);
+    private static final SBColor COL_PANEL_BG  = SBColor.argb(0xFF262626);
+    private static final SBColor COL_BORDER    = SBColor.argb(0xFF444444);
+    private static final SBColor COL_TEXT      = SBColor.argb(0xFFEFEFEF);
+    private static final SBColor COL_TEXT_DIM  = SBColor.argb(0xFFB0B0B0);
+    private static final SBColor COL_ACTIVE    = SBColor.argb(0xFF333842);
+    private static final SBColor COL_BTN       = SBColor.argb(0xFF3A3A3A);
+    private static final SBColor COL_BTN_HOT   = SBColor.argb(0xFF4A4A4A);
+    private static final SBColor COL_CHECK_BG  = SBColor.argb(0xFF2A2A2A);
+    private static final SBColor COL_CHECK_ON  = SBColor.argb(0xFF54D972);
+    private static final SBColor COL_PH_BORDER = SBColor.argb(0xFF464646);
+    private static final SBColor COL_PH_FILL   = SBColor.argb(0xFF282828);
+
+    // --- deps/state ---
+    private final VPManager vpManager;
     private final VPLayerManager layerManager;
-    private final JPanel         listPanel;
-    private final List<JPanel>   layerRows = new ArrayList<>();
-
     private final VPThumbnailManager thumbService;
-    private final Map<VPLayer, JLabel> thumbLabels = new HashMap<>();
 
-    public VPLayerPanel(VPManager vpManager) {
-        super("Layers", true, true, true, true);
-        this.vpManager    = vpManager;
+    private final Map<VPLayer, SBRawImage> thumbCache = new HashMap<>();
+
+    private final PanelListener listener;
+
+    private int width, height;
+    private int scrollY;
+    private boolean dirty = true;
+
+    private int hoverRow = -1;
+    private HoverPart hoverPart = HoverPart.NONE;
+
+    public interface PanelListener {
+        // RIG-side text rendering (since SBGraphics2D is shape-based)
+        void drawText(SBRawImage dst, int x, int y, String text, int argb);
+        // RIG-side dialogs
+        String prompt(String title, String initial);
+        boolean confirm(String message);
+        // RIG should repaint when needed
+        void requestRepaint();
+    }
+
+    private enum HoverPart { NONE, THUMB, NAME, VIS, BTN_UP, BTN_DN }
+
+    public VPLayerPanel(VPManager vpManager, int width, int height, PanelListener listener) {
+        this.vpManager = vpManager;
         this.layerManager = vpManager.getLayerManager();
+        this.width = Math.max(1, width);
+        this.height = Math.max(1, height);
+        this.listener = listener;
 
-        listPanel = new JPanel();
-        listPanel.setLayout(new BoxLayout(listPanel, BoxLayout.Y_AXIS));
-        setContentPane(new JScrollPane(listPanel));
-        setSize(240, 520);
-        setVisible(true);
+        // thumbnail camera/service
+        Camera cam = new Camera();
+        cam.setViewportSize(THUMB, THUMB);
+        cam.setZoom(1.0f);
+        cam.setPosition(0f, 0f);
 
-        Camera thumbCam = new Camera();
-        thumbCam.setViewportSize(THUMB_PX, THUMB_PX);
-        thumbCam.setZoom(1.0f);
-        thumbCam.setPosition(0f, 0f);
+        SB2DCanvas canvas = (vpManager.getRenderer() instanceof SB2DCanvas)
+                ? (SB2DCanvas) vpManager.getRenderer()
+                : null;
+        if (canvas == null) throw new IllegalStateException("SB2DCanvas renderer required for thumbnails.");
 
-        SB2DCanvas canvas = null;
-        if (vpManager.getRenderer() instanceof SB2DCanvas c) {
-            canvas = c;
-        } else {
-            System.err.println("[VPLayerPanel] Renderer is not SB2DCanvas; thumbnails may be disabled.");
-        }
-
-        thumbService = new VPThumbnailManager(Objects.requireNonNull(canvas, "SB2DCanvas required for thumbnails"),
-                                              thumbCam, THUMB_PX);
-        thumbService.setListener((layer, raw) -> {
-            JLabel label = thumbLabels.get(layer);
-            if (label != null && raw != null) {
-                ImageIcon icon = new ImageIcon(raw.toBufferedImage());
-                SwingUtilities.invokeLater(() -> label.setIcon(icon));
-            }
+        this.thumbService = new VPThumbnailManager(canvas, cam, THUMB);
+        this.thumbService.setListener((layer, raw) -> {
+            if (raw != null) thumbCache.put(layer, raw);
+            markDirty();
         });
 
-        refresh();
+        requestAllThumbnails();
     }
 
-    public void refresh() {
-        listPanel.removeAll();
-        layerRows.clear();
-        thumbLabels.clear();
+    // --- public API --------------------------------------------------------------
 
-        // Only show non-system layers
+    public void setSize(int w, int h) {
+        if (w != this.width || h != this.height) {
+            this.width = Math.max(1, w);
+            this.height = Math.max(1, h);
+            markDirty();
+        }
+    }
+
+    /** Draw the panel into dst. Call each frame or when {@link #isDirty()} becomes true. */
+    public void draw(SBRawImage dst) {
+        // keep internal size aligned with target
+        int W = width(dst), H = height(dst);
+        if (W != this.width || H != this.height) {
+            this.width = W; this.height = H;
+        }
+
+        SBGraphics2D g = new SBGraphics2D(dst);
+        g.setColor(COL_PANEL_BG.argb()).fillRect(0, 0, width, height);
+
+        List<VPLayer> layers = layerManager.getUserLayers(); // bottom->top
+        int n = layers.size();
+
+        int yCursor = -scrollY + PAD;
+
+        for (int i = n - 1, display = 0; i >= 0; i--, display++) { // top-most first
+            VPLayer layer = layers.get(i);
+            boolean isActive = (layerManager.getActiveLayer() == layer);
+
+            int rowY = yCursor;
+            int rowH = ROW_H;
+            int rowX = PAD;
+            int rowW = width - PAD * 2;
+
+            if (rowY > height || rowY + rowH < 0) {
+                yCursor += rowH + 1;
+                continue;
+            }
+
+            // row bg + border
+            g.setColor((isActive ? COL_ACTIVE : COL_BG).argb()).fillRect(rowX, rowY, rowW, rowH);
+            g.setColor(COL_BORDER.argb()).drawRect(rowX, rowY, rowW, rowH);
+
+            // thumbnail
+            int thX = rowX + PAD;
+            int thY = rowY + (rowH - THUMB) / 2;
+            SBRawImage thumb = thumbCache.get(layer);
+            if (thumb == null) thumb = makePlaceholderRaw(THUMB, THUMB);
+            blit(thumb, dst, thX, thY); // zero-reflection accessor
+
+            // visibility box (right)
+            int visW = BTN_W, visH = BTN_H;
+            int visX = rowX + rowW - PAD - visW;
+            int visY = rowY + (rowH - visH) / 2;
+            g.setColor(COL_CHECK_BG.argb()).fillRect(visX, visY, visW, visH);
+            g.setColor(COL_BORDER.argb()).drawRect(visX, visY, visW, visH);
+            if (layer.isVisible()) {
+                g.setColor(COL_CHECK_ON.argb());
+                g.drawLine(visX + 4, visY + visH/2, visX + visW/2, visY + visH - 4);
+                g.drawLine(visX + visW/2, visY + visH - 4, visX + visW - 4, visY + 4);
+            }
+
+            // up/down buttons
+            int btnDnX = visX - GAP - BTN_W;
+            int btnUpX = btnDnX - GAP - BTN_W;
+            int btnY   = visY;
+
+            int upBg = (hoverRow == display && hoverPart == HoverPart.BTN_UP) ? COL_BTN_HOT.argb() : COL_BTN.argb();
+            int dnBg = (hoverRow == display && hoverPart == HoverPart.BTN_DN) ? COL_BTN_HOT.argb() : COL_BTN.argb();
+
+            g.setColor(upBg).fillRect(btnUpX, btnY, BTN_W, BTN_H);
+            g.setColor(COL_BORDER.argb()).drawRect(btnUpX, btnY, BTN_W, BTN_H);
+            g.drawLine(btnUpX + BTN_W/2, btnY + 4,         btnUpX + 4,          btnY + BTN_H - 4);
+            g.drawLine(btnUpX + BTN_W/2, btnY + 4,         btnUpX + BTN_W - 4,  btnY + BTN_H - 4);
+
+            g.setColor(dnBg).fillRect(btnDnX, btnY, BTN_W, BTN_H);
+            g.setColor(COL_BORDER.argb()).drawRect(btnDnX, btnY, BTN_W, BTN_H);
+            g.drawLine(btnDnX + 4,        btnY + 4,        btnDnX + BTN_W/2,    btnY + BTN_H - 4);
+            g.drawLine(btnDnX + BTN_W - 4,btnY + 4,        btnDnX + BTN_W/2,    btnY + BTN_H - 4);
+
+            // name (host text renderer)
+            int nameX = thX + THUMB + GAP;
+            int nameY = rowY + ROW_H / 2;
+            String name = layer.getName();
+            if (listener != null) {
+                listener.drawText(dst, nameX, nameY, name,
+                        (isActive ? COL_TEXT : COL_TEXT_DIM).argb());
+            }
+
+            yCursor += rowH + 1;
+        }
+
+        dirty = false;
+    }
+
+    public void onMouseMove(int x, int y) {
+        int idx = rowIndexAtY(y);
+        HoverPart part = hitTestPart(x, y, idx);
+        if (idx != hoverRow || part != hoverPart) {
+            hoverRow = idx;
+            hoverPart = part;
+            markDirty();
+        }
+    }
+
+    public void onMouseLeave() {
+        hoverRow = -1;
+        hoverPart = HoverPart.NONE;
+        markDirty();
+    }
+
+    /** positive deltaY scrolls down content */
+    public void onMouseScroll(int deltaY) {
+        int maxScroll = Math.max(0, listHeight() - height + PAD * 2);
+        int ny = scrollY + deltaY;
+        if (ny < 0) ny = 0;
+        if (ny > maxScroll) ny = maxScroll;
+        if (ny != scrollY) { scrollY = ny; markDirty(); }
+    }
+
+    /** button: 0=left, 1=right, 2=middle (host convention) */
+    public void onMouseDown(int x, int y, int button) {
+        int displayIdx = rowIndexAtY(y);
+        if (displayIdx < 0) return;
+
         List<VPLayer> layers = layerManager.getUserLayers();
-        for (int i = layers.size() - 1; i >= 0; i--) {
-            VPLayer l = layers.get(i);
-            JPanel row = createLayerRow(l);
-            layerRows.add(row);
-            listPanel.add(row);
+        int n = layers.size();
+        int modelIdx = (n - 1) - displayIdx; // invert top-first display to bottom-first model
+        if (modelIdx < 0 || modelIdx >= n) return;
 
-            thumbService.request(l);
-            if (thumbService.getCached(l) == null) {
-                thumbService.refreshNow(l);
-            }
-        }
+        VPLayer layer = layers.get(modelIdx);
+        HoverPart part = hitTestPart(x, y, displayIdx);
 
-        JButton add = new JButton("+ New Layer");
-        add.setAlignmentX(Component.CENTER_ALIGNMENT);
-        add.addActionListener(_ -> createNewLayer());
-        listPanel.add(Box.createVerticalStrut(10));
-        listPanel.add(add);
-
-        listPanel.revalidate();
-        listPanel.repaint();
-    }
-
-    private JPanel createLayerRow(VPLayer layer) {
-        JPanel row = new JPanel(new BorderLayout());
-        row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 64));
-        row.setBorder(BorderFactory.createLineBorder(Color.GRAY));
-
-        JLabel thumb = new JLabel();
-        thumb.setPreferredSize(new Dimension(THUMB_PX, THUMB_PX));
-        thumb.setHorizontalAlignment(SwingConstants.CENTER);
-        thumb.setVerticalAlignment(SwingConstants.CENTER);
-        SBRawImage cached = thumbService.getCached(layer);
-        if (cached != null) {
-            thumb.setIcon(new ImageIcon(cached.toBufferedImage()));
-        } else {
-            thumb.setIcon(makePlaceholderIcon(THUMB_PX, THUMB_PX));
-        }
-        thumbLabels.put(layer, thumb);
-        row.add(thumb, BorderLayout.WEST);
-
-        JLabel name = new JLabel(layer.getName());
-        name.setOpaque(true);
-        name.setBackground(layerManager.getActiveLayer() == layer ? Color.LIGHT_GRAY : Color.WHITE);
-        name.setBorder(BorderFactory.createEmptyBorder(4, 8, 4, 8));
-
-        MouseAdapter popupListener = buildPopupFor(layer);
-        name.addMouseListener(popupListener);
-        row.addMouseListener(popupListener);
-
-        name.addMouseListener(new MouseAdapter() {
-            public void mouseClicked(MouseEvent e) {
-                if (SwingUtilities.isLeftMouseButton(e) && e.getClickCount() == 1) {
+        if (button == 0) {
+            switch (part) {
+                case NAME, THUMB -> {
                     layerManager.setActiveLayer(layer.getName());
-                    refresh();
+                    markDirty();
                 }
-            }
-        });
-
-        JCheckBox vis = new JCheckBox();
-        vis.setSelected(layer.isVisible());
-        vis.addActionListener(_ -> {
-            layer.setVisible(vis.isSelected());
-            if (layer instanceof DefaultVPLayer d) d.markThumbnailDirty();
-            thumbService.request(layer);
-            refresh();
-        });
-
-        JPanel center = new JPanel(new BorderLayout());
-        center.add(name, BorderLayout.CENTER);
-        center.add(vis , BorderLayout.EAST);
-        row.add(center, BorderLayout.CENTER);
-
-        JButton up   = new JButton("↑");
-        JButton down = new JButton("↓");
-        up.setMargin(new Insets(1, 4, 1, 4));
-        down.setMargin(new Insets(1, 4, 1, 4));
-        up.addActionListener(_ -> { layerManager.moveLayerUp(layer);   reorder(); });
-        down.addActionListener(_ -> { layerManager.moveLayerDown(layer); reorder(); });
-
-        JPanel right = new JPanel(new GridLayout(2, 1));
-        right.add(up); right.add(down);
-        row.add(right, BorderLayout.EAST);
-
-        return row;
-    }
-
-    private MouseAdapter buildPopupFor(VPLayer layer){
-        JPopupMenu menu = new JPopupMenu();
-
-        JMenuItem rename = new JMenuItem("Rename Layer…");
-        rename.addActionListener(_ -> {
-            String newName = JOptionPane.showInputDialog(this, "Layer name:", layer.getName());
-            if (newName != null && !newName.trim().isEmpty()) {
-                layerManager.renameLayer(layer.getName(), newName.trim());
-                refresh();
-            }
-        });
-        menu.add(rename);
-
-        JMenuItem del = new JMenuItem("Delete Layer");
-        del.addActionListener(_ -> {
-            int yes = JOptionPane.showConfirmDialog(this,
-                    "Delete \"" + layer.getName() + "\" ?", "Confirm",
-                    JOptionPane.YES_NO_OPTION);
-            if (yes == JOptionPane.YES_OPTION){
-                layerManager.deleteLayer(layer);
-                vpManager.getSceneGraph().removeLayer(layer);
-                refresh();
-            }
-        });
-        menu.add(del);
-
-        JMenuItem alpha = new JMenuItem("Add Alpha Layer");
-        alpha.addActionListener(_ -> {
-            String nm = JOptionPane.showInputDialog(this,
-                    "Alpha layer name:", layer.getName() + "_alpha");
-            if (nm != null && !nm.trim().isEmpty()){
-                VPLayer newL = layerManager.addAlphaLayerAbove(layer, nm.trim());
-                vpManager.getSceneGraph().addLayer(newL);
-                refresh();
-            }
-        });
-        menu.add(alpha);
-        menu.addSeparator();
-
-        JMenuItem mergeDown = new JMenuItem("Merge Down");
-        mergeDown.addActionListener(_ -> {
-            layerManager.mergeDown(layer);
-            reorder();
-        });
-        menu.add(mergeDown);
-
-        JMenuItem mergeVis = new JMenuItem("Merge Visible Layers");
-        mergeVis.addActionListener(_ -> {
-            layerManager.mergeVisible();
-            reorder();
-        });
-        menu.add(mergeVis);
-        menu.addSeparator();
-
-        JMenuItem undo = new JMenuItem("Undo");
-        undo.addActionListener(_ -> vpManager.getToolManager().undo());
-        JMenuItem redo = new JMenuItem("Redo");
-        redo.addActionListener(_ -> vpManager.getToolManager().redo());
-        menu.add(undo); menu.add(redo);
-
-        return new MouseAdapter(){
-            public void mousePressed (MouseEvent e){ maybe(e); }
-            public void mouseReleased(MouseEvent e){ maybe(e); }
-            private void maybe(MouseEvent e){
-                if (e.isPopupTrigger()){
-                    menu.show(e.getComponent(), e.getX(), e.getY());
+                case VIS -> {
+                    layer.setVisible(!layer.isVisible());
+                    if (layer instanceof DefaultVPLayer d) d.markThumbnailDirty();
+                    thumbService.request(layer);
+                    markDirty();
                 }
+                case BTN_UP -> {
+                    layerManager.moveLayerUp(layer);
+                    reorder();
+                }
+                case BTN_DN -> {
+                    layerManager.moveLayerDown(layer);
+                    reorder();
+                }
+                default -> {}
             }
-        };
+        } else if (button == 1) {
+            // simple headless context actions via listener prompts
+            contextMenuActions(layer);
+        }
     }
 
-    private void createNewLayer(){
-        String name = JOptionPane.showInputDialog(this,"Enter layer name:",
-                                                  "New Layer",
-                                                  JOptionPane.PLAIN_MESSAGE);
-        if (name == null || name.trim().isEmpty()) return;
-        DefaultVPLayer nl = layerManager.createLayer(name.trim());
-        vpManager.getSceneGraph().addLayer(nl);
-        layerManager.setActiveLayer(nl.getName());
-        refresh();
+    /** Call when layers were added/removed/renamed externally. */
+    public void refreshData() {
+        requestAllThumbnails();
+        markDirty();
     }
 
-    private void reorder(){
+    public boolean isDirty() { return dirty; }
+
+    // --- internals ---------------------------------------------------------------
+
+    private void requestAllThumbnails() {
+        for (VPLayer l : layerManager.getUserLayers()) {
+            SBRawImage c = thumbService.getCached(l);
+            if (c != null) thumbCache.put(l, c);
+            thumbService.request(l);
+        }
+    }
+
+    private void reorder() {
         vpManager.getSceneGraph().setLayers(layerManager.getRenderOrder());
-        refresh();
+        markDirty();
     }
 
-    private static ImageIcon makePlaceholderIcon(int w, int h) {
+    private void markDirty() {
+        dirty = true;
+        if (listener != null) listener.requestRepaint();
+    }
+
+    private int listHeight() {
+        int rows = layerManager.getUserLayers().size();
+        return PAD + rows * (ROW_H + 1) + PAD;
+    }
+
+    private int rowIndexAtY(int y) {
+        int yy = y + scrollY - PAD;
+        if (yy < 0) return -1;
+        int idx = yy / (ROW_H + 1);
+        int rows = layerManager.getUserLayers().size();
+        return (idx >= 0 && idx < rows) ? idx : -1;
+    }
+
+    private HoverPart hitTestPart(int x, int y, int displayIdx) {
+        if (displayIdx < 0) return HoverPart.NONE;
+
+        int rowY = PAD + displayIdx * (ROW_H + 1) - scrollY;
+        int rowX = PAD;
+        int rowW = width - PAD * 2;
+        if (y < rowY || y >= rowY + ROW_H) return HoverPart.NONE;
+
+        int thX = rowX + PAD;
+        int thY = rowY + (ROW_H - THUMB) / 2;
+        if (x >= thX && x < thX + THUMB && y >= thY && y < thY + THUMB) return HoverPart.THUMB;
+
+        int visX = rowX + rowW - PAD - BTN_W;
+        int visY = rowY + (ROW_H - BTN_H) / 2;
+        if (x >= visX && x < visX + BTN_W && y >= visY && y < visY + BTN_H) return HoverPart.VIS;
+
+        int btnDnX = visX - GAP - BTN_W;
+        int btnUpX = btnDnX - GAP - BTN_W;
+        int btnY   = visY;
+
+        if (x >= btnUpX && x < btnUpX + BTN_W && y >= btnY && y < btnY + BTN_H) return HoverPart.BTN_UP;
+        if (x >= btnDnX && x < btnDnX + BTN_W && y >= btnY && y < btnY + BTN_H) return HoverPart.BTN_DN;
+
+        return HoverPart.NAME;
+    }
+
+    private static SBRawImage makePlaceholderRaw(int w, int h) {
         SBRawImage raw = new SBRawImage(w, h);
-        int border = 0xFF464646;
-        int fill   = 0xFF282828;
-        for (int y = 0; y < h; y++) {
-            for (int x = 0; x < w; x++) {
-                raw.setPixel(x, y, (x==0||y==0||x==w-1||y==h-1) ? border : fill);
+        for (int yy = 0; yy < h; yy++) {
+            for (int xx = 0; xx < w; xx++) {
+                boolean b = (xx == 0 || yy == 0 || xx == w - 1 || yy == h - 1);
+                raw.setPixel(xx, yy, (b ? COL_PH_BORDER : COL_PH_FILL).argb());
             }
         }
-        return new ImageIcon(raw.toBufferedImage());
+        return raw;
+    }
+
+    private void contextMenuActions(VPLayer layer) {
+        if (listener == null) return;
+        String choice = listener.prompt("Action (rename/delete/alpha/mergeDown/mergeVis/undo/redo):", "");
+        if (choice == null) return;
+        switch (choice.trim().toLowerCase()) {
+            case "rename" -> {
+                String newName = listener.prompt("Layer name:", layer.getName());
+                if (newName != null && !newName.trim().isEmpty()) {
+                    layerManager.renameLayer(layer.getName(), newName.trim());
+                    markDirty();
+                }
+            }
+            case "delete" -> {
+                if (listener.confirm("Delete \"" + layer.getName() + "\" ?")) {
+                    layerManager.deleteLayer(layer);
+                    vpManager.getSceneGraph().removeLayer(layer);
+                    markDirty();
+                }
+            }
+            case "alpha" -> {
+                String nm = listener.prompt("Alpha layer name:", layer.getName() + "_alpha");
+                if (nm != null && !nm.trim().isEmpty()) {
+                    VPLayer newL = layerManager.addAlphaLayerAbove(layer, nm.trim());
+                    vpManager.getSceneGraph().addLayer(newL);
+                    markDirty();
+                }
+            }
+            case "mergedown" -> { layerManager.mergeDown(layer); reorder(); }
+            case "mergevis"  -> { layerManager.mergeVisible();  reorder(); }
+            case "undo"      -> vpManager.getToolManager().undo();
+            case "redo"      -> vpManager.getToolManager().redo();
+            default -> {}
+        }
     }
 }

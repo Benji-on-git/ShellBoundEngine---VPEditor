@@ -1,4 +1,4 @@
-package com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics;
+package com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -30,7 +30,7 @@ public final class SBDrawList {
         public final int color;        // ARGB
         public final long imageHandle; // 0 if none (for FILL_RECT)
 
-        /** FILL_RECT constructor. */
+        /** FILL_RECT constructor (ARGB). */
         public DrawCommand(int x, int y, int width, int height, int argb) {
             this.op = Op.FILL_RECT;
             this.x = x; this.y = y; this.width = width; this.height = height;
@@ -38,13 +38,17 @@ public final class SBDrawList {
             this.imageHandle = 0L;
         }
 
-        /** BLIT_IMAGE constructor. (imageHandle from ensureImageHandle(...)) */
+        /** BLIT_IMAGE constructor (imageHandle from ensureImageHandle(...), ARGB tint). */
         public DrawCommand(long imageHandle, int x, int y, int width, int height, int argbTint) {
             this.op = Op.BLIT_IMAGE;
             this.x = x; this.y = y; this.width = width; this.height = height;
             this.color = argbTint;
             this.imageHandle = imageHandle;
         }
+
+        // When SBColor exists in sbgraphics.color, you can add:
+        // public DrawCommand(int x, int y, int w, int h, SBColor c) { this(x, y, w, h, c.toARGB()); }
+        // public DrawCommand(long img, int x, int y, int w, int h, SBColor tint) { this(img, x, y, w, h, tint.toARGB()); }
     }
 
     // ---- Command recording ----
@@ -96,9 +100,7 @@ public final class SBDrawList {
     }
 
     /** Compatibility overload for code that still calls add(DrawCommand). */
-    public void add(DrawCommand cmd) {
-        add((SBDrawCommand) cmd);
-    }
+    public void add(DrawCommand cmd) { add((SBDrawCommand) cmd); }
 
     /** Add multiple commands. Nulls are ignored. */
     public void addAll(List<? extends SBDrawCommand> list) {
@@ -141,10 +143,7 @@ public final class SBDrawList {
     // Image handle registry (per frame)
     // ======================
 
-    /**
-     * Ensure/return a stable id for a given image for this frame.
-     * Returns 0 for null images.
-     */
+    /** Ensure/return a stable id for a given image for this frame. Returns 0 for null images. */
     public long ensureImageHandle(SBRawImage img) {
         if (img == null) return 0L;
         Long id = imageToId.get(img);

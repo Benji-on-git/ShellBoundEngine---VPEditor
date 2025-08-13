@@ -12,8 +12,8 @@ import com.daddyzilla.sbengine.modules.viewport.vpcore.pipelinemanagers.Viewport
 import com.daddyzilla.sbengine.modules.viewport.vprenderer.Renderable;
 import com.daddyzilla.sbengine.modules.viewport.vprenderer.SceneGraph;
 import com.daddyzilla.sbengine.modules.viewport.vptoolsystem.EditorToolManager;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.SBGraphics2D;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.SBRawImage;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImage;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
 /**
  * SBEngine-native viewport orchestrator (AWT-free).
@@ -143,16 +143,21 @@ public class SB2DCanvas implements Renderer {
     }
 
     // ---- Renderer interface ----
+
     @Override
     public void render(VPState state, Renderable... overlays) {
-        this.overlays = overlays != null ? overlays : new Renderable[0];
-        markDirty();
+        this.overlays = (overlays != null) ? overlays : new Renderable[0];
+        if (isDirty()) {
+            renderNow();
+        }
     }
 
     @Override
     public void render(VPState state) {
         this.overlays = new Renderable[0];
-        markDirty();
+        if (isDirty()) {
+            renderNow();
+        }
     }
 
     @Override

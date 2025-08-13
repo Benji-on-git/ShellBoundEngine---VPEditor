@@ -2,8 +2,8 @@ package com.daddyzilla.sbengine.sbcore.sbguicomponents.sbswingcompat;
 
 import javax.swing.*;
 
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.SBPixelPresenter;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.SBRawImage;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBPixelPresenter;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImage;
 
 import java.awt.*;
 import java.awt.event.ComponentAdapter;

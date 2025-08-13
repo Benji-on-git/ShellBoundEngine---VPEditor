@@ -1,21 +1,17 @@
 package com.daddyzilla.sbengine.modules.viewport.vpinput;
 
-import java.awt.Component;
-import java.awt.event.KeyAdapter;
-import java.awt.event.KeyEvent;
-
 /**
- * KeyboardHandlerInput
- * Thin KeyAdapter that forwards key events to the engine's InputManager.
+ * Headless keyboard handler that forwards RIG key events to InputManager.
+ * No AWT/Swing dependencies.
  */
-public final class KeyboardInputHandler extends KeyAdapter {
+public final class KeyboardInputHandler {
 
     private final InputManager input;
     private final boolean consumeEvents;
 
     /**
      * @param input         your engine's InputManager (must not be null)
-     * @param consumeEvents if true, consumes forwarded KeyEvents
+     * @param consumeEvents if true, return value from handlers is 'consumed'
      */
     public KeyboardInputHandler(InputManager input, boolean consumeEvents) {
         if (input == null) throw new IllegalArgumentException("input == null");
@@ -28,25 +24,21 @@ public final class KeyboardInputHandler extends KeyAdapter {
         this(input, true);
     }
 
-    @Override
-    public void keyPressed(KeyEvent e) {
-        input.keyPressed(e);
-        if (consumeEvents) e.consume();
-    }
-
-    @Override
-    public void keyReleased(KeyEvent e) {
-        input.keyReleased(e);
-        if (consumeEvents) e.consume();
-    }
-
     /**
-     * Convenience: attach this handler and nudge focus so key events start flowing.
+     * RIG bridge: call from RigCallbacks.onKey(type, keycode, modifiers, timeNanos).
+     * type: 0=PRESS, 1=RELEASE, 2=TYPED (ignored)
+     * @return true if the event should be considered consumed.
      */
-    public void attachTo(Component c) {
-        if (c == null) return;
-        c.addKeyListener(this);
-        c.setFocusable(true);
-        c.requestFocusInWindow();
+    public boolean onKey(int type, int keycode, int modifiers, long timeNanos) {
+        input.onKey(type, keycode, modifiers, timeNanos);
+        return consumeEvents;
+    }
+
+    /** Convenience wrappers if you prefer explicit press/release calls. */
+    public boolean onPress(int keycode, int modifiers, long timeNanos) {
+        return onKey(0, keycode, modifiers, timeNanos);
+    }
+    public boolean onRelease(int keycode, int modifiers, long timeNanos) {
+        return onKey(1, keycode, modifiers, timeNanos);
     }
 }

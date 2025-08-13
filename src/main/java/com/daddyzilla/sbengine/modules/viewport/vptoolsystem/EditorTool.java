@@ -1,20 +1,27 @@
 package com.daddyzilla.sbengine.modules.viewport.vptoolsystem;
 
-import java.awt.event.MouseEvent;
+import com.daddyzilla.sbengine.modules.viewport.vpinput.KeyboardInputHandler;
+import com.daddyzilla.sbengine.modules.viewport.vpinput.MouseInputHandler;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.SBGraphics2D;
-
+/** Headless editor tool contract (no AWT). */
 public interface EditorTool {
-    String getName();                 // Name shown in UI
-    void activate();                  // Called when tool is selected
-    void deactivate();                // Called when tool is deselected
+    String getName();
 
-    // AWT-free overlay rendering
-    void renderOverlay(SBGraphics2D g);
+    /** Called when the tool becomes active. */
+    default void activate() {}
 
-    // Input (kept as AWT for now; we'll replace later)
-    void onMousePressed(MouseEvent e);
-    void onMouseReleased(MouseEvent e);
-    void onMouseMoved(MouseEvent e);
-    void onMouseDragged(MouseEvent e);
+    /** Called when the tool is deactivated. */
+    default void deactivate() {}
+
+    /** Optional overlay rendering (gizmos, cursors, etc.). */
+    default void renderOverlay(SBGraphics2D g) {}
+
+    /** Keyboard + mouse input routed from EditorToolManager (RIG-backed). */
+    default void onKey(KeyboardInputHandler e) {}
+
+    default void onMousePressed (MouseInputHandler e) {}
+    default void onMouseReleased(MouseInputHandler e) {}
+    default void onMouseMoved   (MouseInputHandler e) {}
+    default void onMouseDragged (MouseInputHandler e) {}
 }

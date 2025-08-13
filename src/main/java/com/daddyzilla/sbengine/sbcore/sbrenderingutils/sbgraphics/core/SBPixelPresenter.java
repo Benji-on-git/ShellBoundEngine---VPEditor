@@ -1,4 +1,4 @@
-package com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics;
+package com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core;
 
 /** Minimal interface the engine uses to put pixels on screen. */
 public interface SBPixelPresenter {

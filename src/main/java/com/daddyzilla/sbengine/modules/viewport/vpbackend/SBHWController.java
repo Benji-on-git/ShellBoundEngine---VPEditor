@@ -2,7 +2,7 @@ package com.daddyzilla.sbengine.modules.viewport.vpbackend;
 
 import com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera;
 import com.daddyzilla.sbengine.modules.viewport.vprenderer.SceneGraph;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.SBRawImage;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImage;
 import com.daddyzilla.sbengine.sbcore.sbscheduler.SBTask;
 import com.daddyzilla.sbengine.sbcore.sbscheduler.SBTaskHandle;
 import com.daddyzilla.sbengine.sbcore.sbscheduler.SBTaskScheduler;

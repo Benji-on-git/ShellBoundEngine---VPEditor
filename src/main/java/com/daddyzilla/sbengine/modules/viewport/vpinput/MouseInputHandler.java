@@ -1,81 +1,111 @@
 package com.daddyzilla.sbengine.modules.viewport.vpinput;
 
+import com.daddyzilla.rig.RigCallbacks;
 import com.daddyzilla.sbengine.modules.viewport.vpcamera.CameraController;
 import com.daddyzilla.sbengine.modules.viewport.vptoolsystem.EditorToolManager;
 
-import java.awt.event.*;
-
 /**
- * Handles mouse input for viewport interaction including panning and tool actions.
- * Redraw policy (full vs dirty-rect) is handled automatically inside SB2DCanvas via ViewportRedrawer.
+ * RIG-driven mouse handler (no AWT).
+ * - Right-button drag pans the camera
+ * - Wheel zooms at cursor
+ * - Exposes static getX()/getY() for legacy callers that referenced MouseInputHandler.getX()/getY()
+ *   (instance calls still work, but they invoke the static values).
  */
-public class MouseInputHandler implements MouseListener, MouseMotionListener, MouseWheelListener {
+public final class MouseInputHandler {
 
     private final EditorToolManager toolManager;
-    private final CameraController controller;
+    private final CameraController  controller;
 
-    private boolean rightMouseDragging = false;
-    private int lastMouseX;
-    private int lastMouseY;
+    // shared mouse state (static so both static & instance calls work)
+    private static volatile int mouseX = 0;
+    private static volatile int mouseY = 0;
 
-    public MouseInputHandler(EditorToolManager toolManager, CameraController controller) {
-        this.toolManager = toolManager;
-        this.controller = controller;
+    // drag/pan state
+    private boolean rightDown = false;
+    private int lastX, lastY;
+
+    public MouseInputHandler(EditorToolManager tools, CameraController controller) {
+        this.toolManager = tools;
+        this.controller  = controller;
     }
 
-    @Override
-    public void mousePressed(MouseEvent e) {
-        if (e.getButton() == MouseEvent.BUTTON3) {  // Right-click pan start
-            rightMouseDragging = true;
-            lastMouseX = e.getX();
-            lastMouseY = e.getY();
-        } else {
-            toolManager.onMousePressed(e);
+    /** RIG -> Java mouse bridge. See RigCallbacks for type/button constants. */
+    public void onMouse(int type, int x, int y, int button, int wheelDelta, int modifiers, long timeNanos) {
+        // update shared coords
+        mouseX = x;
+        mouseY = y;
+
+        switch (type) {
+            case RigCallbacks.MOVE: {
+                if (rightDown) {
+                    // pan by delta
+                    float dx = x - lastX;
+                    float dy = y - lastY;
+                    controller.applyMousePan(dx, dy);
+                }
+                lastX = x;
+                lastY = y;
+                // TODO: forward to tools if/when your tools API is headless (no AWT MouseEvent)
+                break;
+            }
+
+            case RigCallbacks.DOWN: {
+                if (button == RigCallbacks.BUTTON_RIGHT) {
+                    rightDown = true;
+                    lastX = x;
+                    lastY = y;
+                } else {
+                    // TODO: toolManager.onMousePressed(...) once tools no longer require AWT MouseEvent
+                }
+                break;
+            }
+
+            case RigCallbacks.UP: {
+                if (button == RigCallbacks.BUTTON_RIGHT) {
+                    rightDown = false;
+                } else {
+                    // TODO: toolManager.onMouseReleased(...)
+                }
+                break;
+            }
+
+            case RigCallbacks.WHEEL: {
+                if (wheelDelta != 0) {
+                    controller.setMousePosition(x, y);
+                    controller.applyMouseZoom(wheelDelta * 0.10f); // adjust sensitivity as you like
+                }
+                break;
+            }
+
+            case RigCallbacks.DRAG: {
+                // treat like MOVE; RIG may emit DRAG separately
+                if (rightDown) {
+                    float dx = x - lastX;
+                    float dy = y - lastY;
+                    controller.applyMousePan(dx, dy);
+                }
+                lastX = x;
+                lastY = y;
+                break;
+            }
+
+            case RigCallbacks.ENTER:
+            case RigCallbacks.EXIT:
+            default:
+                // ignore for now
+                break;
         }
     }
 
-    @Override
-    public void mouseReleased(MouseEvent e) {
-        if (e.getButton() == MouseEvent.BUTTON3) {
-            rightMouseDragging = false;
-        } else {
-            toolManager.onMouseReleased(e);
-        }
-    }
+    /* ===== Legacy-friendly accessors ===== */
 
-    @Override
-    public void mouseDragged(MouseEvent e) {
-        if (rightMouseDragging) {
-            int currentX = e.getX();
-            int currentY = e.getY();
-            float deltaX = currentX - lastMouseX;
-            float deltaY = currentY - lastMouseY;
+    /** Static accessor for callers using MouseInputHandler.getX(). */
+    public static int getX() { return mouseX; }
 
-            controller.applyMousePan(deltaX, deltaY);
+    /** Static accessor for callers using MouseInputHandler.getY(). */
+    public static int getY() { return mouseY; }
 
-            lastMouseX = currentX;
-            lastMouseY = currentY;
-        } else {
-            toolManager.onMouseDragged(e);
-        }
-    }
-
-    @Override
-    public void mouseMoved(MouseEvent e) {
-        toolManager.onMouseMoved(e);
-    }
-
-    @Override
-    public void mouseWheelMoved(MouseWheelEvent e) {
-        float step = (float) -e.getPreciseWheelRotation();
-        float zoomFactor = step * 0.1f;
-        if (zoomFactor != 0f) {
-            controller.setMousePosition(e.getX(), e.getY());
-            controller.applyMouseZoom(zoomFactor);
-        }
-    }
-
-    @Override public void mouseClicked(MouseEvent e) {}
-    @Override public void mouseEntered(MouseEvent e) {}
-    @Override public void mouseExited(MouseEvent e) {}
+    /** Instance accessors (call the same shared state). */
+    public int x() { return mouseX; }
+    public int y() { return mouseY; }
 }

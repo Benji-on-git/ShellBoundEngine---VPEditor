@@ -1,4 +1,4 @@
-package com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbcolorpallet;
+package com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.color;
 
 public class SBColorWheelRenderer {
 

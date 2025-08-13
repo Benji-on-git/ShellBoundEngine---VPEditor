@@ -1,6 +1,6 @@
 package com.daddyzilla.sbengine.modules.viewport.vpoverlays;
 
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
 /** Shared grid state across all overlays/layers. */
 public class GridSettings {
