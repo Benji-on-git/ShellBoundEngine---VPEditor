@@ -10,6 +10,7 @@ typedef struct {
     jobject cbGlobalRef;
     int width, height;
     BOOL trackingMouse;   // for enter/leave
+    int  wheelRemainder;  // NEW: accumulate partial wheel deltas (< WHEEL_DELTA)
 } WindowState;
 
 static JavaVM* g_vm = NULL;
@@ -90,8 +91,6 @@ static void ensure_track_mouse(HWND hWnd, WindowState* st)
         tme.hwndTrack = hWnd;
         if (TrackMouseEvent(&tme)) {
             st->trackingMouse = TRUE;
-            // Emit ENTER once when we start tracking (first move into client)
-            // Convert screen cursor to client to send a consistent position
             POINT pt; GetCursorPos(&pt); ScreenToClient(hWnd, &pt);
             cb_onMouse(hWnd, MOUSE_ENTER, pt.x, pt.y, -1, 0);
         }
@@ -107,7 +106,6 @@ static LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
     }
 
     case WM_KEYDOWN:
-        // if (lParam & (1 << 30)) return 0; // optional: suppress auto-repeat
         cb_onKey(hWnd, KEY_PRESS, (int)wParam);
         return 0;
 
@@ -119,11 +117,9 @@ static LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
     case WM_LBUTTONDOWN: SetCapture(hWnd); cb_onMouse(hWnd, MOUSE_DOWN, GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), 0, 0); return 0;
     case WM_LBUTTONUP:   ReleaseCapture(); cb_onMouse(hWnd, MOUSE_UP,   GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), 0, 0); return 0;
 
-    // RMB -> 1
     case WM_RBUTTONDOWN: SetCapture(hWnd); cb_onMouse(hWnd, MOUSE_DOWN, GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), 1, 0); return 0;
     case WM_RBUTTONUP:   ReleaseCapture(); cb_onMouse(hWnd, MOUSE_UP,   GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), 1, 0); return 0;
 
-    // MMB -> 2
     case WM_MBUTTONDOWN: SetCapture(hWnd); cb_onMouse(hWnd, MOUSE_DOWN, GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), 2, 0); return 0;
     case WM_MBUTTONUP:   ReleaseCapture(); cb_onMouse(hWnd, MOUSE_UP,   GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), 2, 0); return 0;
 
@@ -140,17 +136,19 @@ static LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
         return 0;
     }
 
-    // --------------------- Mouse wheel ---------------------
+    // --------------------- Mouse wheel (with accumulation) ---------------------
     case WM_MOUSEWHEEL: {
         // lParam is in SCREEN coords for WHEEL -> convert to CLIENT
         POINT pt = { GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam) };
         ScreenToClient(hWnd, &pt);
-        int delta = GET_WHEEL_DELTA_WPARAM(wParam) / WHEEL_DELTA; // +/- 1 per notch
-        cb_onMouse(hWnd, MOUSE_WHEEL, pt.x, pt.y, -1, delta);
+
+        // PASS RAW DELTA (e.g., ±120, ±40, ±8). Do NOT divide by WHEEL_DELTA here.
+        int deltaRaw = GET_WHEEL_DELTA_WPARAM(wParam);
+
+        cb_onMouse(hWnd, MOUSE_WHEEL, pt.x, pt.y, -1, deltaRaw);
         return 0;
     }
 
-    // --------------------- Mouse leave ---------------------
     case WM_MOUSELEAVE: {
         if (st) st->trackingMouse = FALSE;
         POINT pt; GetCursorPos(&pt); ScreenToClient(hWnd, &pt);
@@ -159,7 +157,6 @@ static LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
     }
 
     case WM_NCDESTROY: {
-        // ensure state is freed if DestroyWindow bypassed our JNI destroy
         WindowState* st2 = (WindowState*)GetWindowLongPtr(hWnd, GWLP_USERDATA);
         if (st2) {
             JNIEnv* env = get_env();
@@ -229,11 +226,12 @@ JNIEXPORT jlong JNICALL Java_com_daddyzilla_rig_RigWindow_create
     (*env)->ReleaseStringUTFChars(env, jtitle, title);
 
     if (!hwnd) {
-        return 0; // Java side will throw
+        return 0;
     }
 
     WindowState* st = (WindowState*)calloc(1, sizeof(WindowState));
     st->trackingMouse = FALSE;
+    st->wheelRemainder = 0; // NEW
     SetWindowLongPtrA(hwnd, GWLP_USERDATA, (LONG_PTR)st);
 
     if (visible) ShowWindow(hwnd, SW_SHOW);
@@ -336,12 +334,11 @@ JNIEXPORT void JNICALL Java_com_daddyzilla_rig_Rig_present
     HDC hdc = GetDC(hwnd);
     if (!hdc) return;
 
-    // Build BITMAPINFO for 32-bit top-down DIB (BGRA expected; ARGB int[] in LE memory matches BGRA bytes)
     BITMAPINFO bmi;
     ZeroMemory(&bmi, sizeof(bmi));
     bmi.bmiHeader.biSize        = sizeof(BITMAPINFOHEADER);
     bmi.bmiHeader.biWidth       = w;
-    bmi.bmiHeader.biHeight      = -h;         // negative -> top-down
+    bmi.bmiHeader.biHeight      = -h;
     bmi.bmiHeader.biPlanes      = 1;
     bmi.bmiHeader.biBitCount    = 32;
     bmi.bmiHeader.biCompression = BI_RGB;
@@ -353,15 +350,11 @@ JNIEXPORT void JNICALL Java_com_daddyzilla_rig_Rig_present
         int dstW = cr.right - cr.left;
         int dstH = cr.bottom - cr.top;
 
-        // Stretch to client size if needed
         StretchDIBits(
-            hdc,
-            0, 0, dstW, dstH,
+            hdc, 0, 0, dstW, dstH,
             0, 0, w, h,
-            pixels,
-            &bmi,
-            DIB_RGB_COLORS,
-            SRCCOPY
+            pixels, &bmi,
+            DIB_RGB_COLORS, SRCCOPY
         );
 
         (*env)->ReleaseIntArrayElements(env, jpixels, pixels, JNI_ABORT);
@@ -371,7 +364,7 @@ JNIEXPORT void JNICALL Java_com_daddyzilla_rig_Rig_present
 }
 
 /* =============================
- * NEW: Fullscreen helpers (JNI)
+ * Fullscreen helpers (JNI)
  * ============================= */
 
 // com.daddyzilla.rig.RigWindow.maximize(long hwnd)
@@ -381,19 +374,17 @@ JNIEXPORT void JNICALL Java_com_daddyzilla_rig_RigWindow_maximize
     HWND hwnd = (HWND)(intptr_t)hwndLong;
     if (!hwnd) return;
 
-    // Detect if borderless (no caption/thickframe)
     LONG_PTR style = GetWindowLongPtr(hwnd, GWL_STYLE);
     BOOL borderless = ((style & (WS_CAPTION | WS_THICKFRAME)) == 0);
 
     HMONITOR hmon = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
     MONITORINFO mi; mi.cbSize = sizeof(mi);
     if (GetMonitorInfo(hmon, &mi)) {
-        RECT r = borderless ? mi.rcMonitor : mi.rcWork; // full monitor for borderless, work area for bordered
+        RECT r = borderless ? mi.rcMonitor : mi.rcWork;
         SetWindowPos(hwnd, HWND_TOP, r.left, r.top,
             r.right - r.left, r.bottom - r.top,
             SWP_NOZORDER | SWP_FRAMECHANGED);
     } else {
-        // Fallback: normal maximize
         ShowWindow(hwnd, SW_MAXIMIZE);
     }
 }
@@ -409,17 +400,13 @@ JNIEXPORT void JNICALL Java_com_daddyzilla_rig_RigWindow_setDecorated
     LONG_PTR ex    = GetWindowLongPtr(hwnd, GWL_EXSTYLE);
 
     if (decorated) {
-        // Restore standard decorations
         style |= (WS_CAPTION | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_SYSMENU);
     } else {
-        // Remove title/borders for borderless
         style &= ~(WS_CAPTION | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_SYSMENU);
     }
 
     SetWindowLongPtr(hwnd, GWL_STYLE, style);
     SetWindowLongPtr(hwnd, GWL_EXSTYLE, ex);
-
-    // Apply frame change; size stays the same here. Call maximize() after if you want full coverage.
     SetWindowPos(hwnd, NULL, 0, 0, 0, 0,
         SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
 }

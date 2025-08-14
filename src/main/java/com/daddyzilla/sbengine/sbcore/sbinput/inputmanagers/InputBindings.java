@@ -1,6 +1,5 @@
 package com.daddyzilla.sbengine.sbcore.sbinput.inputmanagers;
 
-
 public final class InputBindings {
     private InputBindings() {}
 
@@ -15,15 +14,15 @@ public final class InputBindings {
     public static final String VP_MOD_CTRL   = CTX_VIEWPORT + ".mod.ctrl";
     public static final String VP_MOD_ALT    = CTX_VIEWPORT + ".mod.alt";
 
-    // arrow-key camera pan (no WASD here anymore)
+    // arrow-key camera pan (no WASD here)
     public static final String VP_CAM_LEFT   = CTX_VIEWPORT + ".cam.left";
     public static final String VP_CAM_RIGHT  = CTX_VIEWPORT + ".cam.right";
     public static final String VP_CAM_UP     = CTX_VIEWPORT + ".cam.up";
     public static final String VP_CAM_DOWN   = CTX_VIEWPORT + ".cam.down";
 
-    // NEW: keyboard zoom actions
-    public static final String VP_ZOOM_IN    = CTX_VIEWPORT + ".zoomIn";   // S
-    public static final String VP_ZOOM_OUT   = CTX_VIEWPORT + ".zoomOut";  // W
+    // keyboard zoom actions
+    public static final String VP_ZOOM_IN    = CTX_VIEWPORT + ".zoomIn";   // NOW: W
+    public static final String VP_ZOOM_OUT   = CTX_VIEWPORT + ".zoomOut";  // NOW: S
 
     // axes
     public static final String VP_WHEEL      = CTX_VIEWPORT + ".wheel";
@@ -33,24 +32,25 @@ public final class InputBindings {
     public static void configureViewportDefaults(InputManager in) {
         in.router().enableContext(CTX_VIEWPORT);
 
-        // digital
+        // mouse buttons
         in.router().map(VP_PLACE).to(InputManager.MS.LMB);
         in.router().map(VP_PAN)  .to(InputManager.MS.RMB);
         in.router().map(VP_MMB)  .to(InputManager.MS.MMB);
 
+        // modifiers
         in.router().map(VP_MOD_SHIFT).to(InputManager.KB.SHIFT);
         in.router().map(VP_MOD_CTRL ).to(InputManager.KB.CTRL);
         in.router().map(VP_MOD_ALT  ).to(InputManager.KB.ALT);
 
-        // arrow keys only for pan
+        // arrow keys -> camera pan
         in.router().map(VP_CAM_LEFT) .to(InputManager.KB.LEFT);
         in.router().map(VP_CAM_RIGHT).to(InputManager.KB.RIGHT);
         in.router().map(VP_CAM_UP)   .to(InputManager.KB.UP);
         in.router().map(VP_CAM_DOWN) .to(InputManager.KB.DOWN);
 
-        // keyboard zoom (per your spec): W = zoom out, S = zoom in
-        in.router().map(VP_ZOOM_IN) .to(InputManager.KB.S);
-        in.router().map(VP_ZOOM_OUT).to(InputManager.KB.W);
+        // === swapped: W zooms IN, S zooms OUT ===
+        in.router().map(VP_ZOOM_IN) .to(InputManager.KB.W); // W = in
+        in.router().map(VP_ZOOM_OUT).to(InputManager.KB.S); // S = out
 
         // axes
         in.router().mapAxis(VP_WHEEL).to(InputManager.MS.Wheel);

@@ -13,24 +13,28 @@ public class CameraController {
     // last known mouse position in screen pixels (kept in sync from input each frame)
     private int mouseSX = 0, mouseSY = 0;
 
-    // tuning
-    private float panSensitivity = 1.0f; // mouse: 1 screen px → 1/zoom world units
+    // ---- Tunables (single source of truth for speed/feel) ----
+    private float panSensitivity = 1.0f;   // 1 screen px → 1/zoom world units
     private float minZoom = Camera.MIN_ZOOM;
     private float maxZoom = Camera.MAX_ZOOM;
 
-    // keyboard zoom rate (linear delta per second; used for W/S)
+    // Keyboard zoom rate (linear delta/second). Positive = zoom in, negative = out.
     private float keyZoomRate = 0.8f;
 
-    // keyboard pan speed in screen pixels per second (converted to world by 1/zoom)
+    // Keyboard pan speed in screen pixels per second (converted to world by 1/zoom)
     private float keyPanPixelsPerSecond = 800f;
 
-    // Placeholder for future speed toggle (MMB). Currently always 1.0 (no effect).
-    private float speedMultiplier = 1.0f; // TODO: cycle via MMB in a future pass.
+    // NEW: Wheel → smooth zoom velocity (shared with keyboard)
+    // Each wheel notch adds an impulse to zoomVelocity, which is applied & damped over time.
+    // Increase wheelImpulsePerNotch for faster wheel zoom. (Start high per your request.)
+    private float wheelImpulsePerNotch = 0.3f;  // ~20x what you had before; tweak 2.0–4.0
+    private float wheelDampingPerSec   = 14.0f; // higher = snappier decay; 8–14 feels good
+    private float zoomVelocity         = 0.0f;  // linear zoom delta per second (shared path)
 
     /** Preferred ctor: pass the global input facade. */
     public CameraController(Camera cam, InputFacadeGlobal in, int viewportW, int viewportH) {
         this.cam = cam;
-        this.in = in;
+        this.in  = in;
         if (cam != null) cam.setViewportSize(viewportW, viewportH);
     }
 
@@ -49,7 +53,7 @@ public class CameraController {
         this.mouseSY = sy;
     }
 
-    // Right-drag pan: screen delta (px) -> world delta (units)
+    // Right/Middle drag pan: screen delta (px) -> world delta (units)
     public boolean applyMousePan(float deltaScreenX, float deltaScreenY) {
         if (cam == null) return false;
         if (deltaScreenX == 0f && deltaScreenY == 0f) return false;
@@ -58,16 +62,16 @@ public class CameraController {
         float beforeY = cam.getY();
 
         float z = Math.max(1e-6f, cam.getZoom());
-        cam.translate(-(deltaScreenX * panSensitivity * speedMultiplier) / z,
-                      -(deltaScreenY * panSensitivity * speedMultiplier) / z);
+        cam.translate(-(deltaScreenX * panSensitivity) / z,
+                      -(deltaScreenY * panSensitivity) / z);
 
         return (cam.getX() != beforeX) || (cam.getY() != beforeY);
     }
 
     /**
      * Zoom with anchoring (mouse or keyboard).
-     * zoomDeltaLinear: wheel passes step*0.1f; keys pass small ± values.
-     * Gentle exponential mapping. No deadzone (so tiny deltas still work).
+     * zoomDeltaLinear: small linear delta (positive=in, negative=out).
+     * Smooth exponential mapping around 1.0.
      */
     public boolean applyMouseZoom(float zoomDeltaLinear) {
         if (cam == null || zoomDeltaLinear == 0f) return false;
@@ -76,7 +80,7 @@ public class CameraController {
         float beforeX = cam.getX();
         float beforeY = cam.getY();
 
-        // Clamp per event to avoid huge jumps if events are coalesced
+        // Clamp per-application to avoid pathological jumps
         float d = Math.max(-0.5f, Math.min(0.5f, zoomDeltaLinear));
 
         // Gentle, monotonic exponential mapping (~6% per 0.1)
@@ -92,9 +96,7 @@ public class CameraController {
         if (newZoom < minZoom) newZoom = minZoom;
         if (newZoom > maxZoom) newZoom = maxZoom;
 
-        if (newZoom == beforeZoom) {
-            return false; // no change after clamping
-        }
+        if (newZoom == beforeZoom) return false;
 
         cam.setZoom(newZoom);
 
@@ -107,8 +109,8 @@ public class CameraController {
         return (cam.getZoom() != beforeZoom) || (cam.getX() != beforeX) || (cam.getY() != beforeY);
     }
 
-    // Center-anchored zoom helper (used by keyboard W/S path)
-    public boolean zoomAtViewportCenter(float zoomDeltaLinear) {
+    // Center-anchored zoom helper (used by integrated velocity path)
+    private boolean zoomAtViewportCenter(float zoomDeltaLinear) {
         int vpW = (int) cam.getViewportWidth();
         int vpH = (int) cam.getViewportHeight();
         setMousePosition(vpW / 2, vpH / 2);
@@ -124,11 +126,10 @@ public class CameraController {
      * Per-frame update using InputFacadeGlobal.
      * Returns true if the camera changed (so caller can mark the renderer dirty).
      *
-     *  - Sync mouse position from facade (mouseX/mouseY)
-     *  - Mouse wheel zoom (anchored at mouse)
-     *  - RMB drag ONLY to pan using dxScreen/dyScreen
-     *  - W/S keyboard zoom (center-anchored): W = out, S = in
-     *  - Arrow-key panning at constant screen speed (converted to world by 1/zoom)
+     * Smooth zoom model:
+     *  - Wheel notches add an impulse to zoomVelocity (fast, snappy).
+     *  - Keyboard W/S add continuous velocity (same path), so feel is identical.
+     *  - Velocity is applied each frame and exponentially damped.
      */
     public boolean update(float dtSeconds) {
         if (cam == null || in == null) return false;
@@ -146,15 +147,8 @@ public class CameraController {
             }
         }
 
-        // --- mouse wheel zoom (anchor at cursor) ---
-        float wheel = in.wheel(); // +up / -down (accum per frame)
-        if (wheel != 0f) {
-            // Map 1 wheel notch ~ 0.1 linear delta (tweakable)
-            changed |= applyMouseZoom(wheel * 0.1f);
-        }
-
-        // --- mouse drag pan: ONLY if RMB is held (MMB no longer pans) ---
-        if (in.isPanning()) {
+        // --- RMB/MMB drag pan (note: MMB reserved for future toggle; no pan on MMB) ---
+        if (in.isPanning() /* RMB only */) {
             float dx = in.dxScreen();
             float dy = in.dyScreen();
             if (dx != 0f || dy != 0f) {
@@ -162,50 +156,74 @@ public class CameraController {
             }
         }
 
-        // --- keyboard zoom (bindings: S=in, W=out) ---
-        float zDelta = 0f;
-        if (in.actionDown(InputBindings.VP_ZOOM_IN))  zDelta += keyZoomRate * dtSeconds;  // S
-        if (in.actionDown(InputBindings.VP_ZOOM_OUT)) zDelta -= keyZoomRate * dtSeconds;  // W
-        if (zDelta != 0f) {
-            changed |= zoomAtViewportCenter(zDelta);
+        // --- integrate zoom velocity from inputs ---
+        // Wheel: +up/-down steps (already accumulated per frame in your InputManager)
+        float wheelSteps = in.wheel(); // integer-ish, but float from facade
+        if (wheelSteps != 0f) {
+            zoomVelocity += wheelSteps * wheelImpulsePerNotch;
+        }
+
+        // Keyboard zoom (share same velocity path for identical smoothness)
+        // NOTE: if you want W = zoom in, S = out, map bindings accordingly in InputBindings.
+        float keyVel = 0f;
+        if (in.actionDown(InputBindings.VP_ZOOM_IN))  keyVel += keyZoomRate;  // e.g., W
+        if (in.actionDown(InputBindings.VP_ZOOM_OUT)) keyVel -= keyZoomRate;  // e.g., S
+        zoomVelocity += keyVel; // same units as wheel impulses: linear delta/second
+
+        // Apply velocity this frame (anchored at cursor if present else viewport center)
+        if (zoomVelocity != 0f) {
+            boolean hadMouse = in.hasMouse();
+            boolean zChanged = hadMouse
+                ? applyMouseZoom(zoomVelocity * dtSeconds)
+                : zoomAtViewportCenter(zoomVelocity * dtSeconds);
+            changed |= zChanged;
+
+            // Exponential damping (continuous, frame-rate independent)
+            float decay = (float) Math.exp(-wheelDampingPerSec * dtSeconds);
+            zoomVelocity *= decay;
+
+            // Snap to zero near rest to avoid micro-oscillation
+            if (Math.abs(zoomVelocity) < 1e-4f) zoomVelocity = 0f;
         }
 
         // --- keyboard pan (arrows only) ---
-        int kx = in.camX(); // resolves LEFT/RIGHT via bindings
-        int ky = in.camY(); // resolves UP/DOWN via bindings
+        int kx = in.camX(); // LEFT/RIGHT
+        int ky = in.camY(); // UP/DOWN
         if (kx != 0 || ky != 0) {
             float beforeX = cam.getX();
             float beforeY = cam.getY();
 
             float z = Math.max(1e-6f, cam.getZoom());
-            float worldSpeed = (keyPanPixelsPerSecond * speedMultiplier * (float) dtSeconds) / z;
+            float worldSpeed = (keyPanPixelsPerSecond * dtSeconds) / z;
 
-            // Move camera opposite to arrow vector (so view pans in arrow direction)
             cam.translate(-kx * worldSpeed, -ky * worldSpeed);
-
-            if (cam.getX() != beforeX || cam.getY() != beforeY) changed = true;
+            changed |= (cam.getX() != beforeX) || (cam.getY() != beforeY);
         }
 
         return changed;
     }
 
-    // Placeholder hooks for future MMB speed toggles
-    /** Called on MMB click (stub). */
-    public void onMiddleClick() {
-        // TODO: cycle speedMultiplier &/or adjust panSensitivity/keyZoomRate.
-        // e.g., speedMultiplier = (speedMultiplier == 1.0f ? 1.75f : 1.0f);
-    }
-
-    /** Optional: discrete up/down speed steps (stub). */
-    public void adjustSpeed(int direction) {
-        // TODO: direction > 0 -> faster, < 0 -> slower.
-    }
-
-    // knobs
+    // ---- knobs / future MMB speed toggle hooks ----
     public void setPanSensitivity(float s) { this.panSensitivity = Math.max(0f, s); }
     public void setZoomLimits(float min, float max) {
         if (min > 0 && max >= min) { this.minZoom = min; this.maxZoom = max; }
     }
     public void setKeyZoomRate(float ratePerSecond) { this.keyZoomRate = Math.max(0f, ratePerSecond); }
     public void setKeyPanPixelsPerSecond(float pxPerSec) { this.keyPanPixelsPerSecond = Math.max(0f, pxPerSec); }
+
+    /** Increase/decrease wheel speed (affects both wheel & kb via the shared velocity). */
+    public void setWheelImpulsePerNotch(float impulse) { this.wheelImpulsePerNotch = Math.max(0f, impulse); }
+    public void setWheelDampingPerSec(float damping)   { this.wheelDampingPerSec   = Math.max(0f, damping); }
+
+    // TODO(MMB speed toggle): call these from your MMB handler when you add it.
+    public void boostSpeed(float factor) {
+        setWheelImpulsePerNotch(wheelImpulsePerNotch * factor);
+        setKeyPanPixelsPerSecond(keyPanPixelsPerSecond * factor);
+        setKeyZoomRate(keyZoomRate * factor);
+    }
+    public void restoreSpeed(float factor) {
+        setWheelImpulsePerNotch(wheelImpulsePerNotch / factor);
+        setKeyPanPixelsPerSecond(keyPanPixelsPerSecond / factor);
+        setKeyZoomRate(keyZoomRate / factor);
+    }
 }
