@@ -1,12 +1,14 @@
 package com.daddyzilla.sbengine.modules.viewport.vpcamera;
 
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPWorldspace;
-import com.daddyzilla.sbengine.sbcore.sbinput.inputmanagers.inputmanager;
+import com.daddyzilla.sbengine.sbcore.sbinput.inputglobal.InputFacadeGlobal;
+import com.daddyzilla.sbengine.sbcore.sbinput.inputmanagers.InputBindings;
+import com.daddyzilla.sbengine.sbcore.sbinput.inputmanagers.InputManager; // compatibility ctor
 
 public class CameraController {
 
     private final Camera cam;
-    private final inputmanager input; // sbcore input façade
+    private final InputFacadeGlobal in; // single read-facade
 
     // last known mouse position in screen pixels (kept in sync from input each frame)
     private int mouseSX = 0, mouseSY = 0;
@@ -16,20 +18,26 @@ public class CameraController {
     private float minZoom = Camera.MIN_ZOOM;
     private float maxZoom = Camera.MAX_ZOOM;
 
-    // keyboard zoom rate (linear delta per second)
+    // keyboard zoom rate (linear delta per second; used for W/S)
     private float keyZoomRate = 0.8f;
 
     // keyboard pan speed in screen pixels per second (converted to world by 1/zoom)
     private float keyPanPixelsPerSecond = 800f;
 
-    public CameraController(Camera cam, inputmanager input, int viewportW, int viewportH) {
+    /** Preferred ctor: pass the global input facade. */
+    public CameraController(Camera cam, InputFacadeGlobal in, int viewportW, int viewportH) {
         this.cam = cam;
-        this.input = input;
+        this.in = in;
         if (cam != null) cam.setViewportSize(viewportW, viewportH);
     }
 
+    /** Back-compat ctor: wraps your inputmanager in a facade. */
+    public CameraController(Camera cam, InputManager input, int viewportW, int viewportH) {
+        this(cam, (input == null ? null : new InputFacadeGlobal(input)), viewportW, viewportH);
+    }
+
     public CameraController(Camera cam) {
-        this(cam, null, (int) cam.getViewportWidth(), (int) cam.getViewportHeight());
+        this(cam, (InputFacadeGlobal) null, (int) cam.getViewportWidth(), (int) cam.getViewportHeight());
     }
 
     // Optional external setter (kept for compatibility; we also auto-sync from input each frame)
@@ -96,7 +104,7 @@ public class CameraController {
         return (cam.getZoom() != beforeZoom) || (cam.getX() != beforeX) || (cam.getY() != beforeY);
     }
 
-    // Center-anchored zoom helper (used by keyboard path)
+    // Center-anchored zoom helper (used by keyboard W/S path)
     public boolean zoomAtViewportCenter(float zoomDeltaLinear) {
         int vpW = (int) cam.getViewportWidth();
         int vpH = (int) cam.getViewportHeight();
@@ -110,22 +118,22 @@ public class CameraController {
     }
 
     /**
-     * Per-frame update (new inputmanager version).
+     * Per-frame update using InputFacadeGlobal.
      * Returns true if the camera changed (so caller can mark the renderer dirty).
      *
-     *  - Sync mouse position from input (ms.PosX / ms.PosY)
+     *  - Sync mouse position from facade (mouseX/mouseY)
      *  - Mouse wheel zoom (anchored at mouse)
-     *  - RMB/MMB drag to pan using MoveX/MoveY
-     *  - W/S zoom (center-anchored)
+     *  - RMB/MMB drag to pan using dxScreen/dyScreen
+     *  - W/S keyboard zoom (center-anchored): W = out, S = in
      *  - Arrow-key panning at constant screen speed (converted to world by 1/zoom)
      */
     public boolean update(float dtSeconds) {
-        if (cam == null || input == null) return false;
+        if (cam == null || in == null) return false;
         boolean changed = false;
 
-        // --- sync mouse position from input (if provided) ---
-        float mx = input.value(inputmanager.MS.PosX);
-        float my = input.value(inputmanager.MS.PosY);
+        // --- sync mouse position from facade (if provided) ---
+        float mx = in.mouseX();
+        float my = in.mouseY();
         if (!Float.isNaN(mx) && !Float.isNaN(my)) {
             int newSX = (int) mx;
             int newSY = (int) my;
@@ -137,45 +145,41 @@ public class CameraController {
         }
 
         // --- mouse wheel zoom (anchor at cursor) ---
-        float wheel = input.axis(inputmanager.MS.Wheel); // +up / -down (accum per frame)
+        float wheel = in.wheel(); // +up / -down (accum per frame)
         if (wheel != 0f) {
             // Map 1 wheel notch ~ 0.1 linear delta (tweakable)
             changed |= applyMouseZoom(wheel * 0.1f);
         }
 
         // --- mouse drag pan (RMB or MMB held) ---
-        boolean panHeld = input.is(inputmanager.MS.RMB) || input.is(inputmanager.MS.MMB);
-        if (panHeld) {
-            float dx = input.axis(inputmanager.MS.MoveX);
-            float dy = input.axis(inputmanager.MS.MoveY);
+        if (in.isPanning() || in.isMMB()) {
+            float dx = in.dxScreen();
+            float dy = in.dyScreen();
             if (dx != 0f || dy != 0f) {
                 changed |= applyMousePan(dx, dy);
             }
         }
 
-        // --- keyboard zoom (W/S) ---
+        // --- keyboard zoom (bindings: S=in, W=out) ---
         float zDelta = 0f;
-        if (input.is(inputmanager.KB.W)) zDelta += keyZoomRate * dtSeconds; // zoom in
-        if (input.is(inputmanager.KB.S)) zDelta -= keyZoomRate * dtSeconds; // zoom out
+        if (in.actionDown(InputBindings.VP_ZOOM_IN))  zDelta += keyZoomRate * dtSeconds;  // S
+        if (in.actionDown(InputBindings.VP_ZOOM_OUT)) zDelta -= keyZoomRate * dtSeconds;  // W
         if (zDelta != 0f) {
             changed |= zoomAtViewportCenter(zDelta);
         }
 
-        // --- keyboard pan (arrows) ---
-        float panPxX = 0f, panPxY = 0f;
-        if (input.is(inputmanager.KB.LEFT))  panPxX += keyPanPixelsPerSecond;
-        if (input.is(inputmanager.KB.RIGHT)) panPxX -= keyPanPixelsPerSecond;
-        if (input.is(inputmanager.KB.UP))    panPxY += keyPanPixelsPerSecond;
-        if (input.is(inputmanager.KB.DOWN))  panPxY -= keyPanPixelsPerSecond;
-
-        if (panPxX != 0f || panPxY != 0f) {
+        // --- keyboard pan (arrows only; fixed so it matches RMB drag feel) ---
+        int kx = in.camX(); // resolves LEFT/RIGHT via bindings
+        int ky = in.camY(); // resolves UP/DOWN via bindings
+        if (kx != 0 || ky != 0) {
             float beforeX = cam.getX();
             float beforeY = cam.getY();
 
             float z = Math.max(1e-6f, cam.getZoom());
-            float dxWorld = (panPxX * dtSeconds) / z;
-            float dyWorld = (panPxY * dtSeconds) / z;
-            cam.translate(dxWorld, dyWorld);
+            float worldSpeed = (keyPanPixelsPerSecond * (float) dtSeconds) / z;
+
+            // Move camera opposite to arrow vector (so view pans in arrow direction)
+            cam.translate(-kx * worldSpeed, -ky * worldSpeed);
 
             changed |= (cam.getX() != beforeX) || (cam.getY() != beforeY);
         }

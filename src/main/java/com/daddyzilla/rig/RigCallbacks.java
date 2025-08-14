@@ -1,17 +1,14 @@
 package com.daddyzilla.rig;
 
 /**
- * Java side of the native callbacks. Must match rigwin.c signatures:
- *  onKey   -> (int type, int keycode, int mods, long timeNanos)
- *  onMouse -> (int type, int x, int y, int button, int wheelDelta, int mods, long timeNanos)
- *  onResize-> (int w, int h)
+ * Must match RigWin.c constants and method signatures.
  */
 public interface RigCallbacks {
-    // Key types (match rigwin.c)
+    // Key types
     int KEY_PRESS   = 0;
     int KEY_RELEASE = 1;
 
-    // Mouse types (match rigwin.c)
+    // Mouse types
     int MOUSE_MOVE  = 0;
     int MOUSE_DOWN  = 1;
     int MOUSE_UP    = 2;
@@ -20,7 +17,7 @@ public interface RigCallbacks {
     int MOUSE_EXIT  = 5;
     int MOUSE_DRAG  = 6;
 
-    // Button ids (match rigwin.c mapping)
+    // Mouse buttons
     int BUTTON_LEFT   = 0;
     int BUTTON_RIGHT  = 1;
     int BUTTON_MIDDLE = 2;

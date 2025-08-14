@@ -1,7 +1,7 @@
 package com.daddyzilla.sbengine.sbcore.sbinput.inputglobal;
 
 import com.daddyzilla.sbengine.sbcore.sbinput.inputmanagers.InputBindings;
-import com.daddyzilla.sbengine.sbcore.sbinput.inputmanagers.inputmanager;
+import com.daddyzilla.sbengine.sbcore.sbinput.inputmanagers.InputManager;
 
 /**
  * InputFacadeGlobal — semantic, read-only facade for engine-wide input.
@@ -18,10 +18,10 @@ import com.daddyzilla.sbengine.sbcore.sbinput.inputmanagers.inputmanager;
  */
 public final class InputFacadeGlobal {
 
-    private final inputmanager in;
+    private final InputManager in;
     private String ctx = InputBindings.CTX_VIEWPORT; // default context
 
-    public InputFacadeGlobal(inputmanager in) {
+    public InputFacadeGlobal(InputManager in) {
         if (in == null) throw new IllegalArgumentException("inputmanager cannot be null");
         this.in = in;
     }
@@ -70,8 +70,8 @@ public final class InputFacadeGlobal {
     public float wheel()    { return axisOf(InputBindings.VP_WHEEL); }
 
     // Absolute mouse position (Float.NaN if unknown)
-    public float mouseX()   { return in.value(inputmanager.MS.PosX); }
-    public float mouseY()   { return in.value(inputmanager.MS.PosY); }
+    public float mouseX()   { return in.value(InputManager.MS.PosX); }
+    public float mouseY()   { return in.value(InputManager.MS.PosY); }
     public boolean hasMouse() { return !(Float.isNaN(mouseX()) || Float.isNaN(mouseY())); }
 
     // Keyboard camera vector (-1..+1 each axis)
@@ -104,5 +104,5 @@ public final class InputFacadeGlobal {
     public void endFrame()   { in.endFrame(); }
 
     /** Direct access if absolutely needed (still single source of truth). */
-    public inputmanager raw() { return in; }
+    public InputManager raw() { return in; }
 }

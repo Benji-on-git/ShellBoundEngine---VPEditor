@@ -1,6 +1,6 @@
 package com.daddyzilla.sbengine.modules.viewport.vptoolsystem;
 
-import com.daddyzilla.sbengine.sbcore.sbinput.inputmanagers.inputmanager;
+import com.daddyzilla.sbengine.sbcore.sbinput.inputmanagers.InputManager;
 import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
 /** Headless editor tool contract (no AWT). */
@@ -23,13 +23,13 @@ public interface EditorTool {
          - keyboard via input.is(inputmanager.KB.W), etc.
        You can also use input.router().action("...") if you’ve mapped actions.
     */
-    default void onKey(inputmanager input) {}
+    default void onKey(InputManager input) {}
 
-    default void onMousePressed (inputmanager input) {}
-    default void onMouseReleased(inputmanager input) {}
-    default void onMouseMoved   (inputmanager input) {}
-    default void onMouseDragged (inputmanager input) {}
+    default void onMousePressed (InputManager input) {}
+    default void onMouseReleased(InputManager input) {}
+    default void onMouseMoved   (InputManager input) {}
+    default void onMouseDragged (InputManager input) {}
 
     /** Optional per-frame update for continuous behavior. */
-    default void update(inputmanager input, float dtSeconds) {}
+    default void update(InputManager input, float dtSeconds) {}
 }

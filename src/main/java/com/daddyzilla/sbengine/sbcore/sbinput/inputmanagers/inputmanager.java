@@ -15,7 +15,7 @@ import java.util.*;
  *   // read: input.is(...), input.axis(...), input.router().action("ctx.act").isDown()
  *   input.endFrame();
  */
-public final class inputmanager {
+public final class InputManager {
 
     /* =========================
      * Canonical normalized codes
@@ -174,9 +174,9 @@ public final class inputmanager {
     }
 
     public static final class ActionHandle {
-        private final inputmanager input;
+        private final InputManager input;
         private final String actionName;
-        ActionHandle(inputmanager input, String actionName) {
+        ActionHandle(InputManager input, String actionName) {
             this.input = input;
             this.actionName = actionName;
         }
@@ -187,14 +187,14 @@ public final class inputmanager {
     }
 
     public static final class Router {
-        private final inputmanager input;
+        private final InputManager input;
 
         private final Map<String, Binding>    digital = new HashMap<>();
         private final Map<String, AxisBinding> axial  = new HashMap<>();
 
         private final LinkedHashSet<String> enabledContexts = new LinkedHashSet<>();
 
-        Router(inputmanager input) { this.input = input; }
+        Router(InputManager input) { this.input = input; }
 
         public void enableContext(String name)  { if (name != null) enabledContexts.add(name); }
         public void disableContext(String name) { if (name != null) enabledContexts.remove(name); }

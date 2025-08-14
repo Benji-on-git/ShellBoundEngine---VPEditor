@@ -7,7 +7,7 @@ public class RigWindow {
   static {
     UnsatisfiedLinkError last = null;
 
-    // 1) Try normal library search (PATH / java.library.path)
+    // 1) Normal library search (PATH / java.library.path)
     try {
       System.loadLibrary("RigWin");
       Rig.init();
@@ -15,7 +15,7 @@ public class RigWindow {
     } catch (UnsatisfiedLinkError e1) {
       last = e1;
 
-      // 2) Allow an explicit override: -Drig.dll=C:\full\path\RigWin.dll
+      // 2) Explicit override: -Drig.dll=C:\full\path\RigWin.dll
       String override = System.getProperty("rig.dll");
       if (override != null && !override.isBlank()) {
         try {
@@ -27,7 +27,7 @@ public class RigWindow {
         }
       }
 
-      // 3) Probe locations relative to compiled classes (e.g. ...\bin\)
+      // 3) Probe relative locations (e.g. ...\bin\)
       if (last != null) {
         try {
           URI codeSrc = RigWindow.class.getProtectionDomain().getCodeSource().getLocation().toURI();
@@ -50,7 +50,7 @@ public class RigWindow {
         } catch (Throwable ignore) {}
       }
 
-      // 4) Final hardcoded path (fits your tree; adjust if you move it)
+      // 4) Final hardcoded path (fits your tree; adjust if moved)
       if (last != null) {
         try {
           System.load("C:\\Users\\benja\\OneDrive\\Desktop\\ShellBound\\ShellBoundEngine\\src\\main\\java\\com\\daddyzilla\\native\\windows\\RigWin.dll");
@@ -88,6 +88,11 @@ public class RigWindow {
   public void requestFocus()      { focus(handle); }
   public long getHandle()         { return this.handle; }
 
+  /** Borderless-aware maximize (see RigWin.c). */
+  public void maximize()          { maximize(handle); }
+  /** Toggle decorations (true=bordered, false=borderless). */
+  public void setDecorated(boolean decorated) { setDecorated(handle, decorated); }
+
   // ===== Native hooks (must match RigWin.c JNI) =====
   private static native long create(String title, int w, int h, boolean resizable, boolean visible);
   private static native void destroy(long hwnd);
@@ -96,7 +101,11 @@ public class RigWindow {
   private static native int  getHeight(long hwnd);
   private static native void setVisible(long hwnd, boolean visible);
   private static native void registerCallbacks(long hwnd, RigCallbacks cb);
-  private static native void focus(long hwnd); // <-- real native call
+  private static native void focus(long hwnd);
+
+  // NEW:
+  private static native void maximize(long hwnd);
+  private static native void setDecorated(long hwnd, boolean decorated);
 
   // Simple descriptor
   public static final class Desc {

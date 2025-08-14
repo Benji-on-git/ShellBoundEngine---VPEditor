@@ -16,7 +16,8 @@ import com.daddyzilla.sbengine.modules.viewport.vptools.PlacementTool;
 import com.daddyzilla.sbengine.modules.viewport.vptoolsystem.EditorToolManager;
 
 import com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.VPToolPanel;
-import com.daddyzilla.sbengine.sbcore.sbinput.inputmanagers.inputmanager;
+import com.daddyzilla.sbengine.sbcore.sbinput.inputmanagers.InputBindings;
+import com.daddyzilla.sbengine.sbcore.sbinput.inputmanagers.InputManager;
 import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImage;
 
 import static com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImageAccess.*;
@@ -34,8 +35,7 @@ public class VPManager {
     private final Camera           camera;
 
     // Input
-    private final inputmanager coreInput = new inputmanager();
-
+    private final InputManager coreInput = new InputManager();
     private final CameraController controller;
 
     // Scene / layers / renderer
@@ -65,12 +65,18 @@ public class VPManager {
     private int lastMouseX = 0, lastMouseY = 0;
     private boolean haveLastMouse = false;
 
+    // Borderless toggle (F11)
+    private boolean borderless = false;
+
     public VPManager(VPConfig cfg) {
         this.config = cfg;
 
         // Shared camera
         this.cameraManager = new CameraManager(cfg.getWidth(), cfg.getHeight());
         this.camera        = cameraManager.getCamera();
+
+        // Input (router mappings for tools if they use actions)
+        InputBindings.configureViewportDefaults(coreInput);
 
         this.controller    = new CameraController(camera, coreInput, cfg.getWidth(), cfg.getHeight());
 
@@ -141,9 +147,9 @@ public class VPManager {
                 @Override
                 public void onKey(int type, int keycode, int modifiers, long timeNanos) {
                     if (type == RigCallbacks.KEY_PRESS) {
-                        coreInput.pushEvent(inputmanager.keyDown(mapKeycode(keycode, modifiers)));
+                        coreInput.pushEvent(InputManager.keyDown(mapKeycode(keycode, modifiers)));
                     } else if (type == RigCallbacks.KEY_RELEASE) {
-                        coreInput.pushEvent(inputmanager.keyUp(mapKeycode(keycode, modifiers)));
+                        coreInput.pushEvent(InputManager.keyUp(mapKeycode(keycode, modifiers)));
                     }
 
                     // Route to tools (hotkeys)
@@ -152,6 +158,14 @@ public class VPManager {
                     // Quick-exit on ESC
                     if (type == RigCallbacks.KEY_PRESS && keycode == 27) {
                         running[0] = false;
+                    }
+
+                    // F11 toggles borderless fullscreen
+                    if (type == RigCallbacks.KEY_PRESS && keycode == 122 /* VK_F11 */) {
+                        borderless = !borderless;
+                        window.setDecorated(!borderless); // false => borderless
+                        window.maximize();                 // fit monitor after style change
+                        window.requestFocus();             // ensure keyboard focus
                     }
                 }
 
@@ -167,19 +181,19 @@ public class VPManager {
 
                     // feed sbinput
                     if (type == RigCallbacks.MOUSE_MOVE || type == RigCallbacks.MOUSE_DRAG) {
-                        coreInput.pushEvent(inputmanager.moveTo(x, y, dx, dy));
+                        coreInput.pushEvent(InputManager.moveTo(x, y, dx, dy));
                     } else if (type == RigCallbacks.MOUSE_DOWN) {
-                        coreInput.pushEvent(inputmanager.mouseDown(mapMouseButton(button)));
+                        coreInput.pushEvent(InputManager.mouseDown(mapMouseButton(button)));
                     } else if (type == RigCallbacks.MOUSE_UP) {
-                        coreInput.pushEvent(inputmanager.mouseUp(mapMouseButton(button)));
+                        coreInput.pushEvent(InputManager.mouseUp(mapMouseButton(button)));
                     } else if (type == RigCallbacks.MOUSE_WHEEL) {
-                        coreInput.pushEvent(inputmanager.wheel(wheelDelta));
+                        coreInput.pushEvent(InputManager.wheel(wheelDelta));
                     }
 
                     // Block tool interactions unless it's **exclusively** LMB
                     boolean lmb = (button == RigCallbacks.BUTTON_LEFT);
-                    boolean rmbHeld = coreInput.is(inputmanager.MS.RMB);
-                    boolean mmbHeld = coreInput.is(inputmanager.MS.MMB);
+                    boolean rmbHeld = coreInput.is(InputManager.MS.RMB);
+                    boolean mmbHeld = coreInput.is(InputManager.MS.MMB);
 
                     if (!hudConsumed) {
                         switch (type) {
@@ -190,17 +204,14 @@ public class VPManager {
                                 if (lmb) tools.onMouseReleased(coreInput);
                             }
                             case RigCallbacks.MOUSE_MOVE, RigCallbacks.MOUSE_DRAG -> {
-                                // Only treat as a drawing/placement drag if LMB is held and no pan buttons.
-                                boolean lmbHeld = coreInput.is(inputmanager.MS.LMB);
+                                boolean lmbHeld = coreInput.is(InputManager.MS.LMB);
                                 if (lmbHeld && !rmbHeld && !mmbHeld) {
                                     tools.onMouseDragged(coreInput);
                                 } else {
-                                    // otherwise treat as move (for hover previews etc.)
                                     tools.onMouseMoved(coreInput);
                                 }
                             }
                             case RigCallbacks.MOUSE_WHEEL -> {
-                                // Wheel may be used by tools for brush size etc.
                                 tools.onMouseMoved(coreInput);
                             }
                             default -> { }
@@ -214,11 +225,14 @@ public class VPManager {
                 }
             });
 
-            // Window handle + keyboard focus
+            // Bordered fullscreen by default
+            window.maximize();
+            window.requestFocus(); // ensure keys work without clicking first
+
+            // Window handle
             hwnd = window.getHandle();
             winW = d.width;
             winH = d.height;
-            window.requestFocus(); // ensure keys work without RMB clicking first
 
             long last = System.nanoTime();
             while (running[0]) {
@@ -228,6 +242,10 @@ public class VPManager {
 
                 coreInput.beginFrame();
 
+                // >>> Pump native events FIRST so this frame sees them
+                Rig.poll();
+
+                // Apply resize events produced by WM_SIZE
                 int ww = Math.max(1, window.width());
                 int hh = Math.max(1, window.height());
                 if (ww != winW || hh != winH) {
@@ -235,20 +253,19 @@ public class VPManager {
                     onViewportResized(ww, hh);
                 }
 
-                controller.update(dt);
+                // Now read input for this frame
+                boolean camChanged = controller.update(dt);
+                if (camChanged) {
+                    renderer.markDirty();
+                }
 
-                // keyboard moved/zoomed the camera → make sure we repaint
-                renderer.markDirty();
-
-                tools.update(coreInput, dt); // optional per-frame tool tick
+                tools.update(coreInput, dt);
 
                 renderer.render(state, toolHUD);
                 SBRawImage frame = renderer.getFrame();
                 if (frame != null) {
                     Rig.present(hwnd, pixels(frame), width(frame), height(frame));
                 }
-
-                Rig.poll();
 
                 coreInput.endFrame();
 
@@ -298,47 +315,47 @@ public class VPManager {
         // Digits 0–9
         if (keycode >= 48 && keycode <= 57) {
             switch (keycode) {
-                case 48: return inputmanager.KB.DIGIT0;
-                case 49: return inputmanager.KB.DIGIT1;
-                case 50: return inputmanager.KB.DIGIT2;
-                case 51: return inputmanager.KB.DIGIT3;
-                case 52: return inputmanager.KB.DIGIT4;
-                case 53: return inputmanager.KB.DIGIT5;
-                case 54: return inputmanager.KB.DIGIT6;
-                case 55: return inputmanager.KB.DIGIT7;
-                case 56: return inputmanager.KB.DIGIT8;
-                case 57: return inputmanager.KB.DIGIT9;
+                case 48: return InputManager.KB.DIGIT0;
+                case 49: return InputManager.KB.DIGIT1;
+                case 50: return InputManager.KB.DIGIT2;
+                case 51: return InputManager.KB.DIGIT3;
+                case 52: return InputManager.KB.DIGIT4;
+                case 53: return InputManager.KB.DIGIT5;
+                case 54: return InputManager.KB.DIGIT6;
+                case 55: return InputManager.KB.DIGIT7;
+                case 56: return InputManager.KB.DIGIT8;
+                case 57: return InputManager.KB.DIGIT9;
             }
         }
 
         // Arrows (VK codes)
-        if (keycode == 37) return inputmanager.KB.LEFT;
-        if (keycode == 38) return inputmanager.KB.UP;
-        if (keycode == 39) return inputmanager.KB.RIGHT;
-        if (keycode == 40) return inputmanager.KB.DOWN;
+        if (keycode == 37) return InputManager.KB.LEFT;
+        if (keycode == 38) return InputManager.KB.UP;
+        if (keycode == 39) return InputManager.KB.RIGHT;
+        if (keycode == 40) return InputManager.KB.DOWN;
 
         // Common controls
-        if (keycode == 16) return inputmanager.KB.SHIFT;
-        if (keycode == 17) return inputmanager.KB.CTRL;
-        if (keycode == 18) return inputmanager.KB.ALT;
-        if (keycode == 27) return inputmanager.KB.ESC;
-        if (keycode == 32) return inputmanager.KB.SPACE;
-        if (keycode == 10 || keycode == 13) return inputmanager.KB.ENTER;
+        if (keycode == 16) return InputManager.KB.SHIFT;
+        if (keycode == 17) return InputManager.KB.CTRL;
+        if (keycode == 18) return InputManager.KB.ALT;
+        if (keycode == 27) return InputManager.KB.ESC;
+        if (keycode == 32) return InputManager.KB.SPACE;
+        if (keycode == 10 || keycode == 13) return InputManager.KB.ENTER;
 
         // Plus / minus (US layout assumptions)
-        if (keycode == 187) return inputmanager.KB.EQUAL;     // '=' / '+'
-        if (keycode == 189) return inputmanager.KB.MINUS;     // '-' / '_'
-        if (keycode == 107) return inputmanager.KB.NUM_PLUS;  // numpad '+'
-        if (keycode == 109) return inputmanager.KB.NUM_MINUS; // numpad '-'
+        if (keycode == 187) return InputManager.KB.EQUAL;     // '=' / '+'
+        if (keycode == 189) return InputManager.KB.MINUS;     // '-' / '_'
+        if (keycode == 107) return InputManager.KB.NUM_PLUS;  // numpad '+'
+        if (keycode == 109) return InputManager.KB.NUM_MINUS; // numpad '-'
 
         // Fallback
-        return inputmanager.KB.ESC;
+        return InputManager.KB.ESC;
     }
 
     private static String mapMouseButton(int button) {
-        if (button == RigCallbacks.BUTTON_LEFT)   return inputmanager.MS.LMB;
-        if (button == RigCallbacks.BUTTON_RIGHT)  return inputmanager.MS.RMB;
-        if (button == RigCallbacks.BUTTON_MIDDLE) return inputmanager.MS.MMB;
-        return inputmanager.MS.LMB;
+        if (button == RigCallbacks.BUTTON_LEFT)   return InputManager.MS.LMB;
+        if (button == RigCallbacks.BUTTON_RIGHT)  return InputManager.MS.RMB;
+        if (button == RigCallbacks.BUTTON_MIDDLE) return InputManager.MS.MMB;
+        return InputManager.MS.LMB;
     }
 }

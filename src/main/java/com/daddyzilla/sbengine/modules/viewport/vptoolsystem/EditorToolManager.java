@@ -3,7 +3,7 @@ package com.daddyzilla.sbengine.modules.viewport.vptoolsystem;
 import java.util.*;
 import java.util.function.Consumer;
 
-import com.daddyzilla.sbengine.sbcore.sbinput.inputmanagers.inputmanager;
+import com.daddyzilla.sbengine.sbcore.sbinput.inputmanagers.InputManager;
 import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
 public class EditorToolManager {
@@ -105,17 +105,17 @@ public class EditorToolManager {
     }
 
     // New input path (sbcore)
-    public void onKey(inputmanager input){
+    public void onKey(InputManager input){
         if (activeTool != null) activeTool.onKey(input);
     }
 
-    public void onMousePressed (inputmanager input){ if (activeTool != null) activeTool.onMousePressed(input); }
-    public void onMouseReleased(inputmanager input){ if (activeTool != null) activeTool.onMouseReleased(input); }
-    public void onMouseMoved   (inputmanager input){ if (activeTool != null) activeTool.onMouseMoved(input); }
-    public void onMouseDragged (inputmanager input){ if (activeTool != null) activeTool.onMouseDragged(input); }
+    public void onMousePressed (InputManager input){ if (activeTool != null) activeTool.onMousePressed(input); }
+    public void onMouseReleased(InputManager input){ if (activeTool != null) activeTool.onMouseReleased(input); }
+    public void onMouseMoved   (InputManager input){ if (activeTool != null) activeTool.onMouseMoved(input); }
+    public void onMouseDragged (InputManager input){ if (activeTool != null) activeTool.onMouseDragged(input); }
 
     /** Optional per-frame update pass-through for continuous behavior. */
-    public void update(inputmanager input, float dtSeconds){
+    public void update(InputManager input, float dtSeconds){
         if (activeTool != null) activeTool.update(input, dtSeconds);
     }
 

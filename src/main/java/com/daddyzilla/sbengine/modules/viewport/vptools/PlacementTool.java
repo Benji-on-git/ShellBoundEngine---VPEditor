@@ -9,7 +9,7 @@ import com.daddyzilla.sbengine.modules.viewport.vpcore.VPLayerManager;
 import com.daddyzilla.sbengine.modules.viewport.vptilemap.TileLayer;
 import com.daddyzilla.sbengine.modules.viewport.vptoolsystem.EditorTool;
 import com.daddyzilla.sbengine.modules.viewport.vptoolsystem.EditorToolManager;
-import com.daddyzilla.sbengine.sbcore.sbinput.inputmanagers.inputmanager;
+import com.daddyzilla.sbengine.sbcore.sbinput.inputmanagers.InputManager;
 import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
 import java.util.function.Supplier;
@@ -92,13 +92,13 @@ public final class PlacementTool implements EditorTool {
 
     /* ----------------------------- Keyboard ----------------------------- */
     @Override
-    public void onKey(inputmanager input) {
+    public void onKey(InputManager input) {
         // (optional) swap brush with number keys later via input.is(inputmanager.KB.DIGIT1) etc.
     }
 
     /* ------------------------------ Mouse -------------------------------- */
     @Override
-    public void onMousePressed(inputmanager input) {
+    public void onMousePressed(InputManager input) {
         updateMouseFromInput(input);
 
         final TileLayer tl = currentTileLayer();
@@ -112,7 +112,7 @@ public final class PlacementTool implements EditorTool {
     }
 
     @Override
-    public void onMouseDragged(inputmanager input) {
+    public void onMouseDragged(InputManager input) {
         updateMouseFromInput(input);
 
         final TileLayer tl = currentTileLayer();
@@ -128,23 +128,23 @@ public final class PlacementTool implements EditorTool {
     }
 
     @Override
-    public void onMouseReleased(inputmanager input) {
+    public void onMouseReleased(InputManager input) {
         updateMouseFromInput(input);
         lastTx = Integer.MIN_VALUE;
         lastTy = Integer.MIN_VALUE;
     }
 
     @Override
-    public void onMouseMoved(inputmanager input) {
+    public void onMouseMoved(InputManager input) {
         updateMouseFromInput(input);
         final int[] t = screenToTile(mouseX, mouseY);
         lastTx = t[0]; lastTy = t[1];
     }
 
     /* ----------------------------- Helpers ------------------------------ */
-    private void updateMouseFromInput(inputmanager input) {
-        float mx = input.value(inputmanager.MS.PosX);
-        float my = input.value(inputmanager.MS.PosY);
+    private void updateMouseFromInput(InputManager input) {
+        float mx = input.value(InputManager.MS.PosX);
+        float my = input.value(InputManager.MS.PosY);
         if (!Float.isNaN(mx) && !Float.isNaN(my)) {
             mouseX = (int) mx;
             mouseY = (int) my;

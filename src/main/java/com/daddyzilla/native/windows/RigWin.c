@@ -369,3 +369,57 @@ JNIEXPORT void JNICALL Java_com_daddyzilla_rig_Rig_present
 
     ReleaseDC(hwnd, hdc);
 }
+
+/* =============================
+ * NEW: Fullscreen helpers (JNI)
+ * ============================= */
+
+// com.daddyzilla.rig.RigWindow.maximize(long hwnd)
+JNIEXPORT void JNICALL Java_com_daddyzilla_rig_RigWindow_maximize
+  (JNIEnv* env, jclass cls, jlong hwndLong)
+{
+    HWND hwnd = (HWND)(intptr_t)hwndLong;
+    if (!hwnd) return;
+
+    // Detect if borderless (no caption/thickframe)
+    LONG_PTR style = GetWindowLongPtr(hwnd, GWL_STYLE);
+    BOOL borderless = ((style & (WS_CAPTION | WS_THICKFRAME)) == 0);
+
+    HMONITOR hmon = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+    MONITORINFO mi; mi.cbSize = sizeof(mi);
+    if (GetMonitorInfo(hmon, &mi)) {
+        RECT r = borderless ? mi.rcMonitor : mi.rcWork; // full monitor for borderless, work area for bordered
+        SetWindowPos(hwnd, HWND_TOP, r.left, r.top,
+            r.right - r.left, r.bottom - r.top,
+            SWP_NOZORDER | SWP_FRAMECHANGED);
+    } else {
+        // Fallback: normal maximize
+        ShowWindow(hwnd, SW_MAXIMIZE);
+    }
+}
+
+// com.daddyzilla.rig.RigWindow.setDecorated(long hwnd, boolean decorated)
+JNIEXPORT void JNICALL Java_com_daddyzilla_rig_RigWindow_setDecorated
+  (JNIEnv* env, jclass cls, jlong hwndLong, jboolean decorated)
+{
+    HWND hwnd = (HWND)(intptr_t)hwndLong;
+    if (!hwnd) return;
+
+    LONG_PTR style = GetWindowLongPtr(hwnd, GWL_STYLE);
+    LONG_PTR ex    = GetWindowLongPtr(hwnd, GWL_EXSTYLE);
+
+    if (decorated) {
+        // Restore standard decorations
+        style |= (WS_CAPTION | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_SYSMENU);
+    } else {
+        // Remove title/borders for borderless
+        style &= ~(WS_CAPTION | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_SYSMENU);
+    }
+
+    SetWindowLongPtr(hwnd, GWL_STYLE, style);
+    SetWindowLongPtr(hwnd, GWL_EXSTYLE, ex);
+
+    // Apply frame change; size stays the same here. Call maximize() after if you want full coverage.
+    SetWindowPos(hwnd, NULL, 0, 0, 0, 0,
+        SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
+}
