@@ -7,11 +7,23 @@ import java.util.Set;
  * MSLib — internal mouse state machine.
  * Tracks buttons, wheel, relative motion, and absolute position.
  *
- * Buttons: "ms.LMB", "ms.MMB", "ms.RMB"
- * Axes   : "ms.Wheel", "ms.MoveX", "ms.MoveY"
- * Values : "ms.PosX", "ms.PosY"
+ * Buttons: use MSLib.BTN_LMB / BTN_MMB / BTN_RMB
+ * Axes   : use MSLib.AXIS_WHEEL / AXIS_MOVE_X / AXIS_MOVE_Y
+ * Values : use MSLib.VAL_POS_X / VAL_POS_Y
  */
 public final class MSLib {
+
+    // ===== Public constants (single source of truth for codes) =====
+    public static final String BTN_LMB = "ms.LMB";
+    public static final String BTN_MMB = "ms.MMB";
+    public static final String BTN_RMB = "ms.RMB";
+
+    public static final String AXIS_WHEEL = "ms.Wheel";
+    public static final String AXIS_MOVE_X = "ms.MoveX";
+    public static final String AXIS_MOVE_Y = "ms.MoveY";
+
+    public static final String VAL_POS_X = "ms.PosX";
+    public static final String VAL_POS_Y = "ms.PosY";
 
     // --- Buttons (held + edge states this frame)
     private final Set<String> down = new HashSet<>();
@@ -27,6 +39,9 @@ public final class MSLib {
     private float mouseX = 0f;
     private float mouseY = 0f;
     private boolean mousePosKnown = false;
+    private boolean havePrevAbs = false;
+    private float prevAbsX = 0f;
+    private float prevAbsY = 0f;
 
     /** Clear edge flags and accumulators at frame start. */
     public void beginFrame() {
@@ -43,7 +58,7 @@ public final class MSLib {
         // no-op
     }
 
-    /** Button down: accepts "ms.LMB", "ms.MMB", "ms.RMB". */
+    /** Button down: accepts BTN_LMB / BTN_MMB / BTN_RMB. */
     public void down(String msButton) {
         if (msButton == null || !msButton.startsWith("ms.")) return;
         if (down.add(msButton)) {
@@ -70,12 +85,28 @@ public final class MSLib {
         moveYAccum += dy;
     }
 
-    /** Absolute motion to (x,y) with deltas. */
+    /** Absolute motion to (x,y) with provided deltas. */
     public void moveTo(float x, float y, float dx, float dy) {
         move(dx, dy);
         mouseX = x;
         mouseY = y;
         mousePosKnown = true;
+        prevAbsX = x;
+        prevAbsY = y;
+        havePrevAbs = true;
+    }
+
+    /** Absolute motion to (x,y); deltas inferred from last absolute position (if known). */
+    public void moveTo(float x, float y) {
+        if (havePrevAbs) {
+            move(x - prevAbsX, y - prevAbsY);
+        }
+        mouseX = x;
+        mouseY = y;
+        mousePosKnown = true;
+        prevAbsX = x;
+        prevAbsY = y;
+        havePrevAbs = true;
     }
 
     // -------- Queries (buttons) --------
@@ -95,9 +126,9 @@ public final class MSLib {
     public float axis(String code) {
         if (code == null) return 0f;
         switch (code) {
-            case "ms.Wheel": return wheelAccum;
-            case "ms.MoveX": return moveXAccum;
-            case "ms.MoveY": return moveYAccum;
+            case AXIS_WHEEL: return wheelAccum;
+            case AXIS_MOVE_X: return moveXAccum;
+            case AXIS_MOVE_Y: return moveYAccum;
             default: return 0f;
         }
     }
@@ -105,9 +136,14 @@ public final class MSLib {
     public float value(String code) {
         if (code == null) return 0f;
         switch (code) {
-            case "ms.PosX": return mousePosKnown ? mouseX : Float.NaN;
-            case "ms.PosY": return mousePosKnown ? mouseY : Float.NaN;
+            case VAL_POS_X: return mousePosKnown ? mouseX : Float.NaN;
+            case VAL_POS_Y: return mousePosKnown ? mouseY : Float.NaN;
             default: return 0f;
         }
     }
+
+    // -------- Direct accessors (optional convenience) --------
+    public boolean hasMousePos() { return mousePosKnown; }
+    public float getMouseX() { return mouseX; }
+    public float getMouseY() { return mouseY; }
 }

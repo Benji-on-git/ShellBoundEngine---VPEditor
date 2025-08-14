@@ -1,7 +1,7 @@
 package com.daddyzilla.sbengine.modules.viewport.vpcamera;
 
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPWorldspace;
-import com.daddyzilla.sbengine.sbcore.sbinput.inputmanager;
+import com.daddyzilla.sbengine.sbcore.sbinput.inputmanagers.inputmanager;
 
 public class CameraController {
 

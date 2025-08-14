@@ -1,6 +1,6 @@
 package com.daddyzilla.sbengine.modules.viewport.vptoolsystem;
 
-import com.daddyzilla.sbengine.sbcore.sbinput.inputmanager;
+import com.daddyzilla.sbengine.sbcore.sbinput.inputmanagers.inputmanager;
 import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
 /** Headless editor tool contract (no AWT). */

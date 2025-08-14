@@ -1,4 +1,4 @@
-package com.daddyzilla.sbengine.sbcore.sbinput;
+package com.daddyzilla.sbengine.sbcore.sbinput.inputmanagers;
 
 import com.daddyzilla.sbengine.sbcore.sbinput.inputlibrarys.KBLib;
 import com.daddyzilla.sbengine.sbcore.sbinput.inputlibrarys.MSLib;

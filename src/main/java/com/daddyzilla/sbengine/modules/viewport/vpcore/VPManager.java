@@ -16,7 +16,7 @@ import com.daddyzilla.sbengine.modules.viewport.vptools.PlacementTool;
 import com.daddyzilla.sbengine.modules.viewport.vptoolsystem.EditorToolManager;
 
 import com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.VPToolPanel;
-import com.daddyzilla.sbengine.sbcore.sbinput.inputmanager;
+import com.daddyzilla.sbengine.sbcore.sbinput.inputmanagers.inputmanager;
 import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImage;
 
 import static com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImageAccess.*;

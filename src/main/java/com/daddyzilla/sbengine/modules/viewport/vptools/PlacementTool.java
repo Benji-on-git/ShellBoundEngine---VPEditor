@@ -9,7 +9,7 @@ import com.daddyzilla.sbengine.modules.viewport.vpcore.VPLayerManager;
 import com.daddyzilla.sbengine.modules.viewport.vptilemap.TileLayer;
 import com.daddyzilla.sbengine.modules.viewport.vptoolsystem.EditorTool;
 import com.daddyzilla.sbengine.modules.viewport.vptoolsystem.EditorToolManager;
-import com.daddyzilla.sbengine.sbcore.sbinput.inputmanager;
+import com.daddyzilla.sbengine.sbcore.sbinput.inputmanagers.inputmanager;
 import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
 import java.util.function.Supplier;
