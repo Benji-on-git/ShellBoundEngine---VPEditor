@@ -16,6 +16,7 @@ import com.daddyzilla.sbengine.modules.viewport.vptools.PlacementTool;
 import com.daddyzilla.sbengine.modules.viewport.vptoolsystem.EditorToolManager;
 
 import com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.VPToolPanel;
+import com.daddyzilla.sbengine.sbcore.sbinput.inputglobal.InputFacadeGlobal;
 import com.daddyzilla.sbengine.sbcore.sbinput.inputmanagers.InputBindings;
 import com.daddyzilla.sbengine.sbcore.sbinput.inputmanagers.InputManager;
 import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImage;
@@ -36,6 +37,7 @@ public class VPManager {
 
     // Input
     private final InputManager coreInput = new InputManager();
+    private final InputFacadeGlobal inG = new InputFacadeGlobal(coreInput); // available if you need the facade here
     private final CameraController controller;
 
     // Scene / layers / renderer
@@ -75,9 +77,10 @@ public class VPManager {
         this.cameraManager = new CameraManager(cfg.getWidth(), cfg.getHeight());
         this.camera        = cameraManager.getCamera();
 
-        // Input (router mappings for tools if they use actions)
+        // Input mappings (viewport context)
         InputBindings.configureViewportDefaults(coreInput);
 
+        // Camera controller (uses facade internally)
         this.controller    = new CameraController(camera, coreInput, cfg.getWidth(), cfg.getHeight());
 
         // Scene uses the shared camera
@@ -179,18 +182,24 @@ public class VPManager {
                     int dy = haveLastMouse ? (y - lastMouseY) : 0;
                     lastMouseX = x; lastMouseY = y; haveLastMouse = true;
 
-                    // feed sbinput
+                    // feed sbinput (absolute pos is always kept in sync)
                     if (type == RigCallbacks.MOUSE_MOVE || type == RigCallbacks.MOUSE_DRAG) {
                         coreInput.pushEvent(InputManager.moveTo(x, y, dx, dy));
                     } else if (type == RigCallbacks.MOUSE_DOWN) {
                         coreInput.pushEvent(InputManager.mouseDown(mapMouseButton(button)));
+                        // MMB click hook (placeholder for speed toggle — does NOT pan)
+                        if (button == RigCallbacks.BUTTON_MIDDLE) {
+                            controller.onMiddleClick(); // TODO: implement speed cycling later
+                        }
                     } else if (type == RigCallbacks.MOUSE_UP) {
                         coreInput.pushEvent(InputManager.mouseUp(mapMouseButton(button)));
                     } else if (type == RigCallbacks.MOUSE_WHEEL) {
+                        // keep abs pos in sync so zoom anchors at cursor even without prior movement
+                        coreInput.pushEvent(InputManager.moveTo(x, y, 0, 0));
                         coreInput.pushEvent(InputManager.wheel(wheelDelta));
                     }
 
-                    // Block tool interactions unless it's **exclusively** LMB
+                    // Only LMB interacts with tools while RMB/MMB are not held (RMB pans via controller)
                     boolean lmb = (button == RigCallbacks.BUTTON_LEFT);
                     boolean rmbHeld = coreInput.is(InputManager.MS.RMB);
                     boolean mmbHeld = coreInput.is(InputManager.MS.MMB);
@@ -242,7 +251,7 @@ public class VPManager {
 
                 coreInput.beginFrame();
 
-                // >>> Pump native events FIRST so this frame sees them
+                // Pump native events FIRST so this frame sees them
                 Rig.poll();
 
                 // Apply resize events produced by WM_SIZE
@@ -253,14 +262,16 @@ public class VPManager {
                     onViewportResized(ww, hh);
                 }
 
-                // Now read input for this frame
+                // Update camera (RMB pans; MMB no-op stub; wheel zooms at cursor)
                 boolean camChanged = controller.update(dt);
                 if (camChanged) {
                     renderer.markDirty();
                 }
 
+                // Tools tick
                 tools.update(coreInput, dt);
 
+                // Render
                 renderer.render(state, toolHUD);
                 SBRawImage frame = renderer.getFrame();
                 if (frame != null) {

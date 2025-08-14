@@ -24,6 +24,9 @@ public class CameraController {
     // keyboard pan speed in screen pixels per second (converted to world by 1/zoom)
     private float keyPanPixelsPerSecond = 800f;
 
+    // Placeholder for future speed toggle (MMB). Currently always 1.0 (no effect).
+    private float speedMultiplier = 1.0f; // TODO: cycle via MMB in a future pass.
+
     /** Preferred ctor: pass the global input facade. */
     public CameraController(Camera cam, InputFacadeGlobal in, int viewportW, int viewportH) {
         this.cam = cam;
@@ -46,7 +49,7 @@ public class CameraController {
         this.mouseSY = sy;
     }
 
-    // Right/Middle drag pan: screen delta (px) -> world delta (units)
+    // Right-drag pan: screen delta (px) -> world delta (units)
     public boolean applyMousePan(float deltaScreenX, float deltaScreenY) {
         if (cam == null) return false;
         if (deltaScreenX == 0f && deltaScreenY == 0f) return false;
@@ -55,8 +58,8 @@ public class CameraController {
         float beforeY = cam.getY();
 
         float z = Math.max(1e-6f, cam.getZoom());
-        cam.translate(-(deltaScreenX * panSensitivity) / z,
-                      -(deltaScreenY * panSensitivity) / z);
+        cam.translate(-(deltaScreenX * panSensitivity * speedMultiplier) / z,
+                      -(deltaScreenY * panSensitivity * speedMultiplier) / z);
 
         return (cam.getX() != beforeX) || (cam.getY() != beforeY);
     }
@@ -123,7 +126,7 @@ public class CameraController {
      *
      *  - Sync mouse position from facade (mouseX/mouseY)
      *  - Mouse wheel zoom (anchored at mouse)
-     *  - RMB/MMB drag to pan using dxScreen/dyScreen
+     *  - RMB drag ONLY to pan using dxScreen/dyScreen
      *  - W/S keyboard zoom (center-anchored): W = out, S = in
      *  - Arrow-key panning at constant screen speed (converted to world by 1/zoom)
      */
@@ -140,7 +143,6 @@ public class CameraController {
             if (newSX != mouseSX || newSY != mouseSY) {
                 mouseSX = newSX;
                 mouseSY = newSY;
-                // (mouse move alone doesn't necessarily change camera)
             }
         }
 
@@ -151,8 +153,8 @@ public class CameraController {
             changed |= applyMouseZoom(wheel * 0.1f);
         }
 
-        // --- mouse drag pan (RMB or MMB held) ---
-        if (in.isPanning() || in.isMMB()) {
+        // --- mouse drag pan: ONLY if RMB is held (MMB no longer pans) ---
+        if (in.isPanning()) {
             float dx = in.dxScreen();
             float dy = in.dyScreen();
             if (dx != 0f || dy != 0f) {
@@ -168,7 +170,7 @@ public class CameraController {
             changed |= zoomAtViewportCenter(zDelta);
         }
 
-        // --- keyboard pan (arrows only; fixed so it matches RMB drag feel) ---
+        // --- keyboard pan (arrows only) ---
         int kx = in.camX(); // resolves LEFT/RIGHT via bindings
         int ky = in.camY(); // resolves UP/DOWN via bindings
         if (kx != 0 || ky != 0) {
@@ -176,15 +178,27 @@ public class CameraController {
             float beforeY = cam.getY();
 
             float z = Math.max(1e-6f, cam.getZoom());
-            float worldSpeed = (keyPanPixelsPerSecond * (float) dtSeconds) / z;
+            float worldSpeed = (keyPanPixelsPerSecond * speedMultiplier * (float) dtSeconds) / z;
 
             // Move camera opposite to arrow vector (so view pans in arrow direction)
             cam.translate(-kx * worldSpeed, -ky * worldSpeed);
 
-            changed |= (cam.getX() != beforeX) || (cam.getY() != beforeY);
+            if (cam.getX() != beforeX || cam.getY() != beforeY) changed = true;
         }
 
         return changed;
+    }
+
+    // Placeholder hooks for future MMB speed toggles
+    /** Called on MMB click (stub). */
+    public void onMiddleClick() {
+        // TODO: cycle speedMultiplier &/or adjust panSensitivity/keyZoomRate.
+        // e.g., speedMultiplier = (speedMultiplier == 1.0f ? 1.75f : 1.0f);
+    }
+
+    /** Optional: discrete up/down speed steps (stub). */
+    public void adjustSpeed(int direction) {
+        // TODO: direction > 0 -> faster, < 0 -> slower.
     }
 
     // knobs
