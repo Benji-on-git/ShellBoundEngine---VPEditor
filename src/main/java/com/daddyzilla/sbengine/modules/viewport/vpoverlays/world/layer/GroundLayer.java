@@ -1,4 +1,4 @@
-package com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.vpbaselayers;
+package com.daddyzilla.sbengine.modules.viewport.vpoverlays.world.layer;
 
 import com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.DefaultVPLayer;
@@ -16,16 +16,16 @@ import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBG
  * These use the same technique as TileLayer: project both edges and fill the integer difference.
  * That keeps thickness perfect across pan/zoom with the shared Camera.
  */
-public class EditorLayer extends DefaultVPLayer {
+public class GroundLayer extends DefaultVPLayer {
 
     // Transparent bg (ARGB)
     private static final int TRANSPARENT = 0x00000000;
 
-    public EditorLayer() {
+    public GroundLayer() {
         super("EditorLayer", TRANSPARENT);
     }
 
-    public EditorLayer(String name) {
+    public GroundLayer(String name) {
         super(name != null ? name : "EditorLayer", TRANSPARENT);
     }
 

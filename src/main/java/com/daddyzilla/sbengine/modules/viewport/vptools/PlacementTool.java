@@ -3,7 +3,7 @@ package com.daddyzilla.sbengine.modules.viewport.vptools;
 import com.daddyzilla.sbengine.modules.viewport.vpbackend.SB2DCanvas;
 import com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.DefaultVPLayer;
-import com.daddyzilla.sbengine.modules.viewport.vpcore.Renderer;
+import com.daddyzilla.sbengine.modules.viewport.vpcore.RenderPass;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPLayer;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPLayerManager;
 import com.daddyzilla.sbengine.modules.viewport.vptilemap.TileLayer;
@@ -29,7 +29,7 @@ public final class PlacementTool implements EditorTool {
     private final VPLayerManager     layerMgr;
     private final Camera             cam;
     private final EditorToolManager  history;
-    private final Supplier<Renderer> rendererSupplier;   // for dirty rect updates
+    private final Supplier<RenderPass> rendererSupplier;   // for dirty rect updates
 
     /* ----------------------------- State -------------------------------- */
     private int lastTx = Integer.MIN_VALUE; // last placed tile (tile-space)
@@ -47,7 +47,7 @@ public final class PlacementTool implements EditorTool {
                          VPLayerManager mgr,
                          Camera cam,
                          EditorToolManager toolMgr,
-                         Supplier<Renderer> rendererSupplier) {
+                         Supplier<RenderPass> rendererSupplier) {
         this.grid             = gridSize;
         this.layerMgr         = mgr;
         this.cam              = cam;
@@ -202,7 +202,7 @@ public final class PlacementTool implements EditorTool {
     }
 
     private void markDirtyForTile(int tx, int ty) {
-        final Renderer r = rendererSupplier.get();
+        final RenderPass r = rendererSupplier.get();
         if (!(r instanceof SB2DCanvas c)) return;
 
         final int screenW = (int) cam.getViewportWidth();

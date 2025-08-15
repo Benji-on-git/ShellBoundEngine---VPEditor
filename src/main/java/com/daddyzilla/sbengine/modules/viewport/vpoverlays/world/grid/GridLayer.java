@@ -1,8 +1,9 @@
-package com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.vpbaselayers;
+package com.daddyzilla.sbengine.modules.viewport.vpoverlays.world.grid;
 
 import com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPLayer;
 import com.daddyzilla.sbengine.modules.viewport.vprenderer.Renderable;
+import com.daddyzilla.sbengine.modules.viewport.vpsettings.grid.GridConfig;
 import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImage;
 import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
@@ -12,20 +13,29 @@ import java.util.List;
 /**
  * Global editor grid/axes layer (system/locked).
  * Background is handled by the pipeline's BackgroundRenderer.
+ *
+ * NOTE: Uses GridConfig (logic) + GridStyle (visuals).
  */
 public final class GridLayer implements VPLayer {
 
     private final String name;
     private boolean visible = true;
 
-    private final GridSettings settings;
-    private int backgroundARGB;          // still used for thumbnails
+    private final GridConfig config;   // was "settings"
+    private final GridStyle  style;    // NEW: holds colors, thickness, blend modes
 
+    private int backgroundARGB;        // still used for thumbnails
     private boolean thumbDirty = true;
 
-    public GridLayer(String name, GridSettings settings, int backgroundARGB) {
+    // Backward-compatible ctor: if callers pass only GridConfig, use default style.
+    public GridLayer(String name, GridConfig config, int backgroundARGB) {
+        this(name, config, new GridStyle(), backgroundARGB);
+    }
+
+    public GridLayer(String name, GridConfig config, GridStyle style, int backgroundARGB) {
         this.name = (name != null ? name : "GridLayer");
-        this.settings = settings;
+        this.config = config != null ? config : new GridConfig();
+        this.style = style != null ? style : new GridStyle();
         this.backgroundARGB = backgroundARGB;
     }
 
@@ -33,8 +43,7 @@ public final class GridLayer implements VPLayer {
     @Override
     public void renderRaw(SBGraphics2D g, Camera cam) {
         // DO NOT clear here; BackgroundRenderer should have already cleared.
-        // Just draw grid & axes.
-        drawGrid(g, cam, settings);
+        drawGrid(g, cam, config, style);
     }
 
     /* ===== Thumbnails ===== */
@@ -49,7 +58,7 @@ public final class GridLayer implements VPLayer {
         cam.setPosition(0f, 0f);
         cam.setViewportSize(s, s);
 
-        drawGrid(g, cam, settings);
+        drawGrid(g, cam, config, style);
         thumbDirty = false;
         return img;
     }
@@ -78,15 +87,15 @@ public final class GridLayer implements VPLayer {
 
     @Override
     public VPLayer duplicate(String newName) {
-        GridLayer copy = new GridLayer(newName != null ? newName : name, settings, backgroundARGB);
+        GridLayer copy = new GridLayer(newName != null ? newName : name, config, style, backgroundARGB);
         copy.visible = this.visible;
         copy.thumbDirty = true;
         return copy;
     }
 
     /* ===== Internal drawing ===== */
-    private static void drawGrid(SBGraphics2D g, Camera cam, GridSettings s) {
-        if ((!s.enabled) && (!s.showAxis)) return;
+    private static void drawGrid(SBGraphics2D g, Camera cam, GridConfig c, GridStyle st) {
+        if ((!c.enabled) && (!c.showAxis)) return;
 
         final int screenW = g.width();
         final int screenH = g.height();
@@ -106,13 +115,13 @@ public final class GridLayer implements VPLayer {
         final int axisX = (int)Math.floor((0f - cx) * z + screenW * 0.5f + 1e-4f);
         final int axisY = (int)Math.floor((0f - cy) * z + screenH * 0.5f + 1e-4f);
 
-        final int gridPx = Math.max(1, s.gridPixelThickness);
-        final int axisPx = Math.max(1, s.axisPixelThickness);
+        final int gridPx = Math.max(1, st.gridPixelThickness);
+        final int axisPx = Math.max(1, st.axisPixelThickness);
 
-        if (s.enabled && s.gridSize > 0f) {
-            g.setBlendMode(s.blendModeGrid).setColor(s.colorMinor);
+        if (c.enabled && c.gridSize > 0f) {
+            g.setBlendMode(st.blendModeGrid).setColor(st.colorMinor);
 
-            final float baseStepWorld = s.gridSize;
+            final float baseStepWorld = c.gridSize;
             final float baseStepPx    = baseStepWorld * z;
             final float targetPx      = 8f;
             int k = (baseStepPx >= targetPx) ? 1 : Math.max(1, (int)Math.ceil(targetPx / baseStepPx));
@@ -124,30 +133,31 @@ public final class GridLayer implements VPLayer {
             for (float xw = firstWX; xw <= worldR; xw += stepWorld) {
                 int sx = (int)Math.round((xw - cx) * z + screenW * 0.5f);
                 if (sx < 0 || sx >= screenW) continue;
-                if (sx >= axisX && sx < axisX + axisPx) continue;
+                if (c.skipGridOnAxes && sx >= axisX && sx < axisX + axisPx) continue;
                 g.fillRect(sx, 0, gridPx, screenH);
             }
             for (float yw = firstWY; yw <= worldB; yw += stepWorld) {
                 int sy = (int)Math.round((yw - cy) * z + screenH * 0.5f);
                 if (sy < 0 || sy >= screenH) continue;
-                if (sy >= axisY && sy < axisY + axisPx) continue;
+                if (c.skipGridOnAxes && sy >= axisY && sy < axisY + axisPx) continue;
                 g.fillRect(0, sy, screenW, gridPx);
             }
         }
 
-        if (s.showAxis) {
-            g.setBlendMode(s.blendModeAxes);
+        if (c.showAxis) {
+            g.setBlendMode(st.blendModeAxes);
             if (axisX >= 0 && axisX < screenW) {
-                g.setColor(s.colorAxisY);
+                g.setColor(st.colorAxisY);
                 g.fillRect(axisX, 0, axisPx, screenH);
             }
             if (axisY >= 0 && axisY < screenH) {
-                g.setColor(s.colorAxisX);
+                g.setColor(st.colorAxisX);
                 g.fillRect(0, axisY, screenW, axisPx);
             }
-            g.setColor(s.colorOrigin);
-            int half = Math.max(1, s.originDotSize) / 2;
-            g.fillRect(axisX - half, axisY - half, Math.max(1, s.originDotSize), Math.max(1, s.originDotSize));
+            g.setColor(st.colorOrigin);
+            int size = Math.max(1, st.originDotSize);
+            int half = size / 2;
+            g.fillRect(axisX - half, axisY - half, size, size);
         }
     }
 }

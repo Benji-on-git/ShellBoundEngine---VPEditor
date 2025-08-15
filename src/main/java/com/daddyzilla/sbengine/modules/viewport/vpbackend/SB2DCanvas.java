@@ -1,7 +1,7 @@
 package com.daddyzilla.sbengine.modules.viewport.vpbackend;
 
 import com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera;
-import com.daddyzilla.sbengine.modules.viewport.vpcore.Renderer;
+import com.daddyzilla.sbengine.modules.viewport.vpcore.RenderPass;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPConfig;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPState;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPLayer;
@@ -23,7 +23,7 @@ import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBG
  *
  * NOTE: No Swing/JPanel/BufferedImage/Color anywhere.
  */
-public class SB2DCanvas implements Renderer {
+public class SB2DCanvas implements RenderPass {
 
     // Scaling modes (no AWT hints)
     public enum InterpolationMode {

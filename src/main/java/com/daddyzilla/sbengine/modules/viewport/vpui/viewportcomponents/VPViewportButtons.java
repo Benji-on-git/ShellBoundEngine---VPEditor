@@ -1,7 +1,7 @@
 package com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents;
 
 import com.daddyzilla.sbengine.modules.viewport.vpbackend.SB2DCanvas;
-import com.daddyzilla.sbengine.modules.viewport.vpcore.Renderer;
+import com.daddyzilla.sbengine.modules.viewport.vpcore.RenderPass;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPManager;
 
 /**
@@ -66,19 +66,19 @@ public final class VPViewportButtons {
     /* ---------------- Helpers ---------------- */
 
     private boolean isPixelSnappingInitiallyOn() {
-        Renderer r = vp.getRenderer();
+        RenderPass r = vp.getRenderer();
         if (r instanceof SB2DCanvas c) return c.isPixelSnappingEnabled();
         return false;
     }
 
     private SB2DCanvas.InterpolationMode currentInterpolationMode() {
-        Renderer r = vp.getRenderer();
+        RenderPass r = vp.getRenderer();
         if (r instanceof SB2DCanvas c) return c.getInterpolationMode();
         return SB2DCanvas.InterpolationMode.NEAREST;
     }
 
     private void withCanvas(java.util.function.Consumer<SB2DCanvas> fn) {
-        Renderer r = vp.getRenderer();
+        RenderPass r = vp.getRenderer();
         if (r instanceof SB2DCanvas c) {
             fn.accept(c);
         }

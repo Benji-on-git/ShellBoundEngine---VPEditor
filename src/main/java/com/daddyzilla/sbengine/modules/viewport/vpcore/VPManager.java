@@ -8,10 +8,10 @@ import com.daddyzilla.sbengine.modules.viewport.vpbackend.SB2DCanvas;
 import com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera;
 import com.daddyzilla.sbengine.modules.viewport.vpcamera.CameraController;
 import com.daddyzilla.sbengine.modules.viewport.vpcamera.CameraManager;
-import com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.vpbaselayers.GridLayer;
-import com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.vpbaselayers.GridSettings;
-import com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.vpbaselayers.EditorLayer;
+import com.daddyzilla.sbengine.modules.viewport.vpoverlays.world.grid.GridLayer;
+import com.daddyzilla.sbengine.modules.viewport.vpoverlays.world.layer.GroundLayer;
 import com.daddyzilla.sbengine.modules.viewport.vprenderer.SceneGraph;
+import com.daddyzilla.sbengine.modules.viewport.vpsettings.grid.GridConfig;
 import com.daddyzilla.sbengine.modules.viewport.vptools.PlacementTool;
 import com.daddyzilla.sbengine.modules.viewport.vptoolsystem.EditorToolManager;
 
@@ -44,9 +44,9 @@ public class VPManager {
     private final SB2DCanvas     renderer;
 
     // Base layers + shared grid state
-    private final GridSettings gridSettings = new GridSettings();
+    private final GridConfig gridSettings = new GridConfig();
     private final GridLayer    gridLayer;
-    private final EditorLayer  editorLayer;
+    private final GroundLayer  editorLayer;
 
     // Tools
     private final EditorToolManager tools = new EditorToolManager();
@@ -90,7 +90,7 @@ public class VPManager {
 
         // Base layers
         this.gridLayer   = new GridLayer("GridLayer", gridSettings, VIEWPORT_BG_ARGB);
-        this.editorLayer = new EditorLayer("EditorLayer");
+        this.editorLayer = new GroundLayer("EditorLayer");
 
         layers.addLayer(gridLayer);   // bottom
         layers.addLayer(editorLayer); // top
@@ -314,9 +314,9 @@ public class VPManager {
     public Camera            getCamera()           { return camera; }
     public SB2DCanvas        getRenderer()         { return renderer; }
 
-    public GridSettings getGridSettings()  { return gridSettings; }
+    public GridConfig getGridSettings()  { return gridSettings; }
     public GridLayer    getGridLayer()     { return gridLayer; }
-    public EditorLayer  getEditorLayer()   { return editorLayer; }
+    public GroundLayer  getEditorLayer()   { return editorLayer; }
 
     public void setViewportBackground(int argb) {
         layers.setViewportBackgroundARGB(argb);

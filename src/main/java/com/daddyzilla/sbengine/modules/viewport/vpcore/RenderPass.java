@@ -9,7 +9,7 @@ import com.daddyzilla.sbengine.modules.viewport.vprenderer.Renderable;
  *   <li>{@code render(state, overlays…)} – 0‒n overlay renderables</li>
  * </ul>
  */
-public interface Renderer {
+public interface RenderPass {
 
     /** Initialise window / context / buffers. */
     void init(VPConfig config);

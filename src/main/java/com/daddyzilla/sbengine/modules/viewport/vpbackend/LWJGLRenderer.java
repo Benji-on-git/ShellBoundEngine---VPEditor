@@ -4,7 +4,7 @@ import com.daddyzilla.sbengine.modules.viewport.vpcore.*;
 import com.daddyzilla.sbengine.modules.viewport.vprenderer.Renderable;
 
 /** OpenGL back-end – not implemented yet. */
-public class LWJGLRenderer implements Renderer {
+public class LWJGLRenderer implements RenderPass {
 
     @Override public void init(VPConfig cfg) {
         System.out.println("[LWJGLRenderer] Init – TODO");

@@ -4,7 +4,7 @@ import com.daddyzilla.sbengine.modules.viewport.vpcore.*;
 import com.daddyzilla.sbengine.modules.viewport.vprenderer.Renderable;
 
 /** CLI / test renderer – no graphics output. */
-public class HeadlessRenderer implements Renderer {
+public class HeadlessRenderer implements RenderPass {
 
     @Override public void init(VPConfig cfg) {
         System.out.println("[HeadlessRenderer] Init (no visual output)");

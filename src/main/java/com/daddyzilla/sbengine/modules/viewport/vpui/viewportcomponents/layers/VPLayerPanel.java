@@ -1,4 +1,4 @@
-package com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.LayersPanel;
+package com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.layers;
 
 import com.daddyzilla.sbengine.modules.viewport.vpbackend.SB2DCanvas;
 import com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera;
