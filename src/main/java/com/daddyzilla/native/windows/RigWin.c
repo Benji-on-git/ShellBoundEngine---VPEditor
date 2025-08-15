@@ -6,13 +6,19 @@
 #include <stdint.h>
 #include <stdlib.h>
 
+/* =========================================
+ * Window state
+ * ========================================= */
 typedef struct {
     jobject cbGlobalRef;
     int width, height;
     BOOL trackingMouse;   // for enter/leave
-    int  wheelRemainder;  // NEW: accumulate partial wheel deltas (< WHEEL_DELTA)
+    int  wheelRemainder;  // reserved (partial wheel deltas)
 } WindowState;
 
+/* =========================================
+ * Globals
+ * ========================================= */
 static JavaVM* g_vm = NULL;
 static const char* kWndClass = "RigWnd";
 
@@ -21,9 +27,12 @@ static jmethodID g_onKey = NULL, g_onMouse = NULL, g_onResize = NULL;
 
 static ATOM g_classAtom = 0; // ensure single registration
 
-// -------- Modifiers bitmask (shared across key/mouse callbacks) --------
-// SHIFT=1, CTRL=2, ALT=4, LMB=8, RMB=16, MMB=32
-static int query_mods()
+/* =========================================
+ * Utilities
+ * ========================================= */
+
+// Modifiers bitmask: SHIFT=1, CTRL=2, ALT=4, LMB=8, RMB=16, MMB=32
+static int query_mods(void)
 {
     int m = 0;
     if (GetKeyState(VK_SHIFT)   & 0x8000) m |= 1;
@@ -42,32 +51,21 @@ static JNIEnv* get_env(void){
     return env;
 }
 
-static void cb_onResize(HWND hWnd, int w, int h){
-    WindowState* st = (WindowState*)GetWindowLongPtr(hWnd, GWLP_USERDATA);
-    if (!st || !st->cbGlobalRef || !g_onResize) return;
-    st->width = w; st->height = h;
-    JNIEnv* env = get_env();
-    (*env)->CallVoidMethod(env, st->cbGlobalRef, g_onResize, (jint)w, (jint)h);
-}
-static void cb_onKey(HWND hWnd, int type, int keycode){
-    WindowState* st = (WindowState*)GetWindowLongPtr(hWnd, GWLP_USERDATA);
-    if (!st || !st->cbGlobalRef || !g_onKey) return;
-    JNIEnv* env = get_env();
-    jlong now = (jlong)GetTickCount64() * 1000000LL;
-    int mods = query_mods();
-    (*env)->CallVoidMethod(env, st->cbGlobalRef, g_onKey, (jint)type, (jint)keycode, (jint)mods, now);
-}
-static void cb_onMouse(HWND hWnd, int type, int x, int y, int btn, int wheel){
-    WindowState* st = (WindowState*)GetWindowLongPtr(hWnd, GWLP_USERDATA);
-    if (!st || !st->cbGlobalRef || !g_onMouse) return;
-    JNIEnv* env = get_env();
-    jlong now = (jlong)GetTickCount64() * 1000000LL;
-    int mods = query_mods();
-    (*env)->CallVoidMethod(env, st->cbGlobalRef, g_onMouse,
-        (jint)type, (jint)x, (jint)y, (jint)btn, (jint)wheel, (jint)mods, now);
+// Minimal helper to satisfy -Xcheck:jni: check&clear any pending Java exception
+static void jni_check(JNIEnv* env, const char* where) {
+    if ((*env)->ExceptionCheck(env)) {
+        // Print full Java exception/stack to stderr
+        (*env)->ExceptionDescribe(env);
+        (*env)->ExceptionClear(env);
+        // Leave a breadcrumb in the native debugger too
+        OutputDebugStringA(where);
+        OutputDebugStringA("\n");
+    }
 }
 
-// RIG event type ints (must match Java)
+/* =========================================
+ * RIG event type ints (must match Java)
+ * ========================================= */
 enum {
     KEY_PRESS   = 0,
     KEY_RELEASE = 1,
@@ -81,7 +79,42 @@ enum {
     MOUSE_DRAG  = 6
 };
 
-// helper: start tracking mouse leave
+/* =========================================
+ * Java callback shims (with JNI checks)
+ * ========================================= */
+static void cb_onResize(HWND hWnd, int w, int h){
+    WindowState* st = (WindowState*)GetWindowLongPtr(hWnd, GWLP_USERDATA);
+    if (!st || !st->cbGlobalRef || !g_onResize) return;
+    st->width = w; st->height = h;
+    JNIEnv* env = get_env();
+    (*env)->CallVoidMethod(env, st->cbGlobalRef, g_onResize, (jint)w, (jint)h);
+    jni_check(env, "cb_onResize -> onResize");
+}
+
+static void cb_onKey(HWND hWnd, int type, int keycode){
+    WindowState* st = (WindowState*)GetWindowLongPtr(hWnd, GWLP_USERDATA);
+    if (!st || !st->cbGlobalRef || !g_onKey) return;
+    JNIEnv* env = get_env();
+    jlong now = (jlong)GetTickCount64() * 1000000LL;
+    int mods = query_mods();
+    (*env)->CallVoidMethod(env, st->cbGlobalRef, g_onKey, (jint)type, (jint)keycode, (jint)mods, now);
+    jni_check(env, "cb_onKey -> onKey");
+}
+
+static void cb_onMouse(HWND hWnd, int type, int x, int y, int btn, int wheel){
+    WindowState* st = (WindowState*)GetWindowLongPtr(hWnd, GWLP_USERDATA);
+    if (!st || !st->cbGlobalRef || !g_onMouse) return;
+    JNIEnv* env = get_env();
+    jlong now = (jlong)GetTickCount64() * 1000000LL;
+    int mods = query_mods();
+    (*env)->CallVoidMethod(env, st->cbGlobalRef, g_onMouse,
+        (jint)type, (jint)x, (jint)y, (jint)btn, (jint)wheel, (jint)mods, now);
+    jni_check(env, "cb_onMouse -> onMouse");
+}
+
+/* =========================================
+ * Helpers
+ * ========================================= */
 static void ensure_track_mouse(HWND hWnd, WindowState* st)
 {
     if (st && !st->trackingMouse) {
@@ -97,6 +130,9 @@ static void ensure_track_mouse(HWND hWnd, WindowState* st)
     }
 }
 
+/* =========================================
+ * WndProc
+ * ========================================= */
 static LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam){
     WindowState* st = (WindowState*)GetWindowLongPtr(hWnd, GWLP_USERDATA);
     switch (msg){
@@ -113,7 +149,7 @@ static LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
         cb_onKey(hWnd, KEY_RELEASE, (int)wParam);
         return 0;
 
-    // --------------------- Mouse buttons ---------------------
+    // Mouse buttons
     case WM_LBUTTONDOWN: SetCapture(hWnd); cb_onMouse(hWnd, MOUSE_DOWN, GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), 0, 0); return 0;
     case WM_LBUTTONUP:   ReleaseCapture(); cb_onMouse(hWnd, MOUSE_UP,   GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), 0, 0); return 0;
 
@@ -123,7 +159,7 @@ static LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
     case WM_MBUTTONDOWN: SetCapture(hWnd); cb_onMouse(hWnd, MOUSE_DOWN, GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), 2, 0); return 0;
     case WM_MBUTTONUP:   ReleaseCapture(); cb_onMouse(hWnd, MOUSE_UP,   GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam), 2, 0); return 0;
 
-    // --------------------- Mouse move / drag ---------------------
+    // Mouse move / drag
     case WM_MOUSEMOVE: {
         ensure_track_mouse(hWnd, st);
         int x = GET_X_LPARAM(lParam);
@@ -136,15 +172,11 @@ static LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
         return 0;
     }
 
-    // --------------------- Mouse wheel (with accumulation) ---------------------
+    // Mouse wheel (pass raw delta)
     case WM_MOUSEWHEEL: {
-        // lParam is in SCREEN coords for WHEEL -> convert to CLIENT
         POINT pt = { GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam) };
         ScreenToClient(hWnd, &pt);
-
-        // PASS RAW DELTA (e.g., ±120, ±40, ±8). Do NOT divide by WHEEL_DELTA here.
         int deltaRaw = GET_WHEEL_DELTA_WPARAM(wParam);
-
         cb_onMouse(hWnd, MOUSE_WHEEL, pt.x, pt.y, -1, deltaRaw);
         return 0;
     }
@@ -174,6 +206,9 @@ static LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
     return DefWindowProc(hWnd, msg, wParam, lParam);
 }
 
+/* =========================================
+ * JNI lifecycle
+ * ========================================= */
 JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void* reserved){
     g_vm = vm;
     return JNI_VERSION_1_8;
@@ -190,19 +225,29 @@ JNIEXPORT void JNICALL Java_com_daddyzilla_rig_Rig_init(JNIEnv* env, jclass cls)
         g_classAtom = RegisterClassA(&wc);
     }
 
-    jclass cb = (*env)->FindClass(env, "com/daddyzilla/rig/RigCallbacks");
-    g_cbClass = (jclass)(*env)->NewGlobalRef(env, cb);
+    jclass cbLocal = (*env)->FindClass(env, "com/daddyzilla/rig/RigCallbacks");
+    jni_check(env, "Rig_init FindClass");
+    if (!cbLocal) return;
+
+    g_cbClass = (jclass)(*env)->NewGlobalRef(env, cbLocal);
+    jni_check(env, "Rig_init NewGlobalRef");
+    if (!g_cbClass) return;
+
     g_onKey    = (*env)->GetMethodID(env, g_cbClass, "onKey",   "(IIIJ)V");
+    jni_check(env, "Rig_init GetMethodID onKey");
     g_onMouse  = (*env)->GetMethodID(env, g_cbClass, "onMouse", "(IIIIIIJ)V");
+    jni_check(env, "Rig_init GetMethodID onMouse");
     g_onResize = (*env)->GetMethodID(env, g_cbClass, "onResize","(II)V");
+    jni_check(env, "Rig_init GetMethodID onResize");
 }
+
 JNIEXPORT void JNICALL Java_com_daddyzilla_rig_Rig_shutdown(JNIEnv* env, jclass cls){
     if (g_cbClass){ (*env)->DeleteGlobalRef(env, g_cbClass); g_cbClass = NULL; }
 }
 
-/* =============================
+/* =========================================
  * RigWindow JNI (lifecycle)
- * ============================= */
+ * ========================================= */
 JNIEXPORT jlong JNICALL Java_com_daddyzilla_rig_RigWindow_create
   (JNIEnv* env, jclass cls, jstring jtitle, jint w, jint h, jboolean resizable, jboolean visible)
 {
@@ -231,7 +276,7 @@ JNIEXPORT jlong JNICALL Java_com_daddyzilla_rig_RigWindow_create
 
     WindowState* st = (WindowState*)calloc(1, sizeof(WindowState));
     st->trackingMouse = FALSE;
-    st->wheelRemainder = 0; // NEW
+    st->wheelRemainder = 0;
     SetWindowLongPtrA(hwnd, GWLP_USERDATA, (LONG_PTR)st);
 
     if (visible) ShowWindow(hwnd, SW_SHOW);
@@ -261,6 +306,7 @@ JNIEXPORT void JNICALL Java_com_daddyzilla_rig_RigWindow_setTitle
     SetWindowTextA(hwnd, title);
     (*env)->ReleaseStringUTFChars(env, jtitle, title);
 }
+
 JNIEXPORT jint JNICALL Java_com_daddyzilla_rig_RigWindow_getWidth
   (JNIEnv* env, jclass cls, jlong hwndLong)
 {
@@ -269,6 +315,7 @@ JNIEXPORT jint JNICALL Java_com_daddyzilla_rig_RigWindow_getWidth
     RECT r; GetClientRect(hwnd, &r);
     return (jint)(r.right - r.left);
 }
+
 JNIEXPORT jint JNICALL Java_com_daddyzilla_rig_RigWindow_getHeight
   (JNIEnv* env, jclass cls, jlong hwndLong)
 {
@@ -277,6 +324,7 @@ JNIEXPORT jint JNICALL Java_com_daddyzilla_rig_RigWindow_getHeight
     RECT r; GetClientRect(hwnd, &r);
     return (jint)(r.bottom - r.top);
 }
+
 JNIEXPORT void JNICALL Java_com_daddyzilla_rig_RigWindow_setVisible
   (JNIEnv* env, jclass cls, jlong hwndLong, jboolean visible)
 {
@@ -284,6 +332,7 @@ JNIEXPORT void JNICALL Java_com_daddyzilla_rig_RigWindow_setVisible
     if (!hwnd) return;
     ShowWindow(hwnd, visible ? SW_SHOW : SW_HIDE);
 }
+
 JNIEXPORT void JNICALL Java_com_daddyzilla_rig_RigWindow_focus
   (JNIEnv* env, jclass cls, jlong hwndLong)
 {
@@ -292,6 +341,7 @@ JNIEXPORT void JNICALL Java_com_daddyzilla_rig_RigWindow_focus
     SetForegroundWindow(hwnd);
     SetFocus(hwnd);
 }
+
 JNIEXPORT void JNICALL Java_com_daddyzilla_rig_RigWindow_registerCallbacks
   (JNIEnv* env, jclass cls, jlong hwndLong, jobject cb)
 {
@@ -304,6 +354,9 @@ JNIEXPORT void JNICALL Java_com_daddyzilla_rig_RigWindow_registerCallbacks
     st->cbGlobalRef = (*env)->NewGlobalRef(env, cb);
 }
 
+/* =========================================
+ * Event pump
+ * ========================================= */
 JNIEXPORT void JNICALL Java_com_daddyzilla_rig_Rig_poll
   (JNIEnv* env, jclass cls)
 {
@@ -313,6 +366,7 @@ JNIEXPORT void JNICALL Java_com_daddyzilla_rig_Rig_poll
         DispatchMessageA(&msg);
     }
 }
+
 JNIEXPORT void JNICALL Java_com_daddyzilla_rig_Rig_waitEvents
   (JNIEnv* env, jclass cls)
 {
@@ -322,9 +376,9 @@ JNIEXPORT void JNICALL Java_com_daddyzilla_rig_Rig_waitEvents
     DispatchMessageA(&msg);
 }
 
-/* =============================
+/* =========================================
  * Rig.present — blit ARGB int[] to HWND
- * ============================= */
+ * ========================================= */
 JNIEXPORT void JNICALL Java_com_daddyzilla_rig_Rig_present
   (JNIEnv* env, jclass cls, jlong hwndLong, jintArray jpixels, jint w, jint h)
 {
@@ -338,7 +392,7 @@ JNIEXPORT void JNICALL Java_com_daddyzilla_rig_Rig_present
     ZeroMemory(&bmi, sizeof(bmi));
     bmi.bmiHeader.biSize        = sizeof(BITMAPINFOHEADER);
     bmi.bmiHeader.biWidth       = w;
-    bmi.bmiHeader.biHeight      = -h;
+    bmi.bmiHeader.biHeight      = -h; // top-down
     bmi.bmiHeader.biPlanes      = 1;
     bmi.bmiHeader.biBitCount    = 32;
     bmi.bmiHeader.biCompression = BI_RGB;
@@ -363,9 +417,9 @@ JNIEXPORT void JNICALL Java_com_daddyzilla_rig_Rig_present
     ReleaseDC(hwnd, hdc);
 }
 
-/* =============================
+/* =========================================
  * Fullscreen helpers (JNI)
- * ============================= */
+ * ========================================= */
 
 // com.daddyzilla.rig.RigWindow.maximize(long hwnd)
 JNIEXPORT void JNICALL Java_com_daddyzilla_rig_RigWindow_maximize

@@ -3,16 +3,18 @@ package com.daddyzilla.sbengine.modules.viewport.vpui.viewportshell;
 import com.daddyzilla.sbengine.modules.viewport.vpbackend.SB2DCanvas;
 import com.daddyzilla.sbengine.modules.viewport.vpcamera.CameraController;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPManager;
+import com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.layers.VPLayerPanel;
 
 import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.color.SBColor;
 import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImage;
 import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbtext.SBTextRenderer;
 
 import static com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImageAccess.*; // width(), height(), blit(...)
 
 /**
  * Headless viewport panel (no Swing/AWT).
- * Host (RIG) should:
+ * Host should:
  *  - call setSize(w,h) on window resize
  *  - each frame: call draw(backbuffer)
  * Inputs are expected to be handled by your central input layer and forwarded to VPManager.
@@ -35,11 +37,24 @@ public final class VPViewportPanel {
     private static final SBColor FG_FALLBACK   = SBColor.argb(0xFFB4B4B4);
     private static final SBColor BORDER_FALLBK = SBColor.argb(0xFF2E2E2E);
 
+    // ---- Layers panel overlay ---------------------------------------------------
+
+    private static final int UI_MARGIN = 8;
+    private static final int LAYER_PANEL_W = 360;     // room for thumb + name + buttons
+    private static final int LAYER_TEXT_SCALE = 2;    // used by the listener text
+
+    private boolean showLayers = true;                // toggle overlay on/off
+    private int panelX = UI_MARGIN;                   // overlay position (screen space)
+    private int panelY = UI_MARGIN;
+
+    private VPLayerPanel layerPanel;                  // the UI panel (draws into its own buffer)
+    private SBRawImage   layerPanelImg;               // buffer for the panel drawing
+
     public VPViewportPanel(VPManager vpManager) {
         this.vpManager = vpManager;
         this.cameraController = vpManager.getCameraController();
 
-        SB2DCanvas canvas = null;
+        SB2DCanvas canvas;
         try {
             var r = vpManager.getRenderer();
             if (r instanceof SB2DCanvas c) {
@@ -51,6 +66,18 @@ public final class VPViewportPanel {
             throw new IllegalStateException("[VPViewportPanel] Failed to access renderer", t);
         }
         this.sbCanvas = canvas;
+
+        // Create the Layers panel with a tiny text bridge (we render text via SBTextRenderer).
+        this.layerPanel = new VPLayerPanel(vpManager, LAYER_PANEL_W, 1, new VPLayerPanel.PanelListener() {
+            @Override public void drawText(SBRawImage dst, int x, int y, String text, int argb) {
+                SBGraphics2D gg = new SBGraphics2D(dst);
+                // simple left/top; panel centers vertically inside the row itself
+                SBTextRenderer.drawText(gg, text, x, y, LAYER_TEXT_SCALE, argb);
+            }
+            @Override public String prompt(String title, String initial) { return initial; } // wire to host UI when ready
+            @Override public boolean confirm(String message) { return true; }               // wire to host UI when ready
+            @Override public void requestRepaint() { forceRenderNext = true; }
+        });
     }
 
     /** Update viewport size. Host should call on window/backbuffer resize. */
@@ -64,6 +91,9 @@ public final class VPViewportPanel {
         cameraController.updateViewportSize(w, h);
         vpManager.onViewportResized(w, h);
 
+        // Ensure our overlay buffer matches the new size
+        ensureLayerPanelBuffer();
+
         // Ensure we render at least once with the new size
         forceRenderNext = true;
     }
@@ -72,6 +102,10 @@ public final class VPViewportPanel {
     public boolean isDirty() {
         return forceRenderNext || (sbCanvas != null && sbCanvas.isDirty());
     }
+
+    /** Toggle the visibility of the Layers panel overlay. */
+    public void setShowLayers(boolean show) { this.showLayers = show; }
+    public void toggleLayers() { this.showLayers = !this.showLayers; }
 
     /** Render viewport if needed and composite into the given target (1:1). */
     public void draw(SBRawImage target) {
@@ -110,8 +144,35 @@ public final class VPViewportPanel {
             forceRenderNext = false;
         }
 
-        // Composite 1:1 into the target
+        // Composite viewport 1:1 into the target
         blit(frame, target, 0, 0);
+
+        // ---- Overlay the Layers panel (top-left) --------------------------------
+        if (showLayers) {
+            ensureLayerPanelBuffer();
+
+            // Only redraw the panel image when it reports dirty
+            if (layerPanel.isDirty()) {
+                layerPanel.draw(layerPanelImg);
+            }
+
+            // Blit the panel buffer onto the viewport frame
+            blit(layerPanelImg, target, panelX, panelY);
+        }
+    }
+
+    // ---- Helpers ----------------------------------------------------------------
+
+    /** Ensure the layer panel buffer exists and matches the current viewport height. */
+    private void ensureLayerPanelBuffer() {
+        int ph = Math.max(1, height - UI_MARGIN * 2);
+        int pw = Math.min(LAYER_PANEL_W, Math.max(120, width / 2)); // keep sane on small windows
+        if (layerPanelImg == null || width(layerPanelImg) != pw || height(layerPanelImg) != ph) {
+            layerPanelImg = new SBRawImage(pw, ph, 0x00000000); // transparent
+            // When the buffer changes, force the panel to redraw
+            forceRenderNext = true;
+        }
+        layerPanel.setSize(width(layerPanelImg), height(layerPanelImg));
     }
 
     // ---- Fallback (headless, no text) -------------------------------------------

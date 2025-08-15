@@ -7,8 +7,8 @@ import com.daddyzilla.sbengine.modules.viewport.vpcore.VPManager;
  * Headless entry point for the SBEngine Viewport Editor.
  * No Swing/AWT. Let VPManager/RIG own the window & render loop.
  */
-public final class ViewPortEditor {
-    private ViewPortEditor() {}
+public final class ViewportEditor {
+    private ViewportEditor() {}
 
     public static void main(String[] args) {
         // Engine config: width, height, vsync (or whatever your VPConfig ctor expects)
