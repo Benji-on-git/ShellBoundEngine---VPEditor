@@ -6,8 +6,7 @@ import com.daddyzilla.sbengine.modules.viewport.vpcore.DefaultVPLayer;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPLayer;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPLayerManager;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPManager;
-import com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.panelmangers.VPThumbnailManager;
-
+import com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.panelmanagers.VPThumbnailManager;
 import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.color.SBColor;
 import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImage;
 import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;

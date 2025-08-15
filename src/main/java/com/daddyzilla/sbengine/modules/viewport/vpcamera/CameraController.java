@@ -1,6 +1,6 @@
 package com.daddyzilla.sbengine.modules.viewport.vpcamera;
 
-import com.daddyzilla.sbengine.modules.viewport.vpcore.VPWorldspace;
+import com.daddyzilla.sbengine.modules.viewport.vpcore.VPWorldSpace;
 import com.daddyzilla.sbengine.sbcore.sbinput.inputglobal.InputFacadeGlobal;
 import com.daddyzilla.sbengine.sbcore.sbinput.inputmanagers.InputBindings;
 import com.daddyzilla.sbengine.sbcore.sbinput.inputmanagers.InputManager; // compatibility ctor
@@ -90,7 +90,7 @@ public class CameraController {
         int vpH = (int) cam.getViewportHeight();
 
         // Anchor: world point under (mouseSX, mouseSY)
-        var before = VPWorldspace.screenToWorld(mouseSX, mouseSY, cam, vpW, vpH);
+        var before = VPWorldSpace.screenToWorld(mouseSX, mouseSY, cam, vpW, vpH);
 
         float newZoom = beforeZoom * factor;
         if (newZoom < minZoom) newZoom = minZoom;
@@ -100,7 +100,7 @@ public class CameraController {
 
         cam.setZoom(newZoom);
 
-        var after = VPWorldspace.screenToWorld(mouseSX, mouseSY, cam, vpW, vpH);
+        var after = VPWorldSpace.screenToWorld(mouseSX, mouseSY, cam, vpW, vpH);
         cam.setPosition(
             cam.getX() + (before.x - after.x),
             cam.getY() + (before.y - after.y)

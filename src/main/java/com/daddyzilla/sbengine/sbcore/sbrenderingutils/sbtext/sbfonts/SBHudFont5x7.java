@@ -1,8 +1,8 @@
-package com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbfonts;
+package com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbtext.sbfonts;
 
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbfonts.sbglyphlibrary.SBGlyphLib;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbfonts.sbglyphlibrary.SBGlyphSet;
 import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbtext.sbglyphlibrary.SBGlyphLib;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbtext.sbglyphlibrary.SBGlyphSet;
 
 /**
  * HUD renderer for the built-in 5×7 glyph set.

@@ -7,7 +7,7 @@ import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgeometry.IntRect2D;
  * Central utility for world-to-screen and screen-to-world coordinate conversions.
  * AWT-free: uses internal point records and IntRect2D.
  */
-public class VPWorldspace {
+public class VPWorldSpace {
 
     /** Immutable integer point. */
     public static final class PointI {

@@ -1,7 +1,7 @@
-package com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.panelmangers;
+package com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.panelmanagers;
 
 import com.daddyzilla.sbengine.modules.viewport.vpbackend.SB2DCanvas;
-import com.daddyzilla.sbengine.modules.viewport.vpcamera.ThumbNailCamera;
+import com.daddyzilla.sbengine.modules.viewport.vpcamera.ThumbnailCamera;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPLayer;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.DefaultVPLayer;
 import com.daddyzilla.sbengine.modules.viewport.vptilemap.TileLayer;
@@ -92,7 +92,7 @@ public final class VPThumbnailManager {
         SBRawImage img = new SBRawImage(s, s, bg);
         SBGraphics2D g = img.createGraphics();
 
-        ThumbNailCamera cam = new ThumbNailCamera();
+        ThumbnailCamera cam = new ThumbnailCamera();
         cam.setViewportSize(s, s);
 
         WorldBounds wb = computeWorldBounds(layer);

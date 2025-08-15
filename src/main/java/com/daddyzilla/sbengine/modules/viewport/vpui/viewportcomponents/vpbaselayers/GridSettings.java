@@ -1,4 +1,4 @@
-package com.daddyzilla.sbengine.modules.viewport.vpoverlays;
+package com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.vpbaselayers;
 
 import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 

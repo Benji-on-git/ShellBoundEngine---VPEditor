@@ -2,7 +2,6 @@ package com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.vpbasel
 
 import com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPLayer;
-import com.daddyzilla.sbengine.modules.viewport.vpoverlays.GridSettings;
 import com.daddyzilla.sbengine.modules.viewport.vprenderer.Renderable;
 import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImage;
 import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;

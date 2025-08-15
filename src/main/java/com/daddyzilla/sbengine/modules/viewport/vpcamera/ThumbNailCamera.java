@@ -9,9 +9,9 @@ import java.lang.reflect.Field;
  * - Frames world-space bounds with optional padding.
  * - Uses an UNCLAMPED zoom path so any content size can be fit into a tiny thumbnail.
  */
-public class ThumbNailCamera extends Camera {
+public class ThumbnailCamera extends Camera {
 
-    public ThumbNailCamera() {
+    public ThumbnailCamera() {
         super();
     }
 
