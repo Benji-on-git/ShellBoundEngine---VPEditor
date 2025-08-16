@@ -1,8 +1,8 @@
-package com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbtext;
+package com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbtext.sbtextrenderer;
 
 import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbtext.sbglyphlibrary.SBGlyphLib;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbtext.sbglyphlibrary.SBGlyphSet;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbtext.sbfonts.SBBitmapFont;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbtext.sbfontsetlist.SBBitmapSet;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,9 +20,9 @@ public final class SBTextRenderer {
     public enum VAlign { TOP, MIDDLE, BOTTOM }
 
     // ========= Configuration =========
-    private static SBGlyphSet GLYPHS       = SBGlyphLib.HUD_5x7;
+    private static SBBitmapSet bitmap      = SBBitmapFont.HUD_5x7;
     private static int        PIXEL_SIZE   = 2;
-    private static int        SPACING      = 1;              // glyph spacing (in glyph pixels)
+    private static int        SPACING      = 1;              // glyph spacing (in bitmap pixels)
     private static int        DEFAULT_COLOR= 0xFFFFFFFF;
     private static int        TAB_SPACES   = 4;              // measured in glyph cells
     private static int        LINE_SPACING_PX = 0;           // extra px between lines (after scaling)
@@ -33,7 +33,7 @@ public final class SBTextRenderer {
     private static volatile boolean VERTICAL_FLIP = false;   // true => rows[] stored bottom->top
     private static volatile char    MISSING_GLYPH = '?';
 
-    public static void setGlyphSet(SBGlyphSet set)             { if (set != null) GLYPHS = set; }
+    public static void setBitmapSet(SBBitmapSet set)           { if (set != null) bitmap = set; }
     public static void setPixelSize(int px)                    { PIXEL_SIZE = Math.max(1, px); }
     public static void setSpacing(int sp)                      { SPACING = Math.max(0, sp); }
     public static void setDefaultColor(int argb)               { DEFAULT_COLOR = argb; }
@@ -53,8 +53,8 @@ public final class SBTextRenderer {
         if (g == null || text == null || text.isEmpty() || scale <= 0) return;
 
         final int px  = PIXEL_SIZE * scale;
-        final int gw  = GLYPHS.width();
-        final int gh  = GLYPHS.height();
+        final int gw  = bitmap.width();
+        final int gh  = bitmap.height();
         final int cellAdvance = (gw + SPACING) * px;
         final int lineAdvance = gh * px + LINE_SPACING_PX;
 
@@ -76,8 +76,8 @@ public final class SBTextRenderer {
             }
 
             // glyph rows with fallback
-            int[] rows = GLYPHS.glyphRows(ch);
-            if (rows == null && ch != MISSING_GLYPH) rows = GLYPHS.glyphRows(MISSING_GLYPH);
+            int[] rows = bitmap.BitmapRows(ch);
+            if (rows == null && ch != MISSING_GLYPH) rows = bitmap.BitmapRows(MISSING_GLYPH);
             if (rows == null) { cx += cellAdvance; continue; }
 
             // draw glyph
@@ -102,8 +102,8 @@ public final class SBTextRenderer {
         if (text == null || text.isEmpty() || scale <= 0) return new int[]{0, 0};
 
         final int px  = PIXEL_SIZE * scale;
-        final int gw  = GLYPHS.width();
-        final int gh  = GLYPHS.height();
+        final int gw  = bitmap.width();
+        final int gh  = bitmap.height();
         final int cellAdvance = (gw + SPACING) * px;
 
         int maxW = 0, curW = 0, lines = 1;
@@ -112,8 +112,7 @@ public final class SBTextRenderer {
             char ch = text.charAt(i);
 
             if (ch == '\n') {
-                // trim trailing spacing
-                if (curW >= cellAdvance && SPACING > 0) curW -= SPACING * px;
+                if (curW >= cellAdvance && SPACING > 0) curW -= SPACING * px; // trim trailing space
                 maxW = Math.max(maxW, curW);
                 curW = 0;
                 lines++;
@@ -188,7 +187,7 @@ public final class SBTextRenderer {
         if (maxWidth <= 0 || scale <= 0) { out.add(text); return out; }
 
         final int px  = PIXEL_SIZE * scale;
-        final int gw  = GLYPHS.width();
+        final int gw  = bitmap.width();
         final int cellAdvance = (gw + SPACING) * px;
 
         // Normalize tabs to spaces so wrapping is deterministic
@@ -209,7 +208,6 @@ public final class SBTextRenderer {
                 int wWidth = w.length() * cellAdvance;
 
                 if (line.length() == 0) {
-                    // empty line: place or hard-break
                     if (wWidth <= maxWidth) {
                         line.append(w);
                         lineWidth = wWidth;
@@ -231,7 +229,6 @@ public final class SBTextRenderer {
                         lineWidth = candidate;
                     } else {
                         out.add(line.toString());
-                        // start new line with word (or hard-break)
                         line.setLength(0);
                         if (wWidth <= maxWidth) {
                             line.append(w);
@@ -268,7 +265,7 @@ public final class SBTextRenderer {
         }
 
         final int px  = PIXEL_SIZE * scale;
-        final int gh  = GLYPHS.height();
+        final int gh  = bitmap.height();
         int totalH = lines.size() * gh * px + (lines.size() - 1) * LINE_SPACING_PX;
 
         return new int[]{maxW, totalH};
@@ -281,7 +278,7 @@ public final class SBTextRenderer {
         if (lines.isEmpty()) return 0;
 
         final int px  = PIXEL_SIZE * scale;
-        final int gh  = GLYPHS.height();
+        final int gh  = bitmap.height();
         final int lineAdvance = gh * px + LINE_SPACING_PX;
 
         g.setColor(argbColor);
@@ -304,7 +301,7 @@ public final class SBTextRenderer {
         List<String> lines = wrapToLines(text, w, scale);
 
         final int px  = PIXEL_SIZE * scale;
-        final int gh  = GLYPHS.height();
+        final int gh  = bitmap.height();
         final int lineAdvance = gh * px + LINE_SPACING_PX;
 
         // total block height for vertical alignment

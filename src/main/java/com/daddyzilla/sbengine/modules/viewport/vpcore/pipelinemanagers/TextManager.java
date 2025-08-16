@@ -2,11 +2,11 @@ package com.daddyzilla.sbengine.modules.viewport.vpcore.pipelinemanagers;
 
 import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImage;
 import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbtext.SBTextRenderer;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbtext.sbglyphlibrary.SBGlyphSet;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbtext.sbfontsetlist.SBBitmapSet;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbtext.sbtextrenderer.SBTextRenderer;
 
 /**
- * Viewport-level text facade that centralizes SBTextRenderer usage.
+ * Viewport-level text facade that centralizes SBTextRenderer usage (bitmap-only).
  * - No AWT. Draws into SBRawImage via SBGraphics2D.
  * - Provides consistent defaults (scale, color), alignment helpers,
  *   and "y-as-center" convenience used by panels.
@@ -17,8 +17,8 @@ public final class TextManager {
 
     public TextManager() {
         // Set sane engine-wide defaults (tweak if you like)
-        SBTextRenderer.setPixelSize(2);        // each glyph pixel is 2x2 screen pixels
-        SBTextRenderer.setSpacing(1);          // 1 glyph-pixel of horizontal spacing
+        SBTextRenderer.setPixelSize(2);        // each bitmap pixel is 2x2 screen pixels
+        SBTextRenderer.setSpacing(1);          // 1 bitmap-pixel of horizontal spacing
         SBTextRenderer.setLineSpacingPixels(0);
     }
 
@@ -27,9 +27,9 @@ public final class TextManager {
         if (scale > 0) this.defaultScale = scale;
         this.defaultColor = argb;
     }
-    public void setGlyphSet(SBGlyphSet set) { SBTextRenderer.setGlyphSet(set); }
-    public int  getDefaultScale()           { return defaultScale; }
-    public int  getDefaultColor()           { return defaultColor; }
+    public void setBitmapSet(SBBitmapSet set) { SBTextRenderer.setBitmapSet(set); }
+    public int  getDefaultScale()             { return defaultScale; }
+    public int  getDefaultColor()             { return defaultColor; }
 
     // ---------- measure ----------
     /** Returns {width, height} in pixels at given scale. */
@@ -48,7 +48,7 @@ public final class TextManager {
      * Draw text; if centerY=true, the provided y is treated as the vertical center of the text block.
      */
     public void draw(SBRawImage dst, int x, int y, String text, int scale, int argb, boolean centerY) {
-        if (dst == null || text == null || text.isEmpty()) return;
+        if (dst == null || text == null || text.isEmpty() || scale <= 0) return;
         SBGraphics2D g = new SBGraphics2D(dst);
         int ty = y;
         if (centerY) {
@@ -70,11 +70,13 @@ public final class TextManager {
     public void drawInRect(SBRawImage dst, int x, int y, int w, int h,
                            String text, int scale, int argb,
                            SBTextRenderer.HAlign ha, SBTextRenderer.VAlign va) {
+        if (dst == null || text == null || scale <= 0) return;
         SBGraphics2D g = new SBGraphics2D(dst);
         SBTextRenderer.drawTextInRect(g, text, x, y, w, h, scale, argb, ha, va);
     }
 
     public int drawWrapped(SBRawImage dst, int x, int y, int maxWidth, String text, int scale, int argb) {
+        if (dst == null || text == null || scale <= 0) return 0;
         SBGraphics2D g = new SBGraphics2D(dst);
         return SBTextRenderer.drawWrapped(g, text, x, y, maxWidth, scale, argb);
     }

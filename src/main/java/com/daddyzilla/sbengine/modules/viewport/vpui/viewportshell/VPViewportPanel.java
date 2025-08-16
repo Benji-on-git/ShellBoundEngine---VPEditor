@@ -8,7 +8,7 @@ import com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.layers.V
 import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.color.SBColor;
 import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImage;
 import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbtext.SBTextRenderer;
+import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbtext.sbtextrenderer.SBTextRenderer;
 
 import static com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImageAccess.*; // width(), height(), blit(...)
 
