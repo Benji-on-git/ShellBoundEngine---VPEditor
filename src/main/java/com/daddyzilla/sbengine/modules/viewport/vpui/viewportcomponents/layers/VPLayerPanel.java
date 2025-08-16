@@ -81,7 +81,7 @@ public final class VPLayerPanel {
         this.height = Math.max(1, height);
         this.listener = listener;
 
-        // thumbnail camera/service
+        // Thumbnail camera/service
         Camera cam = new Camera();
         cam.setViewportSize(THUMB, THUMB);
         cam.setZoom(1.0f);
@@ -127,7 +127,8 @@ public final class VPLayerPanel {
 
         int yCursor = -scrollY + PAD;
 
-        for (int i = n - 1, display = 0; i >= 0; i--, display++) { // top-most first
+        // Draw top-most first for correct visual stacking
+        for (int i = n - 1, display = 0; i >= 0; i--, display++) {
             VPLayer layer = layers.get(i);
             boolean isActive = (layerManager.getActiveLayer() == layer);
 
@@ -136,6 +137,7 @@ public final class VPLayerPanel {
             int rowX = PAD;
             int rowW = width - PAD * 2;
 
+            // Cull off-screen rows
             if (rowY > height || rowY + rowH < 0) {
                 yCursor += rowH + 1;
                 continue;
@@ -150,7 +152,7 @@ public final class VPLayerPanel {
             int thY = rowY + (rowH - THUMB) / 2;
             SBRawImage thumb = thumbCache.get(layer);
             if (thumb == null) thumb = makePlaceholderRaw(THUMB, THUMB);
-            blit(thumb, dst, thX, thY); // zero-reflection accessor
+            blit(thumb, dst, thX, thY);
 
             // visibility box (right)
             int visW = BTN_W, visH = BTN_H;
@@ -283,6 +285,7 @@ public final class VPLayerPanel {
 
     private void reorder() {
         vpManager.getSceneGraph().setLayers(layerManager.getRenderOrder());
+        requestAllThumbnails();
         markDirty();
     }
 
@@ -341,15 +344,20 @@ public final class VPLayerPanel {
         return raw;
     }
 
+    // Right-click context actions (rename/delete/alpha/merge/undo/redo)
     private void contextMenuActions(VPLayer layer) {
-        if (listener == null) return;
-        String choice = listener.prompt("Action (rename/delete/alpha/mergeDown/mergeVis/undo/redo):", "");
+        if (listener == null || layer == null) return;
+
+        String choice = listener.prompt(
+                "Action (rename/delete/alpha/mergeDown/mergeVis/undo/redo):", "");
         if (choice == null) return;
+
         switch (choice.trim().toLowerCase()) {
             case "rename" -> {
                 String newName = listener.prompt("Layer name:", layer.getName());
                 if (newName != null && !newName.trim().isEmpty()) {
                     layerManager.renameLayer(layer.getName(), newName.trim());
+                    requestAllThumbnails();
                     markDirty();
                 }
             }
@@ -357,22 +365,41 @@ public final class VPLayerPanel {
                 if (listener.confirm("Delete \"" + layer.getName() + "\" ?")) {
                     layerManager.deleteLayer(layer);
                     vpManager.getSceneGraph().removeLayer(layer);
+                    requestAllThumbnails();
                     markDirty();
                 }
             }
             case "alpha" -> {
-                String nm = listener.prompt("Alpha layer name:", layer.getName() + "_alpha");
+                String nm = listener.prompt(
+                        "Alpha layer name:", layer.getName() + "_alpha");
                 if (nm != null && !nm.trim().isEmpty()) {
                     VPLayer newL = layerManager.addAlphaLayerAbove(layer, nm.trim());
                     vpManager.getSceneGraph().addLayer(newL);
+                    requestAllThumbnails();
                     markDirty();
                 }
             }
-            case "mergedown" -> { layerManager.mergeDown(layer); reorder(); }
-            case "mergevis"  -> { layerManager.mergeVisible();  reorder(); }
-            case "undo"      -> vpManager.getToolManager().undo();
-            case "redo"      -> vpManager.getToolManager().redo();
-            default -> {}
+            case "mergedown" -> {
+                layerManager.mergeDown(layer);
+                reorder();
+            }
+            case "mergevis" -> {
+                layerManager.mergeVisible();
+                reorder();
+            }
+            case "undo" -> {
+                vpManager.getToolManager().undo();
+                requestAllThumbnails();
+                markDirty();
+            }
+            case "redo" -> {
+                vpManager.getToolManager().redo();
+                requestAllThumbnails();
+                markDirty();
+            }
+            default -> {
+                // no-op
+            }
         }
     }
 }
