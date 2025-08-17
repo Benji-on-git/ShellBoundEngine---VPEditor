@@ -1,8 +1,8 @@
 package com.daddyzilla.sbengine.modules.viewport.vprenderer;
 
 import com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgeometry.IntRect2D;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgeometry.IntRect2D;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
 /**
  * A renderable object drawn in world space using SBEngine's native 2D context.

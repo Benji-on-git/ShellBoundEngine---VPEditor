@@ -1,27 +1,27 @@
 package com.daddyzilla.sbengine.modules.viewport.vpcore;
 
+import static com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImageAccess.*;
+
 import com.daddyzilla.rig.Rig;
 import com.daddyzilla.rig.RigCallbacks;
 import com.daddyzilla.rig.RigWindow;
-
-import com.daddyzilla.sbengine.modules.viewport.vpbackend.SB2DCanvas;
 import com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera;
 import com.daddyzilla.sbengine.modules.viewport.vpcamera.CameraController;
 import com.daddyzilla.sbengine.modules.viewport.vpcamera.CameraManager;
 import com.daddyzilla.sbengine.modules.viewport.vpoverlays.world.grid.GridLayer;
 import com.daddyzilla.sbengine.modules.viewport.vpoverlays.world.layer.GroundLayer;
-import com.daddyzilla.sbengine.modules.viewport.vprenderer.SceneGraph;
 import com.daddyzilla.sbengine.modules.viewport.vpsettings.grid.GridConfig;
 import com.daddyzilla.sbengine.modules.viewport.vptools.PlacementTool;
 import com.daddyzilla.sbengine.modules.viewport.vptoolsystem.EditorToolManager;
 import com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.VPToolPanel;
 import com.daddyzilla.sbengine.modules.viewport.vpui.viewportshell.VPEditorFrame;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.pipelinemanagers.TextManager;   // << NEW
-import com.daddyzilla.sbengine.sbcore.sbinput.inputmanagers.InputBindings;
-import com.daddyzilla.sbengine.sbcore.sbinput.inputmanagers.InputManager;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImage;
-
-import static com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImageAccess.*;
+import com.daddyzilla.sbengine.sbcore.services.sbinput.inputmanagers.InputBindings;
+import com.daddyzilla.sbengine.sbcore.services.sbinput.inputmanagers.InputManager;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SB2DCanvas;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SBSceneGraph;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
+import com.daddyzilla.sbengine.sbcore.accesspoint.SBAccess;
 
 public class VPManager {
 
@@ -41,7 +41,7 @@ public class VPManager {
 
     // Scene / layers / renderer
     private final VPLayerManager layers = new VPLayerManager();
-    private final SceneGraph     scene;
+    private final SBSceneGraph     scene;
     private final SB2DCanvas     renderer;
 
     // Base layers + shared grid state
@@ -88,7 +88,7 @@ public class VPManager {
         this.controller = new CameraController(camera, coreInput, cfg.getWidth(), cfg.getHeight());
 
         // Scene shares camera
-        this.scene = new SceneGraph(camera);
+        this.scene = new SBSceneGraph(camera);
 
         // Grid settings
         gridSettings.gridSize = BASE_GRID_SIZE;
@@ -193,11 +193,13 @@ public class VPManager {
                     int dy = haveLastMouse ? (y - lastMouseY) : 0;
                     lastMouseX = x; lastMouseY = y; haveLastMouse = true;
 
+                    // --- keep cursor in sync with core input (single place) ---
+                    if (type == RigCallbacks.MOUSE_MOVE || type == RigCallbacks.MOUSE_DRAG) {
+                        coreInput.pushEvent(InputManager.moveTo(x, y, dx, dy));
+                    }
+
+                    // --- primary mouse state → core input ---
                     switch (type) {
-                        case RigCallbacks.MOUSE_MOVE:
-                        case RigCallbacks.MOUSE_DRAG:
-                            coreInput.pushEvent(InputManager.moveTo(x, y, dx, dy));
-                            break;
                         case RigCallbacks.MOUSE_DOWN:
                             coreInput.pushEvent(InputManager.mouseDown(mapMouseButton(button)));
                             break;
@@ -205,28 +207,30 @@ public class VPManager {
                             coreInput.pushEvent(InputManager.mouseUp(mapMouseButton(button)));
                             break;
                         case RigCallbacks.MOUSE_WHEEL:
-                            coreInput.pushEvent(InputManager.moveTo(x, y, 0f, 0f));
-                            coreInput.pushEvent(InputManager.wheel(wheelDelta));
+                            // handled below (avoid double-dispatch)
                             break;
                         default:
                             break;
                     }
 
                     if (!hudConsumed) {
-                        boolean lmb = (button == RigCallbacks.BUTTON_LEFT);
+                        boolean lmbHeld = coreInput.is(InputManager.MS.LMB);
                         boolean rmbHeld = coreInput.is(InputManager.MS.RMB);
                         boolean mmbHeld = coreInput.is(InputManager.MS.MMB);
 
                         switch (type) {
                             case RigCallbacks.MOUSE_DOWN:
-                                if (lmb && !rmbHeld && !mmbHeld) tools.onMousePressed(coreInput);
+                                if (button == RigCallbacks.BUTTON_LEFT && !rmbHeld && !mmbHeld) {
+                                    tools.onMousePressed(coreInput);
+                                }
                                 break;
                             case RigCallbacks.MOUSE_UP:
-                                if (lmb) tools.onMouseReleased(coreInput);
+                                if (button == RigCallbacks.BUTTON_LEFT) {
+                                    tools.onMouseReleased(coreInput);
+                                }
                                 break;
                             case RigCallbacks.MOUSE_MOVE:
                             case RigCallbacks.MOUSE_DRAG: {
-                                boolean lmbHeld = coreInput.is(InputManager.MS.LMB);
                                 if (lmbHeld && !rmbHeld && !mmbHeld) {
                                     tools.onMouseDragged(coreInput);
                                 } else {
@@ -234,12 +238,14 @@ public class VPManager {
                                 }
                                 break;
                             }
-                            case RigCallbacks.MOUSE_WHEEL:
-                                coreInput.pushEvent(InputManager.moveTo(x, y, 0f, 0f));
+                            case RigCallbacks.MOUSE_WHEEL: {
+                                // normalize to wheel "steps" and forward once
                                 float steps = wheelDelta / 120.0f;
+                                coreInput.pushEvent(InputManager.moveTo(x, y, 0f, 0f));
                                 coreInput.pushEvent(InputManager.wheel(steps));
                                 tools.onMouseMoved(coreInput);
                                 break;
+                            }
                             default:
                                 break;
                         }
@@ -324,7 +330,7 @@ public class VPManager {
     /* ========= getters ========= */
     public CameraController  getCameraController() { return controller; }
     public CameraManager     getCameraManager()    { return cameraManager; }
-    public SceneGraph        getSceneGraph()       { return scene; }
+    public SBSceneGraph        getSceneGraph()       { return scene; }
     public VPLayerManager    getLayerManager()     { return layers; }
     public EditorToolManager getToolManager()      { return tools; }
     public Camera            getCamera()           { return camera; }

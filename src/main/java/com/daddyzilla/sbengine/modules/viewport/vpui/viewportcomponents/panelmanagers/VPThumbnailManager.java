@@ -1,13 +1,13 @@
 package com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.panelmanagers;
 
-import com.daddyzilla.sbengine.modules.viewport.vpbackend.SB2DCanvas;
 import com.daddyzilla.sbengine.modules.viewport.vpcamera.ThumbnailCamera;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPLayer;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.DefaultVPLayer;
 import com.daddyzilla.sbengine.modules.viewport.vptilemap.TileLayer;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgeometry.IntRect2D;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImage;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SB2DCanvas;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgeometry.IntRect2D;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
 import java.util.Objects;
 import java.util.Map;

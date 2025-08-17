@@ -1,9 +1,9 @@
 package com.daddyzilla.sbengine.modules.viewport.vpcamera;
 
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPWorldSpace;
-import com.daddyzilla.sbengine.sbcore.sbinput.inputglobal.InputFacadeGlobal;
-import com.daddyzilla.sbengine.sbcore.sbinput.inputmanagers.InputBindings;
-import com.daddyzilla.sbengine.sbcore.sbinput.inputmanagers.InputManager; // compatibility ctor
+import com.daddyzilla.sbengine.sbcore.services.sbinput.inputglobal.InputFacadeGlobal;
+import com.daddyzilla.sbengine.sbcore.services.sbinput.inputmanagers.InputBindings;
+import com.daddyzilla.sbengine.sbcore.services.sbinput.inputmanagers.InputManager;
 
 public class CameraController {
 

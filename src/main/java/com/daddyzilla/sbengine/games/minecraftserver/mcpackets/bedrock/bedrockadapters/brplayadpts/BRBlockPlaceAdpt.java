@@ -1,7 +1,7 @@
 package com.daddyzilla.sbengine.games.minecraftserver.mcpackets.bedrock.bedrockadapters.brplayadpts;
 
 import com.daddyzilla.sbengine.games.minecraftserver.mcpackets.bedrock.bedrocknetwork.BedrockPacketAdapter;
-import com.daddyzilla.sbengine.sbcore.sbtools.sbutils.VarIntUtils;
+import com.daddyzilla.sbengine.sbcore.services.sbtools.sbutils.VarIntUtils;
 
 import java.io.*;
 import java.util.UUID;

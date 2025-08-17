@@ -1,8 +1,8 @@
 package com.daddyzilla.sbengine.modules.viewport.vpcamera;
 
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgeometry.IntRect2D;
-
 import java.lang.reflect.Field;
+
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgeometry.IntRect2D;
 
 /**
  * Dedicated camera for thumbnails.

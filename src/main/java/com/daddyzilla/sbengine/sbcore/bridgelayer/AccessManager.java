@@ -39,9 +39,13 @@ public final class AccessManager {
     private final SBConfigManager configManager;
     private final CacheListLogic cacheListLogic;
 
-    // === NEW: tiny dynamic method registry backing SBAccess.use(...) ===
+    // === tiny dynamic method registry backing SBAccess.use(...) ===
     private final Map<String, Function<Object[], Object>> handlers = new HashMap<>();
     private final Map<String, String> aliases = new HashMap<>();
+
+    // === New: New service fields rendering utilities 
+    private final Map<String, Map<String, ServiceFactory<?>>> factoryDomains = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<String, Map<String, Object>> serviceDomains = new java.util.concurrent.ConcurrentHashMap<>();
 
     private AccessManager(ProductionRegistry productionRegistry) {
         this.productionRegistry = productionRegistry;
@@ -184,5 +188,50 @@ public final class AccessManager {
 
     public CacheListLogic getCacheListLogic() {
         return cacheListLogic;
+    }
+
+    // --- add methods (generic registry) ---
+    public <T> void registerFactory(String domain, String name, ServiceFactory<T> factory) {
+        java.util.Objects.requireNonNull(factory, "factory");
+        factoryDomains.computeIfAbsent(domain, _ -> new java.util.concurrent.ConcurrentHashMap<>())
+                    .put(name, factory);
+    }
+    public void unregisterFactory(String domain, String name) {
+        var m = factoryDomains.get(domain); if (m != null) m.remove(name);
+    }
+    public boolean hasFactory(String domain, String name) {
+        var m = factoryDomains.get(domain); return m != null && m.containsKey(name);
+    }
+    public Object create(String domain, String name, Object... args) {
+        var m = factoryDomains.get(domain);
+        if (m == null) throw new IllegalArgumentException("No factories for domain: " + domain);
+        var f = m.get(name);
+        if (f == null) throw new IllegalArgumentException("No factory named '" + name + "' in " + domain);
+        return f.create(args);
+    }
+    @SuppressWarnings("unchecked")
+    public <T> T create(Class<T> type, String domain, String name, Object... args) {
+        Object o = create(domain, name, args);
+        if (!type.isInstance(o)) throw new IllegalStateException("Factory " + domain + ":" + name +
+            " produced " + (o == null ? "null" : o.getClass().getName()) + ", expected " + type.getName());
+        return (T) o;
+    }
+    public void registerService(String domain, String name, Object service) {
+        serviceDomains.computeIfAbsent(domain, _ -> new java.util.concurrent.ConcurrentHashMap<>())
+                    .put(name, java.util.Objects.requireNonNull(service));
+    }
+    public Object getService(String domain, String name) {
+        var m = serviceDomains.get(domain);
+        if (m == null) throw new IllegalArgumentException("No services for domain: " + domain);
+        var s = m.get(name);
+        if (s == null) throw new IllegalArgumentException("No service named '" + name + "' in " + domain);
+        return s;
+    }
+    @SuppressWarnings("unchecked")
+    public <T> T getService(Class<T> type, String domain, String name) {
+        Object s = getService(domain, name);
+        if (!type.isInstance(s)) throw new IllegalStateException("Service " + domain + ":" + name +
+            " is " + (s == null ? "null" : s.getClass().getName()) + ", expected " + type.getName());
+        return (T) s;
     }
 }

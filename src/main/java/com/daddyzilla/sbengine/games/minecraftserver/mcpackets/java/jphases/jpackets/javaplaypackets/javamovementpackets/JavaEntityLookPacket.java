@@ -1,7 +1,7 @@
 package com.daddyzilla.sbengine.games.minecraftserver.mcpackets.java.jphases.jpackets.javaplaypackets.javamovementpackets;
 
 import com.daddyzilla.sbengine.games.minecraftserver.mcpackets.java.jfoundation.JavaPacket;
-import com.daddyzilla.sbengine.sbcore.sbtools.sbutils.VarIntUtils;
+import com.daddyzilla.sbengine.sbcore.services.sbtools.sbutils.VarIntUtils;
 
 import java.io.DataInputStream;
 import java.io.DataOutputStream;

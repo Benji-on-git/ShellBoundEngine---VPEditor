@@ -2,8 +2,8 @@ package com.daddyzilla.sbengine.modules.viewport.vpbackend;
 
 import java.util.function.Consumer;
 
-import com.daddyzilla.sbengine.sbcore.sbgpu.gpurenderers.SBGPUBackend;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBDrawList;
+import com.daddyzilla.sbengine.sbcore.services.sbgpu.gpurenderers.SBGPUBackend;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBDrawList;
 
 /**
  * Small helper to build a frame's command list and push it to the selected backend.

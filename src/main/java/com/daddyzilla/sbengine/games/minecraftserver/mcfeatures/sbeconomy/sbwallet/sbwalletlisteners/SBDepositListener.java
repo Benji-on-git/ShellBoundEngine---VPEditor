@@ -7,9 +7,9 @@ import com.daddyzilla.sbengine.games.minecraftserver.mcfeatures.sbeconomy.SBEcon
 import com.daddyzilla.sbengine.games.minecraftserver.mcfeatures.sbeconomy.SBVirtualToPhysicalCurrencyManager;
 import com.daddyzilla.sbengine.games.minecraftserver.mcfeatures.sbeconomy.sbwallet.SBWalletHoverProvider;
 import com.daddyzilla.sbengine.games.minecraftserver.mcfeatures.sbeconomy.sbwallet.SBWalletManager;
-import com.daddyzilla.sbengine.sbcore.sbinventory.SBInventory;
-import com.daddyzilla.sbengine.sbcore.sbinventory.SBInventoryManager;
-import com.daddyzilla.sbengine.sbcore.sbinventory.SBItem;
+import com.daddyzilla.sbengine.sbcore.services.sbinventory.SBInventory;
+import com.daddyzilla.sbengine.sbcore.services.sbinventory.SBInventoryManager;
+import com.daddyzilla.sbengine.sbcore.services.sbinventory.SBItem;
 
 public class SBDepositListener {
 

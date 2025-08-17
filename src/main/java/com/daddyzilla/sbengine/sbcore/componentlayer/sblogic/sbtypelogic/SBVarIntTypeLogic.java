@@ -5,7 +5,7 @@ import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbjsondata.SBJsonPri
 import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbjsonlogic.SBJsonElementLogic;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbjsonlogic.SBJsonPrimitiveLogic;
 import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryInterface.SBTypeInterface;
-import com.daddyzilla.sbengine.sbcore.sbtools.sbutils.VarIntUtils;
+import com.daddyzilla.sbengine.sbcore.services.sbtools.sbutils.VarIntUtils;
 
 import java.io.DataInputStream;
 import java.io.DataOutputStream;

@@ -4,8 +4,8 @@ import com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPLayer;
 import com.daddyzilla.sbengine.modules.viewport.vprenderer.Renderable;
 import com.daddyzilla.sbengine.modules.viewport.vpsettings.grid.GridConfig;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImage;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
 import java.util.Collections;
 import java.util.List;

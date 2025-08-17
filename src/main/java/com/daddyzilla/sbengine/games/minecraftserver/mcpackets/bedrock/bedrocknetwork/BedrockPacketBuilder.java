@@ -52,7 +52,7 @@ public class BedrockPacketBuilder {
     /**
      * Writes an SBItem to the buffer, handling legacy numeric IDs or modern JSON string IDs.
      */
-    public BedrockPacketBuilder writeItem(com.daddyzilla.sbengine.sbcore.sbinventory.SBItem item) {
+    public BedrockPacketBuilder writeItem(com.daddyzilla.sbengine.sbcore.services.sbinventory.SBItem item) {
         if (item == null) {
             buffer.putShort((short) -1); // no item
             return this;
@@ -105,12 +105,12 @@ public class BedrockPacketBuilder {
         return builder.build();
     }
 
-    public static byte[] buildWindowItemsPacket(byte windowId, java.util.List<com.daddyzilla.sbengine.sbcore.sbinventory.SBItem> items) {
+    public static byte[] buildWindowItemsPacket(byte windowId, java.util.List<com.daddyzilla.sbengine.sbcore.services.sbinventory.SBItem> items) {
         BedrockPacketBuilder builder = new BedrockPacketBuilder(1024);
         builder.writeVarInt(0x30) // WindowItems packet ID (example)
                .writeByte(windowId);
         builder.writeVarInt(items.size());
-        for (com.daddyzilla.sbengine.sbcore.sbinventory.SBItem item : items) {
+        for (com.daddyzilla.sbengine.sbcore.services.sbinventory.SBItem item : items) {
             builder.writeItem(item);
         }
         return builder.build();

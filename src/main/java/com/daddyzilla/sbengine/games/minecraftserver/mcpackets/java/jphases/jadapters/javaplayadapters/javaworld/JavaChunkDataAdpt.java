@@ -7,7 +7,7 @@ import com.daddyzilla.sbengine.games.minecraftserver.mcpackets.java.jfoundation.
 import com.daddyzilla.sbengine.games.minecraftserver.mcpackets.java.jphases.jpackets.javaplaypackets.javaworldpackets.JavaChunkDataPacket;
 import com.daddyzilla.sbengine.games.minecraftserver.mcpackets.java.jphases.jpackets.javaplaypackets.javaworldpackets.JavaChunkDecoder;
 import com.daddyzilla.sbengine.games.minecraftserver.mcpackets.java.jphases.jpackets.javaplaypackets.javaworldpackets.JavaChunkEncoder;
-import com.daddyzilla.sbengine.sbcore.sbtools.sbutils.VarIntUtils;
+import com.daddyzilla.sbengine.sbcore.services.sbtools.sbutils.VarIntUtils;
 
 import java.io.DataInputStream;
 import java.io.DataOutputStream;

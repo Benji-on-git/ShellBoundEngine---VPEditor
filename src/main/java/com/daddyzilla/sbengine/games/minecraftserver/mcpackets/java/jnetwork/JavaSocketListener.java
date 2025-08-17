@@ -21,7 +21,7 @@ import com.daddyzilla.sbengine.games.minecraftserver.mcpackets.java.jphases.jpac
 import com.daddyzilla.sbengine.games.minecraftserver.mcpackets.java.jphases.jpackets.javastatuspackets.JavaStatusResponsePacket;
 import com.daddyzilla.sbengine.sbcore.sbnetwork.networkprotocol.SBPlayerSessionManager;
 import com.daddyzilla.sbengine.sbcore.sbnetwork.networkprotocol.SBProtocolState;
-import com.daddyzilla.sbengine.sbcore.sbtools.sbutils.VarIntUtils;
+import com.daddyzilla.sbengine.sbcore.services.sbtools.sbutils.VarIntUtils;
 
 import java.io.*;
 import java.net.*;

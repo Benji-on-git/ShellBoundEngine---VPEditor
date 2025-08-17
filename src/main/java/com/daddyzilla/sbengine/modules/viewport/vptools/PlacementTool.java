@@ -1,17 +1,17 @@
 package com.daddyzilla.sbengine.modules.viewport.vptools;
 
-import com.daddyzilla.sbengine.modules.viewport.vpbackend.SB2DCanvas;
 import com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.DefaultVPLayer;
-import com.daddyzilla.sbengine.modules.viewport.vpcore.RenderPass;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPLayer;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPLayerManager;
 import com.daddyzilla.sbengine.modules.viewport.vptilemap.TileLayer;
 import com.daddyzilla.sbengine.modules.viewport.vptoolsystem.EditorTool;
 import com.daddyzilla.sbengine.modules.viewport.vptoolsystem.EditorToolManager;
-import com.daddyzilla.sbengine.sbcore.sbinput.inputmanagers.InputManager;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.services.sbinput.inputmanagers.InputManager;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SB2DCanvas;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
+import java.lang.reflect.Method;
 import java.util.function.Supplier;
 
 /**
@@ -20,16 +20,17 @@ import java.util.function.Supplier;
  * - Drag places across multiple cells
  * - Shows a semi-transparent preview tile under the cursor
  *
- * Expects EditorToolManager to route inputmanager events.
+ * Expects EditorToolManager to route InputManager events.
  */
 public final class PlacementTool implements EditorTool {
 
     /* ---------------------------- Config/refs ---------------------------- */
-    private final int                grid;               // tile size in pixels
-    private final VPLayerManager     layerMgr;
-    private final Camera             cam;
-    private final EditorToolManager  history;
-    private final Supplier<RenderPass> rendererSupplier;   // for dirty rect updates
+    private final int                         grid;               // tile size in pixels
+    private final VPLayerManager              layerMgr;
+    private final Camera                      cam;
+    private final EditorToolManager           history;
+    // Accept either RenderPass or SB2DCanvas; store generically
+    private final Supplier<Object>            rendererSupplier;
 
     /* ----------------------------- State -------------------------------- */
     private int lastTx = Integer.MIN_VALUE; // last placed tile (tile-space)
@@ -43,16 +44,17 @@ public final class PlacementTool implements EditorTool {
     // simple brush name (until you plug in a palette)
     private String brushId = "grass";
 
+    // Overload so call sites can pass this::getRenderer when it returns SB2DCanvas
     public PlacementTool(int gridSize,
                          VPLayerManager mgr,
                          Camera cam,
                          EditorToolManager toolMgr,
-                         Supplier<RenderPass> rendererSupplier) {
-        this.grid             = gridSize;
-        this.layerMgr         = mgr;
-        this.cam              = cam;
-        this.history          = toolMgr;
-        this.rendererSupplier = (rendererSupplier != null) ? rendererSupplier : () -> null;
+                         Supplier<SB2DCanvas> rendererSupplier) {
+        this.grid     = gridSize;
+        this.layerMgr = mgr;
+        this.cam      = cam;
+        this.history  = toolMgr;
+        this.rendererSupplier = (rendererSupplier != null) ? () -> rendererSupplier.get() : () -> null;
     }
 
     /* ----------------------------- Tool meta ---------------------------- */
@@ -93,7 +95,7 @@ public final class PlacementTool implements EditorTool {
     /* ----------------------------- Keyboard ----------------------------- */
     @Override
     public void onKey(InputManager input) {
-        // (optional) swap brush with number keys later via input.is(inputmanager.KB.DIGIT1) etc.
+        // (optional) swap brush with number keys later via input.is(InputManager.KB.DIGIT1) etc.
     }
 
     /* ------------------------------ Mouse -------------------------------- */
@@ -171,17 +173,24 @@ public final class PlacementTool implements EditorTool {
     }
 
     private void placeTile(final TileLayer tl, final int tx, final int ty) {
-        final String prev = tl.getTile(tx, ty);
-        tl.setTile(tx, ty, brushId);
+        final String prev  = tl.getTile(tx, ty);
+        final String newId = this.brushId; // snapshot brush at action time
+
+        // No-op? Don't spam history.
+        if ((prev == null && newId == null) || (prev != null && prev.equals(newId))) {
+            return;
+        }
+
+        tl.setTile(tx, ty, newId);
 
         history.pushCommand(new EditorToolManager.EditorCommand() {
-            public void undo() {
+            @Override public void undo() {
                 if (prev == null) tl.removeTile(tx, ty);
                 else              tl.setTile(tx, ty, prev);
                 afterChange(tx, ty);
             }
-            public void redo() {
-                tl.setTile(tx, ty, brushId);
+            @Override public void redo() {
+                tl.setTile(tx, ty, newId);
                 afterChange(tx, ty);
             }
             private void afterChange(int xTile, int yTile) {
@@ -201,9 +210,13 @@ public final class PlacementTool implements EditorTool {
         }
     }
 
+    /**
+     * Try to use dirty-rect API if available; otherwise fall back to markDirty().
+     * Works with either SB2DCanvas or any RenderPass that exposes these methods.
+     */
     private void markDirtyForTile(int tx, int ty) {
-        final RenderPass r = rendererSupplier.get();
-        if (!(r instanceof SB2DCanvas c)) return;
+        final Object canvas = rendererSupplier.get();
+        if (canvas == null) return;
 
         final int screenW = (int) cam.getViewportWidth();
         final int screenH = (int) cam.getViewportHeight();
@@ -213,11 +226,19 @@ public final class PlacementTool implements EditorTool {
         final int sy = Math.round((ty * (float) grid - cy) * z + screenH * 0.5f);
         final int size = Math.max(1, Math.round(grid * z));
 
-        if (c.isDirtyRectanglesEnabled()) {
-            c.markDirtyRegion(sx, sy, size, size);
-        } else {
-            c.markDirty();
-        }
+        try {
+            // Prefer markDirtyRegion if present
+            Method mRegion = canvas.getClass().getMethod("markDirtyRegion", int.class, int.class, int.class, int.class);
+            mRegion.invoke(canvas, sx, sy, size, size);
+            return;
+        } catch (NoSuchMethodException ignored) {
+            // fall through to markDirty()
+        } catch (Exception ignored) { /* best-effort */ }
+
+        try {
+            Method m = canvas.getClass().getMethod("markDirty");
+            m.invoke(canvas);
+        } catch (Exception ignored) { /* best-effort */ }
     }
 
     /* --------------------------- Optional API --------------------------- */

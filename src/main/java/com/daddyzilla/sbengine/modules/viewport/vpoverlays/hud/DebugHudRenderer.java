@@ -1,8 +1,8 @@
 package com.daddyzilla.sbengine.modules.viewport.vpoverlays.hud;
 
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbtext.sbtextrenderer.SBTextRenderer;
 import com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.sbtextrenderer.SBTextRenderer;
 
 public class DebugHudRenderer {
     private static final boolean SHOW_WINDOW_CENTER = false;

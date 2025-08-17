@@ -2,8 +2,8 @@ package com.daddyzilla.sbengine.games.minecraftserver.mcpackets.java.jphases.jad
 
 import com.daddyzilla.sbengine.games.minecraftserver.mcpackets.corepackets.commonphases.play.player.ClientInformationPacket;
 import com.daddyzilla.sbengine.games.minecraftserver.mcpackets.java.jfoundation.JavaPacketAdapter;
-import com.daddyzilla.sbengine.sbcore.sbtools.sbutils.StringUtil;
-import com.daddyzilla.sbengine.sbcore.sbtools.sbutils.VarIntUtils;
+import com.daddyzilla.sbengine.sbcore.services.sbtools.sbutils.StringUtil;
+import com.daddyzilla.sbengine.sbcore.services.sbtools.sbutils.VarIntUtils;
 
 import java.io.DataInputStream;
 import java.io.DataOutputStream;

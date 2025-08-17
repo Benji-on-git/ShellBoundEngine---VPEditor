@@ -2,10 +2,10 @@ package com.daddyzilla.sbengine.modules.viewport.vpcore.pipelinemanagers;
 
 import com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera;
 import com.daddyzilla.sbengine.modules.viewport.vprenderer.Renderable;
-import com.daddyzilla.sbengine.modules.viewport.vprenderer.SceneGraph;
 import com.daddyzilla.sbengine.modules.viewport.vptoolsystem.EditorToolManager;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImage;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SBSceneGraph;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
 /**
  * Stateless pipeline that performs the actual drawing.
@@ -44,7 +44,7 @@ public class CanvasRenderPipeline {
      */
     public void renderTo(SBRawImage framebuffer,
                          Camera camera,
-                         SceneGraph scene,
+                         SBSceneGraph scene,
                          Renderable[] overlays,
                          EditorToolManager tools,
                          int bgARGB,
@@ -93,7 +93,7 @@ public class CanvasRenderPipeline {
     /** Backward-compatible overload: full redraw (no clip). */
     public void renderTo(SBRawImage framebuffer,
                          Camera camera,
-                         SceneGraph scene,
+                         SBSceneGraph scene,
                          Renderable[] overlays,
                          EditorToolManager tools,
                          int bgARGB,

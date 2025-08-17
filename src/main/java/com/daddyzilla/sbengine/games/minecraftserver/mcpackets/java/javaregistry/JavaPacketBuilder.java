@@ -5,8 +5,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import com.daddyzilla.sbengine.sbcore.sbnetwork.materialidmapper.SBMaterialMapManager;
+import com.daddyzilla.sbengine.sbcore.services.sbinventory.SBItem;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbjsonlogic.SBJsonObjectLogic;
-import com.daddyzilla.sbengine.sbcore.sbinventory.SBItem;
 
 /**
  * Helper class to build Minecraft Java protocol packets.

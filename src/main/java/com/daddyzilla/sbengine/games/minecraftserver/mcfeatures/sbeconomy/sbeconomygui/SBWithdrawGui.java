@@ -4,8 +4,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-import com.daddyzilla.sbengine.sbcore.sbguicomponents.SBGuiManager;
-import com.daddyzilla.sbengine.sbcore.sbinventory.*;
+import com.daddyzilla.sbengine.sbcore.services.sbguicomponents.SBGuiManager;
+import com.daddyzilla.sbengine.sbcore.services.sbinventory.*;
 import com.daddyzilla.sbengine.games.minecraftserver.mcfeatures.sbeconomy.*;
 import com.daddyzilla.sbengine.games.minecraftserver.mcfeatures.sbeconomy.sbwallet.SBWalletManager;
 

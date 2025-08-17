@@ -5,7 +5,7 @@ import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.nbttagsdata.ByteArra
 import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbjsondata.*;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbjsonlogic.*;
 import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryInterface.NBTTagInterface;
-import com.daddyzilla.sbengine.sbcore.sbtools.sbtype.TagType;
+import com.daddyzilla.sbengine.sbcore.services.sbtools.sbtype.TagType;
 
 import java.util.*;
 

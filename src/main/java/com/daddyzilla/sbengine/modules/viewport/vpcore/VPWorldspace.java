@@ -1,7 +1,7 @@
 package com.daddyzilla.sbengine.modules.viewport.vpcore;
 
 import com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgeometry.IntRect2D;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgeometry.IntRect2D;
 
 /**
  * Central utility for world-to-screen and screen-to-world coordinate conversions.

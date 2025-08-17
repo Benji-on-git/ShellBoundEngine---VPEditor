@@ -10,7 +10,7 @@ import com.daddyzilla.sbengine.sbcore.sbnetwork.networkprotocol.SBNetworkManager
 import com.daddyzilla.sbengine.sbcore.sbnetwork.networkprotocol.SBPlayerSession;
 import com.daddyzilla.sbengine.sbcore.sbnetwork.networkprotocol.SBPlayerSessionManager;
 import com.daddyzilla.sbengine.sbcore.sbnetwork.networkprotocol.SBProtocolState;
-import com.daddyzilla.sbengine.sbcore.sbtools.sbutils.VarIntUtils;
+import com.daddyzilla.sbengine.sbcore.services.sbtools.sbutils.VarIntUtils;
 
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;

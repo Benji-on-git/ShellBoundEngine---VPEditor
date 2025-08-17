@@ -1,9 +1,9 @@
 package com.daddyzilla.sbengine.modules.viewport.vpcore.pipelinemanagers;
 
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImage;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbtext.sbfontsetlist.SBBitmapSet;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbtext.sbtextrenderer.SBTextRenderer;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.sbfontsetlist.SBBitmapSet;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.sbtextrenderer.SBTextRenderer;
 
 /**
  * Viewport-level text facade that centralizes SBTextRenderer usage (bitmap-only).

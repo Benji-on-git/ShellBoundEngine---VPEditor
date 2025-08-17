@@ -7,10 +7,12 @@ import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryInterface.*
 import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factorycache.factorycachelogic.*;
 import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryclass.*;
 import com.daddyzilla.sbengine.sbcore.bridgelayer.AccessManager;
+import com.daddyzilla.sbengine.sbcore.bridgelayer.ServiceFactory;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbjsonlogic.SBJsonElementLogic;
 
 import java.util.Collection;
 import java.util.Set;
+import java.util.function.Function;
 
 /**
  * Central facade access point for all SBCore subsystems.
@@ -50,7 +52,6 @@ public final class SBAccess {
 
     public static AccessManager getAccessManager() {
         if (accessManager != null) return accessManager;
-        // Fallback to the singleton if present
         try {
             return AccessManager.getInstance();
         } catch (IllegalStateException ignored) {
@@ -58,17 +59,56 @@ public final class SBAccess {
         }
     }
 
-    // === Universal dynamic method calls (your friendly entry point) ===
+    // === Universal dynamic method calls (friendly entry point) ===
 
-    /** Preferred: SBAccess.use("presentFrame", drawList); */
     public static Object use(String methodName, Object... args) {
         return getAccessManager().use(methodName, args);
     }
 
-    /** Typed helper: SBAccess.use(Boolean.class, "isFeatureOn") */
     public static <T> T use(Class<T> returnType, String methodName, Object... args) {
         Object r = use(methodName, args);
         return returnType.isInstance(r) ? returnType.cast(r) : null;
+    }
+
+    public static void registerMethod(String canonicalName, Function<Object[], Object> impl) {
+        getAccessManager().registerMethod(canonicalName, impl);
+    }
+    public static void alias(String alias, String canonicalName) {
+        getAccessManager().alias(alias, canonicalName);
+    }
+
+    // === Generic FACTORY registry ===
+
+    public static Object create(String domain, String name, Object... args) {
+        return getAccessManager().create(domain, name, args);
+    }
+
+    public static <T> T create(Class<T> type, String domain, String name, Object... args) {
+        return getAccessManager().create(type, domain, name, args);
+    }
+
+    public static <T> void registerFactory(String domain, String name, ServiceFactory<T> factory) {
+        getAccessManager().registerFactory(domain, name, factory);
+    }
+    public static void unregisterFactory(String domain, String name) {
+        getAccessManager().unregisterFactory(domain, name);
+    }
+    public static boolean hasFactory(String domain, String name) {
+        return getAccessManager().hasFactory(domain, name);
+    }
+
+    // === Generic SERVICE registry ===
+
+    public static void registerService(String domain, String name, Object service) {
+        getAccessManager().registerService(domain, name, service);
+    }
+
+    public static Object getService(String domain, String name) {
+        return getAccessManager().getService(domain, name);
+    }
+
+    public static <T> T getService(Class<T> type, String domain, String name) {
+        return getAccessManager().getService(type, domain, name);
     }
 
     // === NBT Facade Manager ===
@@ -174,4 +214,74 @@ public final class SBAccess {
     public static String toJsonString(SBComponent component) {
         return getJsonSerializer().toJsonString(component);
     }
+
+    // =====================================================================
+    // === Extensions: enums, aliases, and adapters available via SBAccess ===
+    // =====================================================================
+
+    /** Extension hub available via SBAccess only. */
+    public static final class Ext {
+
+        /** All supported extension kinds. */
+        public enum Kind {
+            CAMERA2D,
+            SURFACE
+        }
+
+        /** Alias for the core camera contract. Use: `implements SBAccess.Ext.Camera2D`. */
+        public interface Camera2D
+                extends com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SBCamera2D { }
+
+        /** Alias for the core surface contract. Use: `implements SBAccess.Ext.Surface`. */
+        public interface Surface
+                extends com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.backend.SBCanvasSurface { }
+
+        /** Generic adapter: convert an arbitrary object into a requested extension type (or null). */
+        @FunctionalInterface
+        public interface Adapter<T> { T adapt(Object source); }
+
+        // Registry of adapters by kind.
+        private static final java.util.EnumMap<Kind, Adapter<?>> ADAPTERS =
+                new java.util.EnumMap<>(Kind.class);
+
+        /** Register/override an adapter for a given kind. Usually done at bootstrap. */
+        public static <T> void register(Kind kind, Adapter<T> adapter) {
+            if (kind == null || adapter == null) {
+                throw new IllegalArgumentException("kind/adapter must not be null");
+            }
+            ADAPTERS.put(kind, adapter);
+        }
+
+        /** Try to adapt `source` to a given extension kind. Falls back to `defaultValue` if not possible. */
+        @SuppressWarnings("unchecked")
+        public static <T> T adapt(Kind kind, Object source, T defaultValue) {
+            if (source == null) return defaultValue;
+
+            switch (kind) {
+                case CAMERA2D -> {
+                    if (source instanceof Camera2D) return (T) source;
+                    if (source instanceof com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SBCamera2D)
+                        return (T) source;
+                }
+                case SURFACE -> {
+                    if (source instanceof Surface) return (T) source;
+                    if (source instanceof com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.backend.SBCanvasSurface)
+                        return (T) source;
+                }
+            }
+
+            Adapter<?> adapter = ADAPTERS.get(kind);
+            if (adapter != null) {
+                Object r = ((Adapter<Object>) adapter).adapt(source);
+                if (r != null) return (T) r;
+            }
+            return defaultValue;
+        }
+
+        private Ext() { }
+    }
+
+    // Convenience aliases (optional) to avoid long names at call sites:
+    public interface SBCamera2B extends Ext.Camera2D { }
+    public interface SBSurface  extends Ext.Surface  { }
 }

@@ -2,7 +2,7 @@ package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbconfiglogic;
 
 import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbconfigdata.SBConfigLoaderData;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbjsonlogic.SBJsonObjectLogic;
-import com.daddyzilla.sbengine.sbcore.sbtools.sbutils.SBJsonUtils;
+import com.daddyzilla.sbengine.sbcore.services.sbtools.sbutils.SBJsonUtils;
 
 import java.io.InputStream;
 

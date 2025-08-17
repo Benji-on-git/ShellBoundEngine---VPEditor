@@ -7,7 +7,7 @@ import java.util.UUID;
 
 import com.daddyzilla.sbengine.games.minecraftserver.mcpackets.java.jfoundation.JavaPacketAdapter;
 import com.daddyzilla.sbengine.games.minecraftserver.mcpackets.java.jphases.jpackets.javastatuspackets.JavaStatusResponsePacket;
-import com.daddyzilla.sbengine.sbcore.sbtools.sbutils.VarIntUtils;
+import com.daddyzilla.sbengine.sbcore.services.sbtools.sbutils.VarIntUtils;
 
 public class JavaStatusResponseAdpt extends JavaPacketAdapter<JavaStatusResponsePacket> {
 

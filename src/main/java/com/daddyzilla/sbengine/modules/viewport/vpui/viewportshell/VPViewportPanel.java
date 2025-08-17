@@ -1,16 +1,15 @@
 package com.daddyzilla.sbengine.modules.viewport.vpui.viewportshell;
 
-import com.daddyzilla.sbengine.modules.viewport.vpbackend.SB2DCanvas;
+import static com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImageAccess.*;
+
 import com.daddyzilla.sbengine.modules.viewport.vpcamera.CameraController;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPManager;
 import com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.layers.VPLayerPanel;
-
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.color.SBColor;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImage;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbtext.sbtextrenderer.SBTextRenderer;
-
-import static com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImageAccess.*; // width(), height(), blit(...)
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SB2DCanvas;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.color.SBColor;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.sbtextrenderer.SBTextRenderer;
 
 /**
  * Headless viewport panel (no Swing/AWT).
@@ -67,16 +66,15 @@ public final class VPViewportPanel {
         }
         this.sbCanvas = canvas;
 
-        // Create the Layers panel with a tiny text bridge (we render text via SBTextRenderer).
+        // Create the Layers panel with a tiny text bridge (render via SBTextRenderer).
         this.layerPanel = new VPLayerPanel(vpManager, LAYER_PANEL_W, 1, new VPLayerPanel.PanelListener() {
             @Override public void drawText(SBRawImage dst, int x, int y, String text, int argb) {
-                SBGraphics2D gg = new SBGraphics2D(dst);
-                // simple left/top; panel centers vertically inside the row itself
+                SBGraphics2D gg = dst.createGraphics();
                 SBTextRenderer.drawText(gg, text, x, y, LAYER_TEXT_SCALE, argb);
             }
-            @Override public String prompt(String title, String initial) { return initial; } // wire to host UI when ready
-            @Override public boolean confirm(String message) { return true; }               // wire to host UI when ready
-            @Override public void requestRepaint() { forceRenderNext = true; }
+            @Override public String  prompt(String title, String initial) { return initial; } // wire to host UI when ready
+            @Override public boolean confirm(String message) { return true; }                 // wire to host UI when ready
+            @Override public void    requestRepaint() { forceRenderNext = true; }
         });
     }
 
@@ -100,7 +98,8 @@ public final class VPViewportPanel {
 
     /** Returns true if a fresh render is recommended before draw (size change or engine dirty). */
     public boolean isDirty() {
-        return forceRenderNext || (sbCanvas != null && sbCanvas.isDirty());
+        Boolean canvasDirty = reflectIsDirty(sbCanvas);
+        return forceRenderNext || (canvasDirty != null && canvasDirty.booleanValue());
     }
 
     /** Toggle the visibility of the Layers panel overlay. */
@@ -124,7 +123,9 @@ public final class VPViewportPanel {
         SBRawImage frame = sbCanvas.getFrame();
         if (frame == null || width(frame) != width || height(frame) != height) {
             vpManager.onViewportResized(width, height); // triggers sbCanvas.resize(...)
-            sbCanvas.renderNow();                       // render a fresh frame at the new size
+            // renderNow() replacement:
+            sbCanvas.markDirty();
+            sbCanvas.render(null);
             frame = sbCanvas.getFrame();
             if (frame == null) {
                 drawFallback(target);
@@ -134,8 +135,9 @@ public final class VPViewportPanel {
         }
 
         // Render if anything dirtied since last time (or we requested it)
-        if (forceRenderNext || sbCanvas.isDirty()) {
-            sbCanvas.renderNow();
+        if (forceRenderNext || isCanvasDirty(sbCanvas)) {
+            // renderNow() replacement:
+            sbCanvas.render(null);
             frame = sbCanvas.getFrame();
             if (frame == null) {
                 drawFallback(target);
@@ -163,6 +165,22 @@ public final class VPViewportPanel {
 
     // ---- Helpers ----------------------------------------------------------------
 
+    private static boolean isCanvasDirty(SB2DCanvas c) {
+        Boolean d = reflectIsDirty(c);
+        return d != null ? d.booleanValue() : true; // if canvas doesn't expose isDirty(), just render
+    }
+
+    private static Boolean reflectIsDirty(SB2DCanvas c) {
+        if (c == null) return null;
+        try {
+            var m = c.getClass().getMethod("isDirty");
+            Object r = m.invoke(c);
+            return (r instanceof Boolean) ? (Boolean) r : null;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
     /** Ensure the layer panel buffer exists and matches the current viewport height. */
     private void ensureLayerPanelBuffer() {
         int ph = Math.max(1, height - UI_MARGIN * 2);
@@ -178,7 +196,7 @@ public final class VPViewportPanel {
     // ---- Fallback (headless, no text) -------------------------------------------
 
     private void drawFallback(SBRawImage dst) {
-        SBGraphics2D g = new SBGraphics2D(dst);
+        SBGraphics2D g = dst.createGraphics();
         g.setColor(BG_FALLBACK.argb()).fillRect(0, 0, width(dst), height(dst));
         // simple “X” and border as a visual indicator
         int W = width(dst), H = height(dst);

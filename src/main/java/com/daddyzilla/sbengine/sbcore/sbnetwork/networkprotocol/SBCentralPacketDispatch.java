@@ -9,7 +9,7 @@ import com.daddyzilla.sbengine.games.minecraftserver.mcpackets.java.javaregistry
 import com.daddyzilla.sbengine.games.minecraftserver.mcpackets.java.jfoundation.JavaPacketAdapter;
 import com.daddyzilla.sbengine.games.minecraftserver.mcpackets.java.jnetwork.JavaNetworkManagerImpl;
 import com.daddyzilla.sbengine.games.minecraftserver.mcpackets.java.jphases.jadapters.javaplayadapters.javaaction.JavaChatCommandAdpt;
-import com.daddyzilla.sbengine.sbcore.sbtools.sbutils.VarIntUtils;
+import com.daddyzilla.sbengine.sbcore.services.sbtools.sbutils.VarIntUtils;
 
 import java.io.*;
 import java.util.UUID;

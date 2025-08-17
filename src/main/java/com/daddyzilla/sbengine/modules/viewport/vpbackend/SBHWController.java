@@ -1,11 +1,11 @@
 package com.daddyzilla.sbengine.modules.viewport.vpbackend;
 
 import com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera;
-import com.daddyzilla.sbengine.modules.viewport.vprenderer.SceneGraph;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.core.SBRawImage;
-import com.daddyzilla.sbengine.sbcore.sbscheduler.SBTask;
-import com.daddyzilla.sbengine.sbcore.sbscheduler.SBTaskHandle;
-import com.daddyzilla.sbengine.sbcore.sbscheduler.SBTaskScheduler;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SBSceneGraph;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
+import com.daddyzilla.sbengine.sbcore.services.sbscheduler.SBTask;
+import com.daddyzilla.sbengine.sbcore.services.sbscheduler.SBTaskHandle;
+import com.daddyzilla.sbengine.sbcore.services.sbscheduler.SBTaskScheduler;
 
 /**
  * SBHWController — hardware rendering orchestrator (stubbed for now).
@@ -47,7 +47,7 @@ public class SBHWController {
         log("[SBHWController] Resized to " + viewportWidth + "x" + viewportHeight);
     }
 
-    public void render(SceneGraph scene, Camera camera) {
+    public void render(SBSceneGraph scene, Camera camera) {
         if (!initialized) { warn("[SBHWController] render() before init()."); return; }
         if (scene == null || camera == null) return;
         // TODO: issue GPU draw calls from SceneGraph using camera

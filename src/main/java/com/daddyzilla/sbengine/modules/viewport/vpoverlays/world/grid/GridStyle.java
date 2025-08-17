@@ -1,6 +1,6 @@
 package com.daddyzilla.sbengine.modules.viewport.vpoverlays.world.grid;
 
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
 /** Rendering style for the grid (colors, pixel thickness, blend, AA). */
 public class GridStyle {

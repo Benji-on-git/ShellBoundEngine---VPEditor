@@ -5,7 +5,7 @@ import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.nbttagsdata.DoubleTa
 import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbjsondata.SBJsonObjectData;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbjsondata.SBJsonPrimitiveData;
 import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryInterface.NBTTagInterface;
-import com.daddyzilla.sbengine.sbcore.sbtools.sbtype.TagType;
+import com.daddyzilla.sbengine.sbcore.services.sbtools.sbtype.TagType;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbjsondata.SBJsonElementData;
 
 import java.util.Map;

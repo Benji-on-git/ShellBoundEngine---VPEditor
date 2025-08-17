@@ -1,6 +1,6 @@
 package com.daddyzilla.sbengine.modules.viewport.vpcore.pipelinemanagers;
 
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
 /**
  * AWT-free background renderer.

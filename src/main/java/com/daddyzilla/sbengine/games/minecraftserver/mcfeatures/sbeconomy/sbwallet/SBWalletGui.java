@@ -3,7 +3,7 @@ package com.daddyzilla.sbengine.games.minecraftserver.mcfeatures.sbeconomy.sbwal
 import com.daddyzilla.sbengine.games.minecraftserver.mcfeatures.sbeconomy.SBCurrencyFormatter;
 import com.daddyzilla.sbengine.games.minecraftserver.mcfeatures.sbeconomy.SBEconomySettings;
 import com.daddyzilla.sbengine.games.minecraftserver.mcfeatures.sbeconomy.sbeconomygui.SBGuiManager;
-import com.daddyzilla.sbengine.sbcore.sbguicomponents.SBBaseGui;
+import com.daddyzilla.sbengine.sbcore.services.sbguicomponents.SBBaseGui;
 
 import java.util.UUID;
 

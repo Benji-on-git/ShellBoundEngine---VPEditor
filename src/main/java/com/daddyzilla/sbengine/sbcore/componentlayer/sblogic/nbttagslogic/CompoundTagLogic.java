@@ -8,7 +8,7 @@ import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.nbttagsdata.Compound
 import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbjsondata.*;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbjsonlogic.SBJsonObjectLogic;
 import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryInterface.NBTTagInterface;
-import com.daddyzilla.sbengine.sbcore.sbtools.sbtype.TagType;
+import com.daddyzilla.sbengine.sbcore.services.sbtools.sbtype.TagType;
 
 /**
  * Logic wrapper for CompoundTagData implementing NBTTag interface.
@@ -113,7 +113,7 @@ public class CompoundTagLogic implements NBTTagInterface, SBMethodResolver {
             String key = entry.getKey();
             SBJsonElementData jsonElement = entry.getValue();
 
-            NBTTagInterface tag = com.daddyzilla.sbengine.sbcore.sbtools.sbdeserializers.nbt.NBTJsonConverter.fromJson(jsonElement);
+            NBTTagInterface tag = com.daddyzilla.sbengine.sbcore.services.sbtools.sbdeserializers.nbt.NBTJsonConverter.fromJson(jsonElement);
             tag.setName(key);
             data.getValue().put(key, tag);
         }

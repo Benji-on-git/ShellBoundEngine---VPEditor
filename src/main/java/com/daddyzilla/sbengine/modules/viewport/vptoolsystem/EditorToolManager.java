@@ -3,8 +3,8 @@ package com.daddyzilla.sbengine.modules.viewport.vptoolsystem;
 import java.util.*;
 import java.util.function.Consumer;
 
-import com.daddyzilla.sbengine.sbcore.sbinput.inputmanagers.InputManager;
-import com.daddyzilla.sbengine.sbcore.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.services.sbinput.inputmanagers.InputManager;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
 public class EditorToolManager {
 

@@ -5,8 +5,8 @@ import com.daddyzilla.sbengine.games.minecraftserver.mcpackets.bedrock.bsniff.be
 import com.daddyzilla.sbengine.games.minecraftserver.mcpackets.bedrock.bsniff.bedrocksnifftypes.BedrockSniffedPacket;
 import com.daddyzilla.sbengine.games.minecraftserver.mcpackets.corepackets.commonphases.play.world.CommonChunkData;
 import com.daddyzilla.sbengine.games.minecraftserver.mcpackets.corepackets.commonphases.play.world.CommonChunkManager;
-import com.daddyzilla.sbengine.sbcore.sbchat.ChatManager;
 import com.daddyzilla.sbengine.sbcore.sbnetwork.networkprotocol.*;
+import com.daddyzilla.sbengine.sbcore.services.sbchat.ChatManager;
 
 import java.io.*;
 import java.net.DatagramPacket;
