@@ -1,11 +1,11 @@
 package com.daddyzilla.sbengine.modules.viewport.vpcore.pipelinemanagers;
 
-import com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera;
+import com.daddyzilla.sbengine.sbcore.accesspoint.SBAccess;
 
+/** Binds a camera’s viewport size using SBAccess shorthand. */
 public class CameraViewportManager {
-    public void sync(Camera camera, int width, int height) {
-        if (camera != null) {
-            camera.setViewportSize(width, height);
-        }
+    public void sync(Object camera, int width, int height) {
+        // canonical; all your aliases resolve to this via CameraViewportShorthand.init()
+        SBAccess.use("Camsize", camera, width, height);
     }
 }

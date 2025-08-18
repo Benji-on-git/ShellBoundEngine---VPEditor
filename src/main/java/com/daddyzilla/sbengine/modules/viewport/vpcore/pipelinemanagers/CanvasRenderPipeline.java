@@ -3,13 +3,13 @@ package com.daddyzilla.sbengine.modules.viewport.vpcore.pipelinemanagers;
 import com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera;
 import com.daddyzilla.sbengine.modules.viewport.vprenderer.Renderable;
 import com.daddyzilla.sbengine.modules.viewport.vptoolsystem.EditorToolManager;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SBSceneGraph;
+import com.daddyzilla.sbengine.sbcore.accesspoint.SBAccess;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
 /**
  * Stateless pipeline that performs the actual drawing.
- * AWT-free. Supports optional clip (dirty rect) via an int-rect.
+ * AWT-free. Uses SBAccess shorthand for scene/camera/G2D.
  */
 public class CanvasRenderPipeline {
 
@@ -35,7 +35,8 @@ public class CanvasRenderPipeline {
      *
      * @param framebuffer Target ARGB image to draw into.
      * @param camera      Camera supplying world→screen transform and viewport size.
-     * @param scene       SceneGraph that will draw layers.
+     * @param scene       SceneGraph-like object (duck typed). Must support a "render(SBGraphics2D, camera)" method,
+     *                    or be wired via SBAccess alias "scene.render".
      * @param overlays    Optional overlay list (may be null).
      * @param tools       Optional tool manager (reserved for future use; may be null).
      * @param bgARGB      Background color (0xAARRGGBB).
@@ -44,7 +45,7 @@ public class CanvasRenderPipeline {
      */
     public void renderTo(SBRawImage framebuffer,
                          Camera camera,
-                         SBSceneGraph scene,
+                         Object scene,
                          Renderable[] overlays,
                          EditorToolManager tools,
                          int bgARGB,
@@ -56,48 +57,93 @@ public class CanvasRenderPipeline {
         final int fbW = framebuffer.getWidth();
         final int fbH = framebuffer.getHeight();
 
-        // Ensure camera viewport is up-to-date
-        camera.setViewportSize(fbW, fbH);
+        // Keep camera viewport in sync (via SBAccess shorthand "Cam")
+        SBAccess.use("Cam", camera, fbW, fbH);
 
-        SBGraphics2D g = framebuffer.createGraphics();
+        // Create G2D from the raw image (through helpers so we can keep the callsites clean)
+        SBGraphics2D g = SBAccess.fix().g2d(framebuffer);
 
-        // Clear background (full or clipped)
+        // Clear background (full or clipped) using the g2d shorthand methods
         if (clip != null) {
             IntRect c = clip.intersect(fbW, fbH);
             if (c.isEmpty()) return;
-            g.setBlendMode(SBGraphics2D.BlendMode.OVERWRITE)
-             .setColor(bgARGB)
-             .fillRect(c.x, c.y, c.w, c.h);
+            SBAccess.use("color", g, bgARGB);
+            SBAccess.use("fill", g, c.x, c.y, c.w, c.h);
         } else {
-            g.setBlendMode(SBGraphics2D.BlendMode.OVERWRITE)
-             .setColor(bgARGB)
-             .fillRect(0, 0, fbW, fbH);
+            SBAccess.use("color", g, bgARGB);
+            SBAccess.use("fill", g, 0, 0, fbW, fbH);
         }
 
-        // Pixel snapping / half-pixel alignment flags are available in 'settings' if you
-        // want to branch drawing behavior. For now, primitives are integer-based already.
+        // Draw scene (prefer alias; fall back to duck-typed reflection)
+        if (!trySceneRenderAlias(scene, g, camera)) {
+            trySceneRenderReflect(scene, g, camera);
+        }
 
-        // Draw scene
-        scene.render(g, camera);
-
-        // Draw overlays (screen-space or world-space according to each overlay implementation)
+        // Draw overlays
         if (overlays != null) {
             for (Renderable r : overlays) {
                 if (r != null) r.render(g, camera);
             }
         }
 
-        // HUD: omitted (no text API yet). We can add later when SBText rendering lands.
+        // (tools/settings currently unused here; kept for forward-compat)
     }
 
     /** Backward-compatible overload: full redraw (no clip). */
     public void renderTo(SBRawImage framebuffer,
                          Camera camera,
-                         SBSceneGraph scene,
+                         Object scene,
                          Renderable[] overlays,
                          EditorToolManager tools,
                          int bgARGB,
                          CanvasRenderSettings settings) {
         renderTo(framebuffer, camera, scene, overlays, tools, bgARGB, settings, null);
+    }
+
+    // --- helpers ----------------------------------------------------------------
+
+    /** Try SBAccess alias first: "scene.render" expects (scene, g2d, camera). */
+    private boolean trySceneRenderAlias(Object scene, SBGraphics2D g, Camera cam) {
+        try {
+            SBAccess.use("render", scene, g, cam);
+            return true;
+        } catch (RuntimeException ex) {
+            // If the alias isn't registered, AccessManager will throw; we fall back to reflection.
+            return false;
+        }
+    }
+
+    /** Duck-typed reflection: find a render(...) that matches (SBGraphics2D, <any camera-ish>). */
+    private void trySceneRenderReflect(Object scene, SBGraphics2D g, Camera cam) {
+        try {
+            // 1) Try exact signature: render(SBGraphics2D, Camera)
+            try {
+                var m = scene.getClass().getMethod("render",
+                        SBGraphics2D.class,
+                        cam.getClass());
+                m.invoke(scene, g, cam);
+                return;
+            } catch (NoSuchMethodException ignored) { /* keep trying */ }
+
+            // 2) Try interface signature: render(SBGraphics2D, SBAccess.Ext.Camera2D)
+            try {
+                Class<?> camIf = Class.forName(
+                        "com.daddyzilla.sbengine.sbcore.accesspoint.SBAccess$Ext$Camera2D");
+                var m = scene.getClass().getMethod("render",
+                        SBGraphics2D.class, camIf);
+                m.invoke(scene, g, cam);
+                return;
+            } catch (NoSuchMethodException | ClassNotFoundException ignored) { /* keep trying */ }
+
+            // 3) Try single-arg render(SBGraphics2D) if camera-less path exists
+            try {
+                var m = scene.getClass().getMethod("render", SBGraphics2D.class);
+                m.invoke(scene, g);
+            } catch (NoSuchMethodException ignored) {
+                // No viable signature; nothing to do.
+            }
+        } catch (Throwable t) {
+            // Best-effort; swallow to keep pipeline resilient
+        }
     }
 }

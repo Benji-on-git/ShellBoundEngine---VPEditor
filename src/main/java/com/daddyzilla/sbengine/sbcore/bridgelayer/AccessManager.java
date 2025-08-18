@@ -1,6 +1,7 @@
 package com.daddyzilla.sbengine.sbcore.bridgelayer;
 
 import com.daddyzilla.sbengine.sbcore.productionlayer.productionlayerregistry.ProductionRegistry;
+import com.daddyzilla.sbengine.sbcore.servicelayer.ServiceFactory;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbjsonlogic.SBJsonElementLogic;
 import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factorycache.factorycachelogic.SBTypeCacheLogic;
 import com.daddyzilla.sbengine.sbcore.productionlayer.facade.facademanager.NBTFacadeManager;
@@ -43,9 +44,12 @@ public final class AccessManager {
     private final Map<String, Function<Object[], Object>> handlers = new HashMap<>();
     private final Map<String, String> aliases = new HashMap<>();
 
-    // === New: New service fields rendering utilities 
+    // === Generic factory/service registries ===
     private final Map<String, Map<String, ServiceFactory<?>>> factoryDomains = new java.util.concurrent.ConcurrentHashMap<>();
     private final Map<String, Map<String, Object>> serviceDomains = new java.util.concurrent.ConcurrentHashMap<>();
+
+    // === NEW: Typed façade registry (for SBAccess.as()/helpers(Class<T>) etc.) ===
+    private final Map<Class<?>, Object> facades = new java.util.concurrent.ConcurrentHashMap<>();
 
     private AccessManager(ProductionRegistry productionRegistry) {
         this.productionRegistry = productionRegistry;
@@ -70,7 +74,22 @@ public final class AccessManager {
         return INSTANCE;
     }
 
-    // === NEW: universal “use” entry point ===
+    // === NEW: façade registration/lookup ===
+    public <T> void registerFacade(Class<T> type, T impl) {
+        if (type == null || impl == null) throw new IllegalArgumentException("type/impl must not be null");
+        if (!type.isInterface()) throw new IllegalArgumentException("Facade type must be an interface: " + type);
+        if (!type.isInstance(impl)) throw new IllegalArgumentException("Impl does not implement " + type.getName());
+        facades.put(type, impl);
+    }
+
+    @SuppressWarnings("unchecked")
+    public <T> T getFacade(Class<T> type) {
+        Object obj = facades.get(type);
+        if (obj == null) throw new IllegalStateException("No facade registered for: " + type.getName());
+        return (T) obj;
+    }
+
+    // === universal “use” entry point ===
     public Object use(String name, Object... args) {
         String key = aliases.getOrDefault(name, name);
         Function<Object[], Object> fn = handlers.get(key);
@@ -190,18 +209,21 @@ public final class AccessManager {
         return cacheListLogic;
     }
 
-    // --- add methods (generic registry) ---
+    // === Generic factory registry ===
     public <T> void registerFactory(String domain, String name, ServiceFactory<T> factory) {
         java.util.Objects.requireNonNull(factory, "factory");
         factoryDomains.computeIfAbsent(domain, _ -> new java.util.concurrent.ConcurrentHashMap<>())
-                    .put(name, factory);
+                      .put(name, factory);
     }
+
     public void unregisterFactory(String domain, String name) {
         var m = factoryDomains.get(domain); if (m != null) m.remove(name);
     }
+
     public boolean hasFactory(String domain, String name) {
         var m = factoryDomains.get(domain); return m != null && m.containsKey(name);
     }
+
     public Object create(String domain, String name, Object... args) {
         var m = factoryDomains.get(domain);
         if (m == null) throw new IllegalArgumentException("No factories for domain: " + domain);
@@ -209,6 +231,7 @@ public final class AccessManager {
         if (f == null) throw new IllegalArgumentException("No factory named '" + name + "' in " + domain);
         return f.create(args);
     }
+
     @SuppressWarnings("unchecked")
     public <T> T create(Class<T> type, String domain, String name, Object... args) {
         Object o = create(domain, name, args);
@@ -216,10 +239,13 @@ public final class AccessManager {
             " produced " + (o == null ? "null" : o.getClass().getName()) + ", expected " + type.getName());
         return (T) o;
     }
+
+    // === Generic service registry ===
     public void registerService(String domain, String name, Object service) {
         serviceDomains.computeIfAbsent(domain, _ -> new java.util.concurrent.ConcurrentHashMap<>())
-                    .put(name, java.util.Objects.requireNonNull(service));
+                      .put(name, java.util.Objects.requireNonNull(service));
     }
+
     public Object getService(String domain, String name) {
         var m = serviceDomains.get(domain);
         if (m == null) throw new IllegalArgumentException("No services for domain: " + domain);
@@ -227,6 +253,7 @@ public final class AccessManager {
         if (s == null) throw new IllegalArgumentException("No service named '" + name + "' in " + domain);
         return s;
     }
+
     @SuppressWarnings("unchecked")
     public <T> T getService(Class<T> type, String domain, String name) {
         Object s = getService(domain, name);

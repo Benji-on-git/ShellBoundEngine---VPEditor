@@ -6,8 +6,8 @@ import com.daddyzilla.sbengine.sbcore.productionlayer.facade.facademanager.*;
 import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryInterface.*;
 import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factorycache.factorycachelogic.*;
 import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryclass.*;
+import com.daddyzilla.sbengine.sbcore.servicelayer.ServiceFactory;
 import com.daddyzilla.sbengine.sbcore.bridgelayer.AccessManager;
-import com.daddyzilla.sbengine.sbcore.bridgelayer.ServiceFactory;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbjsonlogic.SBJsonElementLogic;
 
 import java.util.Collection;
@@ -17,12 +17,23 @@ import java.util.function.Function;
 /**
  * Central facade access point for all SBCore subsystems.
  * Plugins and external modules should only import and use this class.
+ *
+ * Sections:
+ *  - JSON serializers
+ *  - AccessManager bridge
+ *  - Dynamic bus (use/call/method/invoke/read/write)
+ *  - Factory/service registry (make/create/build/job/factor + register/get)
+ *  - Typed facades (as/helpers/helper/facade/of + registerFacade)
+ *  - NBT/JSON/SBType/Config/Caches convenience
+ *  - Extensions (Camera2D/Surface aliases & adapters)
  */
 public final class SBAccess {
 
     private SBAccess() { }
 
-    // === JSON Serialization ===
+    // =====================================================================
+    // JSON Serialization
+    // =====================================================================
 
     public interface JsonSerializer {
         SBJsonObjectData serializeSBComponent(SBComponent component);
@@ -42,7 +53,9 @@ public final class SBAccess {
         return jsonSerializer;
     }
 
-    // === AccessManager integration ===
+    // =====================================================================
+    // AccessManager integration
+    // =====================================================================
 
     private static AccessManager accessManager;
 
@@ -59,33 +72,57 @@ public final class SBAccess {
         }
     }
 
-    // === Universal dynamic method calls (friendly entry point) ===
+    // =====================================================================
+    // Dynamic bus (unified aliases)
+    // =====================================================================
 
+    /** Canonical dynamic-bus call. */
     public static Object use(String methodName, Object... args) {
         return getAccessManager().use(methodName, args);
     }
 
+    /** Typed dynamic-bus call. */
     public static <T> T use(Class<T> returnType, String methodName, Object... args) {
         Object r = use(methodName, args);
         return returnType.isInstance(r) ? returnType.cast(r) : null;
     }
 
+    // Synonyms (same semantics as use)
+    public static Object call  (String methodName, Object... args) { return use(methodName, args); }
+    public static Object method(String methodName, Object... args) { return use(methodName, args); }
+    public static Object invoke(String methodName, Object... args) { return use(methodName, args); }
+    public static Object read  (String methodName, Object... args) { return use(methodName, args); }
+    public static Object write (String methodName, Object... args) { return use(methodName, args); }
+
+    /** Register a canonical handler on the dynamic bus. */
     public static void registerMethod(String canonicalName, Function<Object[], Object> impl) {
         getAccessManager().registerMethod(canonicalName, impl);
     }
+
+    /** Add an alias that resolves to a canonical name on the dynamic bus. */
     public static void alias(String alias, String canonicalName) {
         getAccessManager().alias(alias, canonicalName);
     }
 
-    // === Generic FACTORY registry ===
+    // =====================================================================
+    // Generic FACTORY / SERVICE registry (unified aliases)
+    // =====================================================================
 
+    /** Untyped factory create. */
     public static Object create(String domain, String name, Object... args) {
         return getAccessManager().create(domain, name, args);
     }
 
+    /** Typed factory create. */
     public static <T> T create(Class<T> type, String domain, String name, Object... args) {
         return getAccessManager().create(type, domain, name, args);
     }
+
+    // Factory synonyms
+    public static Object make  (String domain, String name, Object... args) { return create(domain, name, args); }
+    public static Object build (String domain, String name, Object... args) { return create(domain, name, args); }
+    public static Object job   (String domain, String name, Object... args) { return create(domain, name, args); }
+    public static Object factor(String domain, String name, Object... args) { return create(domain, name, args); }
 
     public static <T> void registerFactory(String domain, String name, ServiceFactory<T> factory) {
         getAccessManager().registerFactory(domain, name, factory);
@@ -97,126 +134,119 @@ public final class SBAccess {
         return getAccessManager().hasFactory(domain, name);
     }
 
-    // === Generic SERVICE registry ===
-
+    // --- Services ---
     public static void registerService(String domain, String name, Object service) {
         getAccessManager().registerService(domain, name, service);
     }
-
     public static Object getService(String domain, String name) {
         return getAccessManager().getService(domain, name);
     }
-
     public static <T> T getService(Class<T> type, String domain, String name) {
         return getAccessManager().getService(type, domain, name);
     }
 
-    // === NBT Facade Manager ===
+    // =====================================================================
+    // === Typed facades (SBAccess.as(...) and synonyms) ====================
+    // =====================================================================
 
+    /** Get a typed facade previously registered in AccessManager. */
+    public static <T> T as(Class<T> type) {
+        return getAccessManager().getFacade(type);
+    }
+
+    /** Register/override a typed facade (usually done at bootstrap). */
+    public static <T> void setFacade(Class<T> type, T impl) {
+        getAccessManager().registerFacade(type, impl);
+    }
+
+    /** Synonym for as(...), if you like this style. */
+    public static <T> T helpers(Class<T> type) { return as(type); }
+
+    /** Default “core” helper (no-arg). Requires you to have registered this interface. */
+    public static com.daddyzilla.sbengine.sbcore.servicelayer.helpers.CoreHelper helpers() {
+        return as(com.daddyzilla.sbengine.sbcore.servicelayer.helpers.CoreHelper.class);
+    }
+
+    // You can keep your other no-arg synonyms mapping to the default CoreHelper:
+    public static com.daddyzilla.sbengine.sbcore.servicelayer.helpers.CoreHelper util()  { return helpers(); }
+    public static com.daddyzilla.sbengine.sbcore.servicelayer.helpers.CoreHelper helper(){ return helpers(); }
+    public static com.daddyzilla.sbengine.sbcore.servicelayer.helpers.CoreHelper help()  { return helpers(); }
+    public static com.daddyzilla.sbengine.sbcore.servicelayer.helpers.CoreHelper make()  { return helpers(); }
+    public static com.daddyzilla.sbengine.sbcore.servicelayer.helpers.CoreHelper fix()   { return helpers(); }
+
+
+    // =====================================================================
+    // NBT / JSON / SBType / Config / Caches convenience
+    // =====================================================================
+
+    // NBT
     public static NBTFacadeManager<NBTTagInterface> getNbtFacadeManager() {
         return getAccessManager().getNbtFacadeManager();
     }
-
     public static NBTTagInterface createNBTByName(String name, Object... args) {
         return getAccessManager().createNBTByName(name, args);
     }
-
     public static NBTTagInterface createNBTById(byte id, Object... args) {
         return getAccessManager().createNBTById(id, args);
     }
 
-    // === JSON Facade Manager ===
-
+    // JSON
     public static SBJsonFacadeManager<SBJsonElementLogic> getSbJsonFacadeManager() {
         return getAccessManager().getJsonManager();
     }
-
     public static SBJsonElementLogic createJsonByName(String name, Object... args) {
         return getAccessManager().createJsonByName(name, args);
     }
-
     public static SBJsonElementLogic createJsonById(byte id, Object... args) {
         return getAccessManager().createJsonById(id, args);
     }
 
-    // === SBType Facade Manager ===
-
+    // SBType
     public static SBTypeFacadeManager<SBTypeInterface<?>> getSbTypeFacadeManager() {
         return getAccessManager().getSbTypeFacadeManager();
     }
-
     public static SBTypeInterface<?> createSBTypeByName(String name, Object... args) {
         return getAccessManager().getTypeLogic().createByName(name, args);
     }
 
-    // === Factories ===
+    // Factories (convenience)
+    public static NBTFactory getNbtFactory() { return getAccessManager().getNbtFactory(); }
+    public static SBJsonFactory getSbJsonFactory() { return getAccessManager().getSbJsonFactory(); }
+    public static SBTypeFactory getSbTypeFactory() { return getAccessManager().getSbTypeFactory(); }
 
-    public static NBTFactory getNbtFactory() {
-        return getAccessManager().getNbtFactory();
-    }
+    // Caches
+    public static NBTCacheLogic getNbtCache()   { return getAccessManager().getNbtCache(); }
+    public static SBJsonCacheLogic getJsonCache(){ return getAccessManager().getJsonCache(); }
+    public static SBTypeCacheLogic getTypeCache(){ return getAccessManager().getTypeCache(); }
+    public static SBConfigCacheLogic getConfigCache() { return getAccessManager().getConfigCache(); }
 
-    public static SBJsonFactory getSbJsonFactory() {
-        return getAccessManager().getSbJsonFactory();
-    }
+    // Config
+    public static SBConfigManager getConfigManager() { return getAccessManager().getConfigManager(); }
 
-    public static SBTypeFactory getSbTypeFactory() {
-        return getAccessManager().getSbTypeFactory();
-    }
-
-    // === Caches ===
-
-    public static NBTCacheLogic getNbtCache() {
-        return getAccessManager().getNbtCache();
-    }
-
-    public static SBJsonCacheLogic getJsonCache() {
-        return getAccessManager().getJsonCache();
-    }
-
-    public static SBTypeCacheLogic getTypeCache() {
-        return getAccessManager().getTypeCache();
-    }
-
-    public static SBConfigCacheLogic getConfigCache() {
-        return getAccessManager().getConfigCache();
-    }
-
-    // === Config Manager ===
-
-    public static SBConfigManager getConfigManager() {
-        return getAccessManager().getConfigManager();
-    }
-
-    // === Cache Registry ===
-
+    // Central Cache Registry
     public static void registerCache(String name, PersistentInterface<?> cache) {
         getAccessManager().registerCache(name, cache);
     }
-
     public static PersistentInterface<?> getCache(String name) {
         return getAccessManager().getCache(name);
     }
-
     public static Set<String> getAllCacheNames() {
         return getAccessManager().getAllCacheNames();
     }
-
     public static Collection<PersistentInterface<?>> getAllCaches() {
         return getAccessManager().getAllCaches();
     }
 
-    // === JSON serialization convenience ===
-
+    // JSON convenience
     public static SBJsonObjectData serializeSBComponent(SBComponent component) {
         return getJsonSerializer().serializeSBComponent(component);
     }
-
     public static String toJsonString(SBComponent component) {
         return getJsonSerializer().toJsonString(component);
     }
 
     // =====================================================================
-    // === Extensions: enums, aliases, and adapters available via SBAccess ===
+    // Extensions: enums, aliases, and adapters available via SBAccess
     // =====================================================================
 
     /** Extension hub available via SBAccess only. */
@@ -228,11 +258,11 @@ public final class SBAccess {
             SURFACE
         }
 
-        /** Alias for the core camera contract. Use: `implements SBAccess.Ext.Camera2D`. */
+        /** Alias for the core camera contract. */
         public interface Camera2D
                 extends com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SBCamera2D { }
 
-        /** Alias for the core surface contract. Use: `implements SBAccess.Ext.Surface`. */
+        /** Alias for the core surface contract. */
         public interface Surface
                 extends com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.backend.SBCanvasSurface { }
 
@@ -240,11 +270,9 @@ public final class SBAccess {
         @FunctionalInterface
         public interface Adapter<T> { T adapt(Object source); }
 
-        // Registry of adapters by kind.
         private static final java.util.EnumMap<Kind, Adapter<?>> ADAPTERS =
                 new java.util.EnumMap<>(Kind.class);
 
-        /** Register/override an adapter for a given kind. Usually done at bootstrap. */
         public static <T> void register(Kind kind, Adapter<T> adapter) {
             if (kind == null || adapter == null) {
                 throw new IllegalArgumentException("kind/adapter must not be null");
@@ -252,7 +280,6 @@ public final class SBAccess {
             ADAPTERS.put(kind, adapter);
         }
 
-        /** Try to adapt `source` to a given extension kind. Falls back to `defaultValue` if not possible. */
         @SuppressWarnings("unchecked")
         public static <T> T adapt(Kind kind, Object source, T defaultValue) {
             if (source == null) return defaultValue;
@@ -281,7 +308,7 @@ public final class SBAccess {
         private Ext() { }
     }
 
-    // Convenience aliases (optional) to avoid long names at call sites:
-    public interface SBCamera2B extends Ext.Camera2D { }
+    // Convenience aliases to avoid long names at call sites:
+    public interface SBCamera2D extends Ext.Camera2D { }
     public interface SBSurface  extends Ext.Surface  { }
 }
