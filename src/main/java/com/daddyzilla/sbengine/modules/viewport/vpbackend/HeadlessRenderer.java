@@ -1,7 +1,7 @@
 package com.daddyzilla.sbengine.modules.viewport.vpbackend;
 
 import com.daddyzilla.sbengine.modules.viewport.vpcore.*;
-import com.daddyzilla.sbengine.modules.viewport.vprenderer.Renderable;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.Renderable;
 
 /** CLI / test renderer – no graphics output. */
 public class HeadlessRenderer implements RenderPass {

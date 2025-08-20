@@ -22,6 +22,7 @@ import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SB2
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SBSceneGraph;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
 import com.daddyzilla.sbengine.sbcore.accesspoint.SBAccess;
+import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayerManager;
 
 public class VPManager {
 
@@ -40,7 +41,7 @@ public class VPManager {
     private final CameraController controller;
 
     // Scene / layers / renderer
-    private final VPLayerManager layers = new VPLayerManager();
+    private final CoreLayerManager layers = new CoreLayerManager();
     private final SBSceneGraph     scene;
     private final SB2DCanvas     renderer;
 
@@ -331,7 +332,7 @@ public class VPManager {
     public CameraController  getCameraController() { return controller; }
     public CameraManager     getCameraManager()    { return cameraManager; }
     public SBSceneGraph        getSceneGraph()       { return scene; }
-    public VPLayerManager    getLayerManager()     { return layers; }
+    public CoreLayerManager    getLayerManager()     { return layers; }
     public EditorToolManager getToolManager()      { return tools; }
     public Camera            getCamera()           { return camera; }
     public SB2DCanvas        getRenderer()         { return renderer; }

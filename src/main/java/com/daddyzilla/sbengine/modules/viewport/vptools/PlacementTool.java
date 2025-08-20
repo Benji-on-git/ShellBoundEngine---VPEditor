@@ -1,12 +1,12 @@
 package com.daddyzilla.sbengine.modules.viewport.vptools;
 
 import com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera;
-import com.daddyzilla.sbengine.modules.viewport.vpcore.DefaultVPLayer;
-import com.daddyzilla.sbengine.modules.viewport.vpcore.VPLayer;
-import com.daddyzilla.sbengine.modules.viewport.vpcore.VPLayerManager;
-import com.daddyzilla.sbengine.modules.viewport.vptilemap.TileLayer;
 import com.daddyzilla.sbengine.modules.viewport.vptoolsystem.EditorTool;
 import com.daddyzilla.sbengine.modules.viewport.vptoolsystem.EditorToolManager;
+import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayer;
+import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayerManager;
+import com.daddyzilla.sbengine.sbcore.frameworks.corelayers.CoreTileLayer;
+import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayerContract;
 import com.daddyzilla.sbengine.sbcore.services.sbinput.inputmanagers.InputManager;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SB2DCanvas;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
@@ -26,7 +26,7 @@ public final class PlacementTool implements EditorTool {
 
     /* ---------------------------- Config/refs ---------------------------- */
     private final int                         grid;               // tile size in pixels
-    private final VPLayerManager              layerMgr;
+    private final CoreLayerManager              layerMgr;
     private final Camera                      cam;
     private final EditorToolManager           history;
     // Accept either RenderPass or SB2DCanvas; store generically
@@ -46,7 +46,7 @@ public final class PlacementTool implements EditorTool {
 
     // Overload so call sites can pass this::getRenderer when it returns SB2DCanvas
     public PlacementTool(int gridSize,
-                         VPLayerManager mgr,
+                         CoreLayerManager mgr,
                          Camera cam,
                          EditorToolManager toolMgr,
                          Supplier<SB2DCanvas> rendererSupplier) {
@@ -103,7 +103,7 @@ public final class PlacementTool implements EditorTool {
     public void onMousePressed(InputManager input) {
         updateMouseFromInput(input);
 
-        final TileLayer tl = currentTileLayer();
+        final CoreTileLayer tl = currentTileLayer();
         if (tl == null) return;
 
         final int[] t = screenToTile(mouseX, mouseY);
@@ -117,7 +117,7 @@ public final class PlacementTool implements EditorTool {
     public void onMouseDragged(InputManager input) {
         updateMouseFromInput(input);
 
-        final TileLayer tl = currentTileLayer();
+        final CoreTileLayer tl = currentTileLayer();
         if (tl == null) return;
 
         final int[] t = screenToTile(mouseX, mouseY);
@@ -167,12 +167,12 @@ public final class PlacementTool implements EditorTool {
         return new int[]{ tx, ty };
     }
 
-    private TileLayer currentTileLayer() {
-        final VPLayer active = layerMgr.getActiveLayer();
-        return (active instanceof DefaultVPLayer d) ? d.getTileLayer() : null;
+    private CoreTileLayer currentTileLayer() {
+        final CoreLayerContract active = layerMgr.getActiveLayer();
+        return (active instanceof CoreLayer d) ? d.getTileLayer() : null;
     }
 
-    private void placeTile(final TileLayer tl, final int tx, final int ty) {
+    private void placeTile(final CoreTileLayer tl, final int tx, final int ty) {
         final String prev  = tl.getTile(tx, ty);
         final String newId = this.brushId; // snapshot brush at action time
 
@@ -204,8 +204,8 @@ public final class PlacementTool implements EditorTool {
     }
 
     private void markActiveLayerThumbDirty() {
-        final VPLayer active = layerMgr.getActiveLayer();
-        if (active instanceof DefaultVPLayer d) {
+        final CoreLayerContract active = layerMgr.getActiveLayer();
+        if (active instanceof CoreLayer d) {
             d.markThumbnailDirty();
         }
     }

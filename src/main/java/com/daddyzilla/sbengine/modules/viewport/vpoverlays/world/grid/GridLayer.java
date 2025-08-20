@@ -1,9 +1,10 @@
 package com.daddyzilla.sbengine.modules.viewport.vpoverlays.world.grid;
 
-import com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera;
-import com.daddyzilla.sbengine.modules.viewport.vpcore.VPLayer;
-import com.daddyzilla.sbengine.modules.viewport.vprenderer.Renderable;
+import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
+import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraImpl;
 import com.daddyzilla.sbengine.modules.viewport.vpsettings.grid.GridConfig;
+import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayerContract;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.Renderable;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
@@ -16,7 +17,7 @@ import java.util.List;
  *
  * NOTE: Uses GridConfig (logic) + GridStyle (visuals).
  */
-public final class GridLayer implements VPLayer {
+public final class GridLayer implements CoreLayerContract {
 
     private final String name;
     private boolean visible = true;
@@ -41,9 +42,9 @@ public final class GridLayer implements VPLayer {
 
     /* ===== Engine-native render ===== */
     @Override
-    public void renderRaw(SBGraphics2D g, Camera cam) {
+    public void renderRaw(SBGraphics2D g, CoreCameraContract camera) {
         // DO NOT clear here; BackgroundRenderer should have already cleared.
-        drawGrid(g, cam, config, style);
+        drawGrid(g, camera, config, style);
     }
 
     /* ===== Thumbnails ===== */
@@ -53,7 +54,7 @@ public final class GridLayer implements VPLayer {
         SBRawImage img = new SBRawImage(s, s, backgroundARGB);
         SBGraphics2D g = img.createGraphics();
 
-        Camera cam = new Camera();
+        CoreCameraContract cam = new CoreCameraImpl();
         cam.setZoom(1.0f);
         cam.setPosition(0f, 0f);
         cam.setViewportSize(s, s);
@@ -86,7 +87,7 @@ public final class GridLayer implements VPLayer {
     }
 
     @Override
-    public VPLayer duplicate(String newName) {
+    public CoreLayerContract duplicate(String newName) {
         GridLayer copy = new GridLayer(newName != null ? newName : name, config, style, backgroundARGB);
         copy.visible = this.visible;
         copy.thumbDirty = true;
@@ -94,7 +95,7 @@ public final class GridLayer implements VPLayer {
     }
 
     /* ===== Internal drawing ===== */
-    private static void drawGrid(SBGraphics2D g, Camera cam, GridConfig c, GridStyle st) {
+    private static void drawGrid(SBGraphics2D g, CoreCameraContract cam, GridConfig c, GridStyle st) {
         if ((!c.enabled) && (!c.showAxis)) return;
 
         final int screenW = g.width();

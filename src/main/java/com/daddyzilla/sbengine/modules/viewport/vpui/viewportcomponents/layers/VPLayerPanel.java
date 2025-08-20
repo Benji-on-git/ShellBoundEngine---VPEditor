@@ -1,11 +1,11 @@
 package com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.layers;
 
 import com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera;
-import com.daddyzilla.sbengine.modules.viewport.vpcore.DefaultVPLayer;
-import com.daddyzilla.sbengine.modules.viewport.vpcore.VPLayer;
-import com.daddyzilla.sbengine.modules.viewport.vpcore.VPLayerManager;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPManager;
 import com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.panelmanagers.VPThumbnailManager;
+import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayer;
+import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayerManager;
+import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayerContract;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SB2DCanvas;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.color.SBColor;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
@@ -48,10 +48,10 @@ public final class VPLayerPanel {
 
     // --- deps/state ---
     private final VPManager vpManager;
-    private final VPLayerManager layerManager;
+    private final CoreLayerManager layerManager;
     private final VPThumbnailManager thumbService;
 
-    private final Map<VPLayer, SBRawImage> thumbCache = new HashMap<>();
+    private final Map<CoreLayerContract, SBRawImage> thumbCache = new HashMap<>();
 
     private final PanelListener listener;
 
@@ -122,14 +122,14 @@ public final class VPLayerPanel {
         SBGraphics2D g = new SBGraphics2D(dst);
         g.setColor(COL_PANEL_BG.argb()).fillRect(0, 0, width, height);
 
-        List<VPLayer> layers = layerManager.getUserLayers(); // bottom->top
+        List<CoreLayerContract> layers = layerManager.getUserLayers(); // bottom->top
         int n = layers.size();
 
         int yCursor = -scrollY + PAD;
 
         // Draw top-most first for correct visual stacking
         for (int i = n - 1, display = 0; i >= 0; i--, display++) {
-            VPLayer layer = layers.get(i);
+            CoreLayerContract layer = layers.get(i);
             boolean isActive = (layerManager.getActiveLayer() == layer);
 
             int rowY = yCursor;
@@ -229,12 +229,12 @@ public final class VPLayerPanel {
         int displayIdx = rowIndexAtY(y);
         if (displayIdx < 0) return;
 
-        List<VPLayer> layers = layerManager.getUserLayers();
+        List<CoreLayerContract> layers = layerManager.getUserLayers();
         int n = layers.size();
         int modelIdx = (n - 1) - displayIdx; // invert top-first display to bottom-first model
         if (modelIdx < 0 || modelIdx >= n) return;
 
-        VPLayer layer = layers.get(modelIdx);
+        CoreLayerContract layer = layers.get(modelIdx);
         HoverPart part = hitTestPart(x, y, displayIdx);
 
         if (button == 0) {
@@ -245,7 +245,7 @@ public final class VPLayerPanel {
                 }
                 case VIS -> {
                     layer.setVisible(!layer.isVisible());
-                    if (layer instanceof DefaultVPLayer d) d.markThumbnailDirty();
+                    if (layer instanceof CoreLayer d) d.markThumbnailDirty();
                     thumbService.request(layer);
                     markDirty();
                 }
@@ -276,7 +276,7 @@ public final class VPLayerPanel {
     // --- internals ---------------------------------------------------------------
 
     private void requestAllThumbnails() {
-        for (VPLayer l : layerManager.getUserLayers()) {
+        for (CoreLayerContract l : layerManager.getUserLayers()) {
             SBRawImage c = thumbService.getCached(l);
             if (c != null) thumbCache.put(l, c);
             thumbService.request(l);
@@ -345,7 +345,7 @@ public final class VPLayerPanel {
     }
 
     // Right-click context actions (rename/delete/alpha/merge/undo/redo)
-    private void contextMenuActions(VPLayer layer) {
+    private void contextMenuActions(CoreLayerContract layer) {
         if (listener == null || layer == null) return;
 
         String choice = listener.prompt(
@@ -373,7 +373,7 @@ public final class VPLayerPanel {
                 String nm = listener.prompt(
                         "Alpha layer name:", layer.getName() + "_alpha");
                 if (nm != null && !nm.trim().isEmpty()) {
-                    VPLayer newL = layerManager.addAlphaLayerAbove(layer, nm.trim());
+                    CoreLayerContract newL = layerManager.addAlphaLayerAbove(layer, nm.trim());
                     vpManager.getSceneGraph().addLayer(newL);
                     requestAllThumbnails();
                     markDirty();

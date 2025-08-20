@@ -1,9 +1,9 @@
 package com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.panelmanagers;
 
 import com.daddyzilla.sbengine.modules.viewport.vpcamera.ThumbnailCamera;
-import com.daddyzilla.sbengine.modules.viewport.vpcore.VPLayer;
-import com.daddyzilla.sbengine.modules.viewport.vpcore.DefaultVPLayer;
-import com.daddyzilla.sbengine.modules.viewport.vptilemap.TileLayer;
+import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayer;
+import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayerContract;
+import com.daddyzilla.sbengine.sbcore.frameworks.corelayers.CoreTileLayer;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SB2DCanvas;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgeometry.IntRect2D;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
@@ -22,7 +22,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class VPThumbnailManager {
 
     public interface Listener {
-        void onThumbnailUpdated(VPLayer layer, SBRawImage image);
+        void onThumbnailUpdated(CoreLayerContract layer, SBRawImage image);
     }
 
     @SuppressWarnings("unused")
@@ -31,7 +31,7 @@ public final class VPThumbnailManager {
     private final com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera thumbCamera; // API compat
     private final int thumbPx; // fixed output size
 
-    private final Map<VPLayer, SBRawImage> cache = new ConcurrentHashMap<>();
+    private final Map<CoreLayerContract, SBRawImage> cache = new ConcurrentHashMap<>();
     private volatile Listener listener;
 
     private static final int DEFAULT_THUMB_BG = 0xFF3C3C3C;
@@ -54,13 +54,13 @@ public final class VPThumbnailManager {
 
     public void setListener(Listener listener) { this.listener = listener; }
 
-    public void request(VPLayer layer) {
+    public void request(CoreLayerContract layer) {
         if (layer == null || layer.isSystemLayer()) return;
         if (!layer.isThumbnailDirty()) return;
         refreshNow(layer);
     }
 
-    public void refreshNow(VPLayer layer) {
+    public void refreshNow(CoreLayerContract layer) {
         if (layer == null || layer.isSystemLayer()) return;
 
         SBRawImage img = render(layer);
@@ -70,21 +70,21 @@ public final class VPThumbnailManager {
         if (l != null) l.onThumbnailUpdated(layer, img);
     }
 
-    public void refreshAll(Iterable<VPLayer> layers) {
+    public void refreshAll(Iterable<CoreLayerContract> layers) {
         if (layers == null) return;
-        for (VPLayer l : layers) refreshNow(l);
+        for (CoreLayerContract l : layers) refreshNow(l);
     }
 
-    public SBRawImage getCached(VPLayer layer) { return cache.get(layer); }
+    public SBRawImage getCached(CoreLayerContract layer) { return cache.get(layer); }
 
-    public void drop(VPLayer layer) { cache.remove(layer); }
+    public void drop(CoreLayerContract layer) { cache.remove(layer); }
 
     /** Render a fixed-size thumbnail; camera frames full content + 5-grid padding. */
-    private SBRawImage render(VPLayer layer) {
+    private SBRawImage render(CoreLayerContract layer) {
         final int s = thumbPx;
 
         int bg = DEFAULT_THUMB_BG;
-        if (layer instanceof DefaultVPLayer dvl) {
+        if (layer instanceof CoreLayer dvl) {
             int argb = dvl.getBackgroundARGB();
             if (((argb >>> 24) & 0xFF) != 0) bg = argb;
         }
@@ -143,11 +143,11 @@ public final class VPThumbnailManager {
     }
 
     /** Union of tile bounds (pixel-world) and renderable bounds. */
-    private WorldBounds computeWorldBounds(VPLayer layer) {
+    private WorldBounds computeWorldBounds(CoreLayerContract layer) {
         WorldBounds b = new WorldBounds();
 
-        if (layer instanceof DefaultVPLayer dvl) {
-            TileLayer tl = dvl.getTileLayer();
+        if (layer instanceof CoreLayer dvl) {
+            CoreTileLayer tl = dvl.getTileLayer();
             if (tl != null) {
                 IntRect2D tb = tl.getBounds(); // already pixel-world
                 if (tb != null && tb.width > 0 && tb.height > 0) {

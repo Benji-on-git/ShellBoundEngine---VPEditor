@@ -1,15 +1,16 @@
-package com.daddyzilla.sbengine.modules.viewport.vpcore;
+package com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager;
 
-import com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera;
-import com.daddyzilla.sbengine.modules.viewport.vprenderer.Renderable;
+import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.Renderable;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
 import java.util.List;
 
-public interface VPLayer {
+public interface CoreLayerContract {
     // ===== Required (existing) =====
-    void renderRaw(SBGraphics2D g, Camera camera);
+    
+    void renderRaw(SBGraphics2D g, CoreCameraContract camera);
 
     SBRawImage generateThumbnailRaw(int size);
 
@@ -27,7 +28,7 @@ public interface VPLayer {
     boolean isSystemLayer();
 
     /** Create a copy of this layer (name can be overridden). */
-    VPLayer duplicate(String newName);
+    CoreLayerContract duplicate(String newName);
 
     // ===== New: Layer opacity (0..1) =====
     /** Overall compositing opacity. Pipeline should respect this when compositing onto the framebuffer. */

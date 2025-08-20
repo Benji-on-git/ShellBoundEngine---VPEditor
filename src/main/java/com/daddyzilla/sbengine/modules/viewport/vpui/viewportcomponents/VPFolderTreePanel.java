@@ -1,7 +1,7 @@
 package com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents;
 
-import com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera;
-import com.daddyzilla.sbengine.modules.viewport.vprenderer.Renderable;
+import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.Renderable;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgeometry.IntRect2D;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
@@ -118,7 +118,7 @@ public final class VPFolderTreePanel implements Renderable {
 
     // ---------------- Renderable ----------------
     @Override
-    public void render(SBGraphics2D g, Camera cam) {
+    public void render(SBGraphics2D g, CoreCameraContract cam) {
         if (!visible) return;
 
         // Panel background & border

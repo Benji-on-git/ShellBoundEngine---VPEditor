@@ -1,7 +1,7 @@
-package com.daddyzilla.sbengine.modules.viewport.vptilemap;
+package com.daddyzilla.sbengine.sbcore.frameworks.corelayers;
 
-import com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera;
-import com.daddyzilla.sbengine.modules.viewport.vprenderer.Renderable;
+import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.Renderable;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgeometry.IntRect2D;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
@@ -13,7 +13,7 @@ import java.util.Objects;
  * A simple sparse grid of tile-ids (AWT-free).
  * Thread-safe (internal lock). Exposes getTileSize() + getBounds() helpers.
  */
-public class TileLayer implements Renderable {
+public class CoreTileLayer implements Renderable {
 
     /** Immutable integer point used as a map key (AWT-free). */
     public static final class TileCoord {
@@ -33,7 +33,7 @@ public class TileLayer implements Renderable {
     private final int tileSize;
     private final Object tileLock = new Object();
 
-    public TileLayer(int tileSize) {
+    public CoreTileLayer(int tileSize) {
         this.tileSize = tileSize;
     }
 
@@ -103,7 +103,7 @@ public class TileLayer implements Renderable {
     }
 
     @Override
-    public void render(SBGraphics2D g, Camera cam) {
+    public void render(SBGraphics2D g, CoreCameraContract cam) {
         // Snapshot for thread-safety
         final Map<TileCoord, String> snapshot;
         synchronized (tileLock) {
@@ -151,7 +151,7 @@ public class TileLayer implements Renderable {
 
     @Override
     public Renderable clone() {
-        TileLayer copy = new TileLayer(tileSize);
+        CoreTileLayer copy = new CoreTileLayer(tileSize);
         synchronized (tileLock) {
             for (Map.Entry<TileCoord, String> e : tiles.entrySet()) {
                 copy.setTile(e.getKey().x, e.getKey().y, e.getValue());

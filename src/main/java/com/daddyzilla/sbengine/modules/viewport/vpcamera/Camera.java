@@ -1,12 +1,13 @@
 package com.daddyzilla.sbengine.modules.viewport.vpcamera;
 
 import com.daddyzilla.sbengine.sbcore.accesspoint.SBAccess;
+import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
 
 /**
  * 2D/3D camera for viewport rendering. Supports position, zoom, and future 3D pitch/yaw control.
  * Implements SBAccess.Ext.Camera2D so VP only imports SBAccess.
  */
-public class Camera implements SBAccess.Ext.Camera2D {
+public class Camera implements CoreCameraContract, SBAccess.Ext.Camera2D {
 
     // === Core 2D position ===
     private float x = 0f;
