@@ -4,7 +4,7 @@ import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbjsondata.*;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.nbttagsdata.*;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.nbttagslogic.*;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbjsonlogic.*;
-import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryInterface.NBTTagInterface;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.NBTTagInterface;
 
 public class NBTJsonConverter {
 

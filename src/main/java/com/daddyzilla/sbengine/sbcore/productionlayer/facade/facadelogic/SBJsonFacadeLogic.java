@@ -4,7 +4,7 @@ import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbjsondata.*;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbjsonlogic.*;
 import com.daddyzilla.sbengine.sbcore.componentlayer.universal.logic.UniversalRegistryLogic;
 import com.daddyzilla.sbengine.sbcore.productionlayer.facade.facadedata.SBJsonFacadeData;
-import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryInterface.SBUniversalInterface;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.SBUniversalInterface;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbjsonlogic.SBJsonElementLogic;
 
 /**

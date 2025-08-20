@@ -2,10 +2,10 @@ package com.daddyzilla.sbengine.sbcore.productionlayer.facade.facadelogic;
 
 import com.daddyzilla.sbengine.sbcore.componentlayer.universal.logic.UniversalRegistryLogic;
 import com.daddyzilla.sbengine.sbcore.productionlayer.facade.facadedata.NBTFacadeData;
-import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryInterface.NBTTagInterface;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.NBTTagInterface;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.SBUniversalInterface;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.nbttagsdata.*;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.nbttagslogic.*;
-import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryInterface.SBUniversalInterface;
 
 /**
  * Logic class that manages NBT tag factories and creation.

@@ -19,7 +19,7 @@ public class DebugHudRenderer {
     /** Original API (unchanged): shows position + zoom. */
     public void draw(
         com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D g,
-        com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera cam,
+        com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract cam,
         int width,
         int height
     ) {
@@ -46,7 +46,7 @@ public class DebugHudRenderer {
     /** Original richer HUD (unchanged signature). */
     public void draw(
         com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D g,
-        com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera cam,
+        com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract cam,
         int width,
         int height,
         float fps,

@@ -1,6 +1,6 @@
 package com.daddyzilla.sbengine.modules.viewport.vpcore.pipelinemanagers;
 
-import com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera;
+import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
 
 /**
  * Decides whether to do a full redraw or a partial (dirty-rect) redraw this frame.
@@ -61,7 +61,7 @@ public final class ViewportRedrawer {
     public void forceFullRedraw() { forceFull = true; }
 
     /** Compute the redraw plan for this frame based on camera delta + queued dirty regions. */
-    public FramePlan planFrame(Camera cam) {
+    public FramePlan planFrame(CoreCameraContract cam) {
         boolean camChanged = false;
         if (cam != null) {
             float cx = cam.getX(), cy = cam.getY(), cz = cam.getZoom();

@@ -2,7 +2,6 @@ package com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager;
 
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayers.CoreTileLayer;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.Renderable;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
 import java.util.ArrayList;
@@ -112,7 +111,7 @@ public class CoreLayerManager {
         }
 
         // Renderables (shallow merge; avoid dupes)
-        for (Renderable r : src.getElements())
+        for (CoreRenderable2D r : src.getElements())
             if (!dst.getElements().contains(r))
                 dst.addRenderable(r);
     }

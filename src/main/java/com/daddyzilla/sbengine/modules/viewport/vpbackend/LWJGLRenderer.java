@@ -1,7 +1,7 @@
 package com.daddyzilla.sbengine.modules.viewport.vpbackend;
 
 import com.daddyzilla.sbengine.modules.viewport.vpcore.*;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.Renderable;
+import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreRenderable2D;
 
 /** OpenGL back-end – not implemented yet. */
 public class LWJGLRenderer implements RenderPass {
@@ -12,7 +12,7 @@ public class LWJGLRenderer implements RenderPass {
 
     @Override public void render(VPState st) { /* TODO – real GL render */ }
 
-    @Override public void render(VPState st, Renderable... overlays) {
+    @Override public void render(VPState st, CoreRenderable2D... overlays) {
         /* For now just ignore overlays */
         render(st);
     }

@@ -3,11 +3,13 @@ package com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.panelma
 import com.daddyzilla.sbengine.modules.viewport.vpcamera.ThumbnailCamera;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayer;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayerContract;
+import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayers.CoreTileLayer;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SB2DCanvas;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgeometry.IntRect2D;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
+
 
 import java.util.Objects;
 import java.util.Map;
@@ -28,7 +30,7 @@ public final class VPThumbnailManager {
     @SuppressWarnings("unused")
     private final SB2DCanvas canvas;   // reserved for future use
     @SuppressWarnings("unused")
-    private final com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera thumbCamera; // API compat
+    private final CoreCameraContract thumbCamera; // API compat
     private final int thumbPx; // fixed output size
 
     private final Map<CoreLayerContract, SBRawImage> cache = new ConcurrentHashMap<>();
@@ -44,7 +46,7 @@ public final class VPThumbnailManager {
     private static final int FALLBACK_WINDOW_GRIDS = 10;
 
     public VPThumbnailManager(SB2DCanvas canvas,
-                              com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera thumbCamera,
+                              CoreCameraContract thumbCamera,
                               int thumbPx) {
         this.canvas = Objects.requireNonNull(canvas, "canvas");
         this.thumbCamera = Objects.requireNonNull(thumbCamera, "thumbCamera");

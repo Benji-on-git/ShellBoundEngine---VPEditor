@@ -3,7 +3,6 @@ package com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager;
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraImpl;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayers.CoreTileLayer;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.Renderable;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
@@ -23,7 +22,7 @@ public class CoreLayer implements CoreLayerContract {
     protected String name;
     protected boolean visible = true;
     protected int backgroundARGB;
-    protected final List<Renderable> elements = new ArrayList<>();
+    protected final List<CoreRenderable2D> elements = new ArrayList<>();
     protected final CoreTileLayer tileLayer = new CoreTileLayer(32);
     protected float opacity = 1.0f;
     protected boolean locked = false;
@@ -47,7 +46,7 @@ public class CoreLayer implements CoreLayerContract {
         g.setBlendMode(SBGraphics2D.BlendMode.ALPHA_OVER);
         tileLayer.render(g, camera);
 
-        for (Renderable r : elements) {
+        for (CoreRenderable2D r : elements) {
             if (r != null) r.render(g, camera);
         }
     }
@@ -98,7 +97,7 @@ public class CoreLayer implements CoreLayerContract {
             float minX = Float.POSITIVE_INFINITY, minY = Float.POSITIVE_INFINITY;
             float maxX = Float.NEGATIVE_INFINITY, maxY = Float.NEGATIVE_INFINITY;
 
-            for (Renderable r : elements) {
+            for (CoreRenderable2D r : elements) {
                 if (r == null) continue;
                 try {
                     float x = r.getX();
@@ -150,7 +149,7 @@ public class CoreLayer implements CoreLayerContract {
     @Override public String getName() { return name; }
     @Override public boolean isVisible() { return visible; }
     @Override public void setVisible(boolean v) { visible = v; markThumbnailDirty(); }
-    @Override public List<Renderable> getElements() { return Collections.unmodifiableList(elements); }
+    @Override public List<CoreRenderable2D> getElements() { return Collections.unmodifiableList(elements); }
     @Override public boolean isSystemLayer() { return false; }
 
     @Override
@@ -165,7 +164,7 @@ public class CoreLayer implements CoreLayerContract {
             copy.tileLayer.setTile(p.x, p.y, e.getValue());
         }
 
-        for (Renderable r : elements) {
+        for (CoreRenderable2D r : elements) {
             if (r != null) copy.elements.add(r.clone());
         }
 
@@ -205,14 +204,14 @@ public class CoreLayer implements CoreLayerContract {
 
     public CoreTileLayer getTileLayer() { return tileLayer; }
 
-    public void addRenderable(Renderable r) {
+    public void addRenderable(CoreRenderable2D r) {
         if (r != null) {
             elements.add(r);
             markThumbnailDirty();
         }
     }
 
-    public void removeRenderable(Renderable r) {
+    public void removeRenderable(CoreRenderable2D r) {
         if (elements.remove(r)) markThumbnailDirty();
     }
 
@@ -221,5 +220,22 @@ public class CoreLayer implements CoreLayerContract {
             elements.clear();
             markThumbnailDirty();
         }
+    }
+
+    // === Required by CoreLayerContract ===
+
+    @Override
+    public void addElement(CoreRenderable2D element) {
+        addRenderable(element);
+    }
+
+    @Override
+    public void removeElement(CoreRenderable2D element) {
+        removeRenderable(element);
+    }
+
+    @Override
+    public void clearElements() {
+        clearRenderables();
     }
 }

@@ -2,6 +2,9 @@ package com.daddyzilla.sbengine.modules.viewport.vpcamera;
 
 import java.lang.reflect.Field;
 
+import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
+import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraImpl;
+
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgeometry.IntRect2D;
 
 /**
@@ -9,7 +12,7 @@ import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgeometry.IntRe
  * - Frames world-space bounds with optional padding.
  * - Uses an UNCLAMPED zoom path so any content size can be fit into a tiny thumbnail.
  */
-public class ThumbnailCamera extends Camera {
+public class ThumbnailCamera extends CoreCameraImpl {
 
     public ThumbnailCamera() {
         super();
@@ -54,7 +57,7 @@ public class ThumbnailCamera extends Camera {
      */
     public void setZoomUnclamped(float z) {
         try {
-            Field f = Camera.class.getDeclaredField("zoom");
+            Field f = CoreCameraContract.class.getDeclaredField("zoom");
             f.setAccessible(true);
             f.setFloat(this, z);
         } catch (Throwable ignore) {

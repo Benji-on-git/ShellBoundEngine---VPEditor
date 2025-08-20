@@ -4,7 +4,7 @@ import com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver;
 import com.daddyzilla.sbengine.sbcore.componentlayer.componentcache.componentcachedata.SBComponentCacheData;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.cachelogic.PersistentCacheLogic;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbjsonlogic.SBJsonElementLogic;
-import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryInterface.PersistentInterface;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.PersistentInterface;
 
 import java.util.*;
 

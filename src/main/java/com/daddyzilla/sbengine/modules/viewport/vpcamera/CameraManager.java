@@ -1,5 +1,8 @@
 package com.daddyzilla.sbengine.modules.viewport.vpcamera;
 
+import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
+import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraImpl;
+
 /**
  * Centralised manager for a shared Camera instance.
  * All viewport layers should use this single camera
@@ -7,17 +10,17 @@ package com.daddyzilla.sbengine.modules.viewport.vpcamera;
  */
 public class CameraManager {
 
-    private final Camera camera;
+    private final CoreCameraContract camera;
 
     public CameraManager(int initialW, int initialH) {
-        this.camera = new Camera();
+        this.camera = new CoreCameraImpl();
         camera.setViewportSize(initialW, initialH);
         camera.setPosition(0, 0);
         camera.setZoom(1.0f);
     }
 
     /** Returns the single camera instance. */
-    public Camera getCamera() { return camera; }
+    public CoreCameraContract getCamera() { return camera; }
 
     /** Resize viewport for ALL systems using this camera. */
     public void resize(int width, int height) {

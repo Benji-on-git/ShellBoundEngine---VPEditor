@@ -1,7 +1,7 @@
 package com.daddyzilla.sbengine.modules.viewport.vpbackend;
 
-import com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SBSceneGraph;
+import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
+import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraImpl;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
 import com.daddyzilla.sbengine.sbcore.services.sbscheduler.SBTask;
 import com.daddyzilla.sbengine.sbcore.services.sbscheduler.SBTaskHandle;
@@ -47,7 +47,7 @@ public class SBHWController {
         log("[SBHWController] Resized to " + viewportWidth + "x" + viewportHeight);
     }
 
-    public void render(SBSceneGraph scene, Camera camera) {
+    public void render(CoreCameraImpl scene, CoreCameraContract camera) {
         if (!initialized) { warn("[SBHWController] render() before init()."); return; }
         if (scene == null || camera == null) return;
         // TODO: issue GPU draw calls from SceneGraph using camera

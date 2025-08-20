@@ -1,4 +1,4 @@
-package com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryInterface;
+package com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface;
 
 import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbjsondata.SBJsonElementData;
 

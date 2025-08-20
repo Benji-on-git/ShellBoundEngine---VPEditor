@@ -3,12 +3,17 @@ package com.daddyzilla.sbengine.sbcore.accesspoint;
 import com.daddyzilla.sbengine.plugins.sbcolor.engine.SBComponent;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbjsondata.SBJsonObjectData;
 import com.daddyzilla.sbengine.sbcore.productionlayer.facade.facademanager.*;
-import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryInterface.*;
 import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factorycache.factorycachelogic.*;
 import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryclass.*;
 import com.daddyzilla.sbengine.sbcore.servicelayer.ServiceFactory;
 import com.daddyzilla.sbengine.sbcore.bridgelayer.AccessManager;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbjsonlogic.SBJsonElementLogic;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.backend.SBCanvasSurface;
+
+// ADDED MISSING IMPORTS
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.NBTTagInterface;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.SBTypeInterface;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.PersistentInterface;
 
 import java.util.Collection;
 import java.util.Set;
@@ -162,7 +167,7 @@ public final class SBAccess {
     /** Synonym for as(...), if you like this style. */
     public static <T> T helpers(Class<T> type) { return as(type); }
 
-    /** Default “core” helper (no-arg). Requires you to have registered this interface. */
+    /** Default "core" helper (no-arg). Requires you to have registered this interface. */
     public static com.daddyzilla.sbengine.sbcore.servicelayer.helpers.CoreHelper helpers() {
         return as(com.daddyzilla.sbengine.sbcore.servicelayer.helpers.CoreHelper.class);
     }
@@ -173,7 +178,6 @@ public final class SBAccess {
     public static com.daddyzilla.sbengine.sbcore.servicelayer.helpers.CoreHelper help()  { return helpers(); }
     public static com.daddyzilla.sbengine.sbcore.servicelayer.helpers.CoreHelper make()  { return helpers(); }
     public static com.daddyzilla.sbengine.sbcore.servicelayer.helpers.CoreHelper fix()   { return helpers(); }
-
 
     // =====================================================================
     // NBT / JSON / SBType / Config / Caches convenience
@@ -259,12 +263,10 @@ public final class SBAccess {
         }
 
         /** Alias for the core camera contract. */
-        public interface Camera2D
-                extends com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SBCamera2D { }
+        public interface CoreCameraContract { }
 
         /** Alias for the core surface contract. */
-        public interface Surface
-                extends com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.backend.SBCanvasSurface { }
+        public interface Surface extends SBCanvasSurface { }
 
         /** Generic adapter: convert an arbitrary object into a requested extension type (or null). */
         @FunctionalInterface
@@ -286,13 +288,12 @@ public final class SBAccess {
 
             switch (kind) {
                 case CAMERA2D -> {
-                    if (source instanceof Camera2D) return (T) source;
-                    if (source instanceof com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SBCamera2D)
+                    if (source instanceof CoreCameraContract)
                         return (T) source;
                 }
                 case SURFACE -> {
                     if (source instanceof Surface) return (T) source;
-                    if (source instanceof com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.backend.SBCanvasSurface)
+                    if (source instanceof SBCanvasSurface)
                         return (T) source;
                 }
             }
@@ -309,6 +310,6 @@ public final class SBAccess {
     }
 
     // Convenience aliases to avoid long names at call sites:
-    public interface SBCamera2D extends Ext.Camera2D { }
+    public interface CoreCameraContract { }
     public interface SBSurface  extends Ext.Surface  { }
 }

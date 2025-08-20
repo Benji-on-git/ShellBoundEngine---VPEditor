@@ -4,7 +4,7 @@ import com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbjsondata.*;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbtypedata.SBAngleTypeData;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbjsonlogic.*;
-import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryInterface.SBTypeInterface;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.SBTypeInterface;
 
 import java.io.DataInputStream;
 import java.io.DataOutputStream;

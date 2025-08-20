@@ -3,7 +3,7 @@ package com.daddyzilla.sbengine.sbcore.productionlayer.lists.listslogic;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.nbttagsdata.*;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.nbttagslogic.*;
 import com.daddyzilla.sbengine.sbcore.componentlayer.universal.logic.UniversalRegistryLogic;
-import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryInterface.NBTTagInterface;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.NBTTagInterface;
 import com.daddyzilla.sbengine.sbcore.productionlayer.lists.listsdata.NBTTagListData;
 
 public class NBTTagListLogic extends UniversalRegistryLogic<NBTTagInterface, NBTTagListData> {

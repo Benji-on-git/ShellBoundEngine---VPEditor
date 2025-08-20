@@ -1,7 +1,7 @@
 package com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents;
 
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.Renderable;
+import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreRenderable2D;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgeometry.IntRect2D;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
@@ -22,7 +22,7 @@ import java.util.List;
  *   // if (tree.onMouse(type, gx, gy, button, wheelDelta, mods, time)) consume;
  *   // Render each frame: renderer.render(state, tree);
  */
-public final class VPFolderTreePanel implements Renderable {
+public final class VPFolderTreePanel implements CoreRenderable2D {
 
     // ---------------- Layout ----------------
     private static final int HEADER_H  = 28;

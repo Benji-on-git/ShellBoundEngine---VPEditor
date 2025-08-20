@@ -1,6 +1,6 @@
 package com.daddyzilla.sbengine.modules.viewport.vpoverlays.world.layer;
 
-import com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera;
+import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayer;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
@@ -39,7 +39,7 @@ public class GroundLayer extends CoreLayer {
      * Draw a vertical world-space quad with world width/height.
      * (Use width = N/zoom for an N-pixel-thick vertical line.)
      */
-    public static void drawWorldVQuad(SBGraphics2D g, Camera cam,
+    public static void drawWorldVQuad(SBGraphics2D g, CoreCameraContract cam,
                                       float xw, float yw, float ww, float hh, int argb) {
         final int screenW = g.width(), screenH = g.height();
         final float cx = cam.getX(), cy = cam.getY(), z = cam.getZoom();
@@ -61,7 +61,7 @@ public class GroundLayer extends CoreLayer {
      * Draw a horizontal world-space quad with world width/height.
      * (Use height = N/zoom for an N-pixel-thick horizontal line.)
      */
-    public static void drawWorldHQuad(SBGraphics2D g, Camera cam,
+    public static void drawWorldHQuad(SBGraphics2D g, CoreCameraContract cam,
                                       float xw, float yw, float ww, float hh, int argb) {
         // Same math as vertical; naming is semantic
         drawWorldVQuad(g, cam, xw, yw, ww, hh, argb);
@@ -71,7 +71,7 @@ public class GroundLayer extends CoreLayer {
      * Draw a rectangle outline in world space with a fixed on-screen thickness (in pixels).
      * Outline is built from 4 quads; thickness stays visually constant with zoom.
      */
-    public static void drawWorldRectOutlinePx(SBGraphics2D g, Camera cam,
+    public static void drawWorldRectOutlinePx(SBGraphics2D g, CoreCameraContract cam,
                                               float xw, float yw, float ww, float hh,
                                               int px, int argb) {
         if (px <= 0) return;
@@ -91,7 +91,7 @@ public class GroundLayer extends CoreLayer {
      * Draw a vertical guide at world x = gx with fixed on-screen thickness (px).
      * Height covers the current view by default; pass worldTop/worldHeight if needed.
      */
-    public static void drawWorldLineXPx(SBGraphics2D g, Camera cam,
+    public static void drawWorldLineXPx(SBGraphics2D g, CoreCameraContract cam,
                                         float gx, int px, int argb) {
         if (px <= 0) return;
         final float z = Math.max(1e-6f, cam.getZoom());
@@ -106,7 +106,7 @@ public class GroundLayer extends CoreLayer {
      * Draw a horizontal guide at world y = gy with fixed on-screen thickness (px).
      * Width covers the current view by default; pass worldLeft/worldWidth if needed.
      */
-    public static void drawWorldLineYPx(SBGraphics2D g, Camera cam,
+    public static void drawWorldLineYPx(SBGraphics2D g, CoreCameraContract cam,
                                         float gy, int px, int argb) {
         if (px <= 0) return;
         final float z = Math.max(1e-6f, cam.getZoom());

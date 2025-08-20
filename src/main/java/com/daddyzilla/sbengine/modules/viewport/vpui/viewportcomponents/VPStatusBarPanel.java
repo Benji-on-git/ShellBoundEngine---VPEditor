@@ -2,13 +2,13 @@ package com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents;
 
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPManager;
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.Renderable;
+import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreRenderable2D;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgeometry.IntRect2D;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.color.SBColor;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
 /** Status bar HUD (AWT/Swing-free). */
-public final class VPStatusBarPanel implements Renderable {
+public final class VPStatusBarPanel implements CoreRenderable2D {
 
     private static final int COL_BG     = SBColor.argb(0xFF2A2A2A).argb();
     private static final int COL_BORDER = SBColor.argb(0xFF3A3A3A).argb();
@@ -39,5 +39,5 @@ public final class VPStatusBarPanel implements Renderable {
     @Override public boolean contains(int gx, int gy) { return gx>=x && gx<x+w && gy>=y && gy<y+h; }
     @Override public float getX() { return (float) x; }
     @Override public float getY() { return (float) y; }
-    @Override public Renderable clone() { return this; }
+    @Override public CoreRenderable2D clone() { return this; }
 }

@@ -6,6 +6,10 @@ package com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager;
  */
 public class CoreCameraImpl implements CoreCameraContract {
 
+    // ✅ Add these bounds
+    public static final float MIN_ZOOM = 0.1f;
+    public static final float MAX_ZOOM = 10.0f;
+
     private float x = 0f, y = 0f;
     private float zoom = 1f;
     private float viewportWidth = 1f, viewportHeight = 1f;
@@ -28,7 +32,7 @@ public class CoreCameraImpl implements CoreCameraContract {
 
     @Override
     public void setZoom(float zoom) {
-        this.zoom = Math.max(0.0001f, zoom);
+        this.zoom = Math.max(0.0001f, zoom); // Optional: use MIN_ZOOM here
     }
 
     @Override
@@ -51,4 +55,11 @@ public class CoreCameraImpl implements CoreCameraContract {
     public float getViewportHeight() {
         return viewportHeight;
     }
+    
+    @Override
+    public void translate(float dx, float dy) {
+        this.x += dx;
+        this.y += dy;
+    }
+
 }

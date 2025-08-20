@@ -1,7 +1,7 @@
 package com.daddyzilla.sbengine.modules.viewport.vpbackend;
 
 import com.daddyzilla.sbengine.modules.viewport.vpcore.*;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.Renderable;
+import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreRenderable2D;
 
 /** CLI / test renderer – no graphics output. */
 public class HeadlessRenderer implements RenderPass {
@@ -14,7 +14,7 @@ public class HeadlessRenderer implements RenderPass {
         System.out.println("[HeadlessRenderer] Tick  " + st.getTimeElapsed());
     }
 
-    @Override public void render(VPState st, Renderable... ov) {  // with overlays
+    @Override public void render(VPState st, CoreRenderable2D... ov) {  // with overlays
         render(st);                                               // same behaviour
     }
 

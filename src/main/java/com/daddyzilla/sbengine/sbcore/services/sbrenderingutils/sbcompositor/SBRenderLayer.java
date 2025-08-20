@@ -1,6 +1,7 @@
 package com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor;
 
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
 
 /**
  * A z-ordered drawable layer for the compositor.
@@ -28,5 +29,5 @@ public interface SBRenderLayer {
      * @param g      graphics context for drawing
      * @param camera active camera (engine-agnostic)
      */
-    void render(SBGraphics2D g, SBCamera2D camera);
+    void render(SBGraphics2D g, CoreCameraContract camera);
 }

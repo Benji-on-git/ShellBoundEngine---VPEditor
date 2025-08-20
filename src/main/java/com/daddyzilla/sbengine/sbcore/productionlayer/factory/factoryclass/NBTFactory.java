@@ -1,8 +1,8 @@
 package com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryclass;
 
-import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryInterface.NBTTagInterface;
-import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryInterface.SBUniversalInterface;
 import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factorycache.factorycachelogic.NBTCacheLogic;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.NBTTagInterface;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.SBUniversalInterface;
 
 import java.util.Map;
 import java.util.Objects;

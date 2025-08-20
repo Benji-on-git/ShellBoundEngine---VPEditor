@@ -5,8 +5,7 @@ import static com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphic
 import com.daddyzilla.rig.Rig;
 import com.daddyzilla.rig.RigCallbacks;
 import com.daddyzilla.rig.RigWindow;
-import com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera;
-import com.daddyzilla.sbengine.modules.viewport.vpcamera.CameraController;
+import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
 import com.daddyzilla.sbengine.modules.viewport.vpcamera.CameraManager;
 import com.daddyzilla.sbengine.modules.viewport.vpoverlays.world.grid.GridLayer;
 import com.daddyzilla.sbengine.modules.viewport.vpoverlays.world.layer.GroundLayer;
@@ -15,14 +14,15 @@ import com.daddyzilla.sbengine.modules.viewport.vptools.PlacementTool;
 import com.daddyzilla.sbengine.modules.viewport.vptoolsystem.EditorToolManager;
 import com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.VPToolPanel;
 import com.daddyzilla.sbengine.modules.viewport.vpui.viewportshell.VPEditorFrame;
-import com.daddyzilla.sbengine.modules.viewport.vpcore.pipelinemanagers.TextManager;   // << NEW
+import com.daddyzilla.sbengine.modules.viewport.vpcore.pipelinemanagers.TextManager;
 import com.daddyzilla.sbengine.sbcore.services.sbinput.inputmanagers.InputBindings;
 import com.daddyzilla.sbengine.sbcore.services.sbinput.inputmanagers.InputManager;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SB2DCanvas;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SBSceneGraph;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
-import com.daddyzilla.sbengine.sbcore.accesspoint.SBAccess;
+import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CameraController;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayerManager;
+import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreRenderable2D;
+import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreSceneGraph2D; // ADDED
 
 public class VPManager {
 
@@ -34,7 +34,7 @@ public class VPManager {
 
     // Camera
     private final CameraManager    cameraManager;
-    private final Camera           camera;
+    private final CoreCameraContract           camera;
 
     // Input
     private final InputManager coreInput = new InputManager();
@@ -42,7 +42,7 @@ public class VPManager {
 
     // Scene / layers / renderer
     private final CoreLayerManager layers = new CoreLayerManager();
-    private final SBSceneGraph     scene;
+    private final CoreSceneGraph2D     scene; // CHANGED: Use CoreSceneGraph2D instead of CoreRenderable2D
     private final SB2DCanvas     renderer;
 
     // Base layers + shared grid state
@@ -58,7 +58,7 @@ public class VPManager {
     private final VPToolPanel toolHUD;
 
     // Text pipeline manager (bitmap font via SBTextRenderer)
-    private final TextManager text = new TextManager();   // << NEW
+    private final TextManager text = new TextManager();
 
     // Layers panel overlay
     private final VPEditorFrame editor;
@@ -88,8 +88,8 @@ public class VPManager {
 
         this.controller = new CameraController(camera, coreInput, cfg.getWidth(), cfg.getHeight());
 
-        // Scene shares camera
-        this.scene = new SBSceneGraph(camera);
+        // Scene shares camera - FIXED: Use CoreSceneGraph2D concrete class
+        this.scene = new CoreSceneGraph2D(); // CHANGED
 
         // Grid settings
         gridSettings.gridSize = BASE_GRID_SIZE;
@@ -104,8 +104,8 @@ public class VPManager {
         layers.addLayer(editorLayer); // top
         layers.setActiveLayer(editorLayer.getName());
 
-        scene.addLayer(gridLayer);
-        scene.addLayer(editorLayer);
+        scene.addLayer(gridLayer);    // CHANGED: Use addLayer method
+        scene.addLayer(editorLayer);  // CHANGED: Use addLayer method
 
         // Tools
         this.placementTool = new PlacementTool(BASE_GRID_SIZE, layers, camera, tools, this::getRenderer);
@@ -331,10 +331,10 @@ public class VPManager {
     /* ========= getters ========= */
     public CameraController  getCameraController() { return controller; }
     public CameraManager     getCameraManager()    { return cameraManager; }
-    public SBSceneGraph        getSceneGraph()       { return scene; }
+    public CoreRenderable2D        getSceneGraph()       { return scene; } // This is fine - CoreSceneGraph2D implements CoreRenderable2D
     public CoreLayerManager    getLayerManager()     { return layers; }
     public EditorToolManager getToolManager()      { return tools; }
-    public Camera            getCamera()           { return camera; }
+    public CoreCameraContract            getCamera()           { return camera; }
     public SB2DCanvas        getRenderer()         { return renderer; }
 
     public GridConfig getGridSettings()  { return gridSettings; }

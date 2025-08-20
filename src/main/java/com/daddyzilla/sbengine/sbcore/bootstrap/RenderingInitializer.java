@@ -7,12 +7,13 @@ import com.daddyzilla.sbengine.sbcore.servicelayer.helpers.HelperRegistry;
 
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.CompositorRig;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SBCompositorContext;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SBCamera2D;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.backend.SBCanvasSurface;
 
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.sbfontsetlist.SBBitmapSet;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.sbtextrenderer.SBTextRenderer;
+import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
+import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraImpl;
 
 import java.lang.reflect.Method;
 import java.util.function.Function;
@@ -62,19 +63,13 @@ public final class RenderingInitializer {
                 else dt = Float.parseFloat(String.valueOf(dtArg));
                 // (dt reserved for future time-based passes)
 
-                SBCamera2D cam = (args.length >= 3 && args[2] instanceof SBCamera2D)
-                    ? (SBCamera2D) args[2]
-                    : new SBCamera2D() {
-                        @Override public float getX()    { return 0f; }
-                        @Override public float getY()    { return 0f; }
-                        @Override public float getZoom() { return 1f; }
-                    };
+                CoreCameraContract cam = (args.length >= 3 && args[2] instanceof CoreCameraContract)
+                    ? (CoreCameraContract) args[2]
+                    : new CoreCameraImpl();  // defaults to 0,0 @ zoom=1
+                                int clear = (args.length >= 4 && args[3] instanceof Number)
+                                    ? ((Number) args[3]).intValue()
+                                    : 0xFF1E1E1E;
 
-                int clear = (args.length >= 4 && args[3] instanceof Number)
-                    ? ((Number) args[3]).intValue()
-                    : 0xFF1E1E1E;
-
-                if (rig.scene != null)  rig.scene.setCamera(cam);
                 if (rig.canvas != null) rig.canvas.setCamera(cam);
 
                 SBCanvasSurface s = rig.surface;
@@ -212,7 +207,7 @@ public final class RenderingInitializer {
 
                     // render(SBGraphics2D, SBCamera2D)
                     try {
-                        Method m = scene.getClass().getMethod("render", SBGraphics2D.class, SBCamera2D.class);
+                        Method m = scene.getClass().getMethod("render", SBGraphics2D.class, CoreCameraContract.class);
                         m.invoke(scene, g, cam);
                         return null;
                     } catch (NoSuchMethodException ignored) { /* next */ }

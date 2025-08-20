@@ -4,7 +4,7 @@ import com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.nbttagsdata.DoubleTagData;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbjsondata.SBJsonObjectData;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbjsondata.SBJsonPrimitiveData;
-import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryInterface.NBTTagInterface;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.NBTTagInterface;
 import com.daddyzilla.sbengine.sbcore.services.sbtools.sbtype.TagType;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbjsondata.SBJsonElementData;
 

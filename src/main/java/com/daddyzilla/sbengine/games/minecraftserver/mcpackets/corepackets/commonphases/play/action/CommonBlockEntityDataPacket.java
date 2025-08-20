@@ -2,7 +2,7 @@ package com.daddyzilla.sbengine.games.minecraftserver.mcpackets.corepackets.comm
 
 import com.daddyzilla.sbengine.games.minecraftserver.mcdata.SBBlockPosition;
 import com.daddyzilla.sbengine.games.minecraftserver.mcpackets.java.jfoundation.JavaPacket;
-import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryInterface.NBTTagInterface;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.NBTTagInterface;
 
 public class CommonBlockEntityDataPacket implements JavaPacket {
 

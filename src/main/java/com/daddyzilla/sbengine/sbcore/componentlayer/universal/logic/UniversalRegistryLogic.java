@@ -2,7 +2,7 @@ package com.daddyzilla.sbengine.sbcore.componentlayer.universal.logic;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver;
 import com.daddyzilla.sbengine.sbcore.componentlayer.universal.data.UniversalRegistryData;
-import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryInterface.SBUniversalInterface;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.SBUniversalInterface;
 
 import java.util.*;
 

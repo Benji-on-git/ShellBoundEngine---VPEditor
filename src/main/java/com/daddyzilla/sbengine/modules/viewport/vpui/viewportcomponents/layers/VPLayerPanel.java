@@ -1,11 +1,13 @@
 package com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.layers;
 
-import com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera;
+import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
+import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraImpl;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPManager;
 import com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.panelmanagers.VPThumbnailManager;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayer;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayerManager;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayerContract;
+import com.daddyzilla.sbengine.sbcore.frameworks.coreutils.FrameworkUtils;  // << NEW
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SB2DCanvas;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.color.SBColor;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
@@ -63,12 +65,9 @@ public final class VPLayerPanel {
     private HoverPart hoverPart = HoverPart.NONE;
 
     public interface PanelListener {
-        // RIG-side text rendering (since SBGraphics2D is shape-based)
         void drawText(SBRawImage dst, int x, int y, String text, int argb);
-        // RIG-side dialogs
         String prompt(String title, String initial);
         boolean confirm(String message);
-        // RIG should repaint when needed
         void requestRepaint();
     }
 
@@ -82,7 +81,7 @@ public final class VPLayerPanel {
         this.listener = listener;
 
         // Thumbnail camera/service
-        Camera cam = new Camera();
+        CoreCameraContract cam = new CoreCameraImpl();
         cam.setViewportSize(THUMB, THUMB);
         cam.setZoom(1.0f);
         cam.setPosition(0f, 0f);
@@ -113,7 +112,6 @@ public final class VPLayerPanel {
 
     /** Draw the panel into dst. Call each frame or when {@link #isDirty()} becomes true. */
     public void draw(SBRawImage dst) {
-        // keep internal size aligned with target
         int W = width(dst), H = height(dst);
         if (W != this.width || H != this.height) {
             this.width = W; this.height = H;
@@ -137,24 +135,20 @@ public final class VPLayerPanel {
             int rowX = PAD;
             int rowW = width - PAD * 2;
 
-            // Cull off-screen rows
             if (rowY > height || rowY + rowH < 0) {
                 yCursor += rowH + 1;
                 continue;
             }
 
-            // row bg + border
             g.setColor((isActive ? COL_ACTIVE : COL_BG).argb()).fillRect(rowX, rowY, rowW, rowH);
             g.setColor(COL_BORDER.argb()).drawRect(rowX, rowY, rowW, rowH);
 
-            // thumbnail
             int thX = rowX + PAD;
             int thY = rowY + (rowH - THUMB) / 2;
             SBRawImage thumb = thumbCache.get(layer);
             if (thumb == null) thumb = makePlaceholderRaw(THUMB, THUMB);
             blit(thumb, dst, thX, thY);
 
-            // visibility box (right)
             int visW = BTN_W, visH = BTN_H;
             int visX = rowX + rowW - PAD - visW;
             int visY = rowY + (rowH - visH) / 2;
@@ -166,7 +160,6 @@ public final class VPLayerPanel {
                 g.drawLine(visX + visW/2, visY + visH - 4, visX + visW - 4, visY + 4);
             }
 
-            // up/down buttons
             int btnDnX = visX - GAP - BTN_W;
             int btnUpX = btnDnX - GAP - BTN_W;
             int btnY   = visY;
@@ -184,7 +177,6 @@ public final class VPLayerPanel {
             g.drawLine(btnDnX + 4,        btnY + 4,        btnDnX + BTN_W/2,    btnY + BTN_H - 4);
             g.drawLine(btnDnX + BTN_W - 4,btnY + 4,        btnDnX + BTN_W/2,    btnY + BTN_H - 4);
 
-            // name (host text renderer)
             int nameX = thX + THUMB + GAP;
             int nameY = rowY + ROW_H / 2;
             String name = layer.getName();
@@ -260,7 +252,6 @@ public final class VPLayerPanel {
                 default -> {}
             }
         } else if (button == 1) {
-            // simple headless context actions via listener prompts
             contextMenuActions(layer);
         }
     }
@@ -284,7 +275,8 @@ public final class VPLayerPanel {
     }
 
     private void reorder() {
-        vpManager.getSceneGraph().setLayers(layerManager.getRenderOrder());
+        // Use FrameworkUtils so we don't require add/remove methods on the scene-graph type
+        FrameworkUtils.setLayers(vpManager.getSceneGraph(), layerManager.getRenderOrder());
         requestAllThumbnails();
         markDirty();
     }
@@ -364,7 +356,7 @@ public final class VPLayerPanel {
             case "delete" -> {
                 if (listener.confirm("Delete \"" + layer.getName() + "\" ?")) {
                     layerManager.deleteLayer(layer);
-                    vpManager.getSceneGraph().removeLayer(layer);
+                    FrameworkUtils.removeLayer(vpManager.getSceneGraph(), layer);
                     requestAllThumbnails();
                     markDirty();
                 }
@@ -374,7 +366,7 @@ public final class VPLayerPanel {
                         "Alpha layer name:", layer.getName() + "_alpha");
                 if (nm != null && !nm.trim().isEmpty()) {
                     CoreLayerContract newL = layerManager.addAlphaLayerAbove(layer, nm.trim());
-                    vpManager.getSceneGraph().addLayer(newL);
+                    FrameworkUtils.addLayer(vpManager.getSceneGraph(), newL);
                     requestAllThumbnails();
                     markDirty();
                 }

@@ -3,7 +3,7 @@ package com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbtypedata;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryInterface.SBTypeInterface;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.SBTypeInterface;
 
 public class SBCache {
 

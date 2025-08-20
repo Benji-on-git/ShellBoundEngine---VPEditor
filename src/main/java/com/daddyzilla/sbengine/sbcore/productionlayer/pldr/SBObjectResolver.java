@@ -3,8 +3,8 @@ package com.daddyzilla.sbengine.sbcore.productionlayer.pldr;
 import com.daddyzilla.sbengine.sbcore.bridgelayer.AccessManager;
 import com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbjsonlogic.SBJsonElementLogic;
-import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryInterface.NBTTagInterface;
-import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryInterface.SBTypeInterface;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.NBTTagInterface;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.SBTypeInterface;
 
 import java.util.Map;
 import java.util.Optional;

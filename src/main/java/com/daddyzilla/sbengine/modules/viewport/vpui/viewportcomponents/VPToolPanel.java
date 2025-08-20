@@ -1,18 +1,18 @@
 package com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents;
 
 import com.daddyzilla.sbengine.modules.viewport.vptoolsystem.EditorToolManager;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.Renderable;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgeometry.IntRect2D;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.color.SBColor;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.sbtextrenderer.SBTextRenderer;
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
+import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreRenderable2D;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /** In-engine HUD tool palette (no AWT/Swing). */
-public final class VPToolPanel implements Renderable {
+public final class VPToolPanel implements CoreRenderable2D {
 
     // layout
     private static final int PAD   = 6;
@@ -112,7 +112,7 @@ public final class VPToolPanel implements Renderable {
     @Override public boolean contains(int gx, int gy) { return gx >= px && gx < (px + pw) && gy >= py && gy < (py + ph); }
     @Override public float getX() { return (float) px; }
     @Override public float getY() { return (float) py; }
-    @Override public Renderable clone() { return this; }
+    @Override public CoreRenderable2D clone() { return this; }
 
     /* ---------- internals ---------- */
 

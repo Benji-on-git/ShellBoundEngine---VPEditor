@@ -1,7 +1,7 @@
 package com.daddyzilla.sbengine.sbcore.productionlayer.facade.facadedata;
 
 import com.daddyzilla.sbengine.sbcore.componentlayer.universal.data.UniversalRegistryData;
-import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryInterface.NBTTagInterface;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.NBTTagInterface;
 
 /**
  * Pure data holder for the NBT Facade.

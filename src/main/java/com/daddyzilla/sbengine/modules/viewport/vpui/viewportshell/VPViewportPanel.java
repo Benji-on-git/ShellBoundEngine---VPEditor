@@ -2,9 +2,9 @@ package com.daddyzilla.sbengine.modules.viewport.vpui.viewportshell;
 
 import static com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImageAccess.*;
 
-import com.daddyzilla.sbengine.modules.viewport.vpcamera.CameraController;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPManager;
 import com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.layers.VPLayerPanel;
+import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CameraController;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SB2DCanvas;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.color.SBColor;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;

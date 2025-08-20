@@ -1,6 +1,6 @@
 package com.daddyzilla.sbengine.modules.viewport.vpcore;
 
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.Renderable;
+import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreRenderable2D;
 
 /**
  * Rendering back-end contract.
@@ -15,7 +15,7 @@ public interface RenderPass {
     void init(VPConfig config);
 
     /** Render a frame with optional overlay renderables (grid, axis, guides…). */
-    void render(VPState state, Renderable... overlays);
+    void render(VPState state, CoreRenderable2D... overlays);
 
     /** Convenience method when you have no overlays. */
     void render(VPState state);

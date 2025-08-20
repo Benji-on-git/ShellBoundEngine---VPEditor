@@ -1,4 +1,4 @@
-package com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor;
+package com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager;
 
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgeometry.IntRect2D;
@@ -8,7 +8,7 @@ import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graph
  * A renderable object drawn in world space using SBEngine's native 2D context.
  * getBounds() must return world-space bounds (snapshot/immutable preferred).
  */
-public interface Renderable extends Cloneable {
+public interface CoreRenderable2D extends Cloneable {
 
     /**
      * Render this object using SBEngine's native 2D graphics API.
@@ -36,5 +36,5 @@ public interface Renderable extends Cloneable {
         return getBounds().contains(worldX, worldY);
     }
 
-    Renderable clone();
+    CoreRenderable2D clone();
 }

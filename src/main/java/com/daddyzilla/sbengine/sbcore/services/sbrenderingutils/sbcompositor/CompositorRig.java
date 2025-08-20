@@ -1,5 +1,6 @@
 package com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor;
 
+import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreSceneGraph2D;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.backend.SBCanvasSurface;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
 
@@ -8,12 +9,12 @@ public final class CompositorRig {
     public final SBCanvasSurface surface;
     public final SB2DCanvas      canvas;
     public final SBCompositor    compositor;
-    public final SBSceneGraph    scene;
+    public final CoreSceneGraph2D    scene;
 
     public CompositorRig(SBCanvasSurface surface,
                          SB2DCanvas canvas,
                          SBCompositor compositor,
-                         SBSceneGraph scene) {
+                         CoreSceneGraph2D scene) {
         this.surface    = surface;
         this.canvas     = canvas;
         this.compositor = compositor;

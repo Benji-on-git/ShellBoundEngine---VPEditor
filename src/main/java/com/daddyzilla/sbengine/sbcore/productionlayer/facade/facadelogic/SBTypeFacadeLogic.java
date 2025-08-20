@@ -2,7 +2,7 @@ package com.daddyzilla.sbengine.sbcore.productionlayer.facade.facadelogic;
 
 import com.daddyzilla.sbengine.sbcore.componentlayer.universal.logic.UniversalRegistryLogic;
 import com.daddyzilla.sbengine.sbcore.productionlayer.facade.facadedata.SBTypeFacadeData;
-import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryInterface.SBTypeInterface;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.SBTypeInterface;
 
 /**
  * Logic class managing the SBType facade registry.

@@ -15,4 +15,7 @@ public interface CoreCameraContract {
     void setPosition(float x, float y);
     void setZoom(float zoom);
     void setViewportSize(float width, float height);
+
+    // ✅ Add this:
+    void translate(float dx, float dy);
 }

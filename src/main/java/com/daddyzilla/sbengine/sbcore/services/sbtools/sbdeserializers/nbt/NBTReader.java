@@ -9,7 +9,7 @@ import java.nio.charset.StandardCharsets;
 
 import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.nbttagsdata.*;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.nbttagslogic.*;
-import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryInterface.NBTTagInterface;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.NBTTagInterface;
 import com.daddyzilla.sbengine.sbcore.services.sbtools.sbtype.TagType;
 
 public class NBTReader {

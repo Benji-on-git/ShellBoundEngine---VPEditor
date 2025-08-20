@@ -1,4 +1,4 @@
-package com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryInterface;
+package com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface;
 
 public interface SBCacheInterface<T> {
     T get(String key);

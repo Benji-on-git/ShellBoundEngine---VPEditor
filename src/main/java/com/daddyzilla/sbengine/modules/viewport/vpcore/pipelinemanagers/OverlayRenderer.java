@@ -18,7 +18,7 @@ public class OverlayRenderer {
      * @param camera       camera implementing SBAccess.SBCamera2D
      * @param toolManager  optional tool manager; should support "renderOverlay(graphics)"
      */
-    public void render(Object graphics, Object[] overlays, SBAccess.SBCamera2D camera, Object toolManager) {
+    public void render(Object graphics, Object[] overlays, SBAccess.CoreCameraContract camera, Object toolManager) {
         // Overlays
         if (overlays != null) {
             for (Object ov : overlays) {
@@ -55,7 +55,7 @@ public class OverlayRenderer {
 
     // ---------- reflection fallbacks ----------
 
-    private void tryOverlayReflect(Object ov, Object graphics, SBAccess.SBCamera2D camera) {
+    private void tryOverlayReflect(Object ov, Object graphics, SBAccess.CoreCameraContract camera) {
         Class<?> gCls = graphics.getClass();
 
         // 1) render(graphics, camera)

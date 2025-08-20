@@ -6,7 +6,7 @@ import com.daddyzilla.sbengine.sbcore.bridgelayer.AccessManager;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.CompositorRig;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SB2DCanvas;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SBCompositor;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SBSceneGraph;
+import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreSceneGraph2D;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.backend.SBCanvasSurface;
 
 public final class RenderRegistry {
@@ -25,7 +25,7 @@ public final class RenderRegistry {
 
             SB2DCanvas canvas   = new SB2DCanvas();             // no GraphicsFactory needed
             SBCompositor comp   = new SBCompositor().installDefaultPasses();
-            SBSceneGraph scene  = new SBSceneGraph();
+            CoreSceneGraph2D scene  = new CoreSceneGraph2D();
 
             return new CompositorRig(surface, canvas, comp, scene);
         };

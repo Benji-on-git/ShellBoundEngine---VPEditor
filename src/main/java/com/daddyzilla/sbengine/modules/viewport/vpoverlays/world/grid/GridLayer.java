@@ -4,7 +4,7 @@ import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraCon
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraImpl;
 import com.daddyzilla.sbengine.modules.viewport.vpsettings.grid.GridConfig;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayerContract;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.Renderable;
+import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreRenderable2D;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
@@ -19,7 +19,7 @@ import java.util.List;
  */
 public final class GridLayer implements CoreLayerContract {
 
-    private final String name;
+    private String name; // Changed from final to allow setName()
     private boolean visible = true;
 
     private final GridConfig config;   // was "settings"
@@ -70,10 +70,38 @@ public final class GridLayer implements CoreLayerContract {
 
     /* ===== Metadata / layer contract ===== */
     @Override public String getName() { return name; }
+    
+    // NEW: Implement setName method
+    @Override
+    public void setName(String newName) {
+        if (newName != null && !newName.trim().isEmpty()) {
+            this.name = newName.trim();
+            markThumbnailDirty();
+        }
+    }
+    
     @Override public boolean isVisible() { return visible; }
     @Override public void setVisible(boolean v) { visible = v; markThumbnailDirty(); }
 
-    @Override public List<Renderable> getElements() { return Collections.emptyList(); }
+    @Override public List<CoreRenderable2D> getElements() { return Collections.emptyList(); }
+    
+    // NEW: Implement element management methods (no-op for system grid layer)
+    @Override
+    public void addElement(CoreRenderable2D element) {
+        // Grid layer is a system layer - doesn't support adding elements
+        // Could throw UnsupportedOperationException or just do nothing
+    }
+    
+    @Override
+    public void removeElement(CoreRenderable2D element) {
+        // Grid layer is a system layer - doesn't support removing elements
+    }
+    
+    @Override
+    public void clearElements() {
+        // Grid layer is a system layer - doesn't support clearing elements
+    }
+    
     @Override public boolean isSystemLayer() { return true; }
     @Override public boolean isLocked() { return true; }
     @Override public void setLocked(boolean ignored) { /* no-op */ }

@@ -1,13 +1,12 @@
-package com.daddyzilla.sbengine.modules.viewport.vpcore;
+package com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager;
 
-import com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgeometry.IntRect2D;
 
 /**
  * Central utility for world-to-screen and screen-to-world coordinate conversions.
  * AWT-free: uses internal point records and IntRect2D.
  */
-public class VPWorldSpace {
+public class CoreWorldSpace {
 
     /** Immutable integer point. */
     public static final class PointI {
@@ -25,7 +24,7 @@ public class VPWorldSpace {
      * Projects a world coordinate to screen coordinate using the current camera.
      * The result is relative to the center of the screen.
      */
-    public static PointI worldToScreen(float worldX, float worldY, Camera cam, int screenWidth, int screenHeight) {
+    public static PointI worldToScreen(float worldX, float worldY, CoreCameraContract cam, int screenWidth, int screenHeight) {
         float sx = (worldX - cam.getX()) * cam.getZoom() + screenWidth * 0.5f;
         float sy = (worldY - cam.getY()) * cam.getZoom() + screenHeight * 0.5f;
         return new PointI(Math.round(sx), Math.round(sy));
@@ -34,7 +33,7 @@ public class VPWorldSpace {
     /**
      * Converts screen coordinate to world coordinate using the current camera.
      */
-    public static PointF screenToWorld(int screenX, int screenY, Camera cam, int screenWidth, int screenHeight) {
+    public static PointF screenToWorld(int screenX, int screenY, CoreCameraContract cam, int screenWidth, int screenHeight) {
         float wx = (screenX - screenWidth * 0.5f) / cam.getZoom() + cam.getX();
         float wy = (screenY - screenHeight * 0.5f) / cam.getZoom() + cam.getY();
         return new PointF(wx, wy);
@@ -43,7 +42,7 @@ public class VPWorldSpace {
     /**
      * Overload that uses the camera's viewport dimensions.
      */
-    public static PointF screenToWorld(Camera cam, int screenX, int screenY) {
+    public static PointF screenToWorld(CoreCameraContract cam, int screenX, int screenY) {
         return screenToWorld(
                 screenX, screenY,
                 cam,
@@ -56,7 +55,7 @@ public class VPWorldSpace {
      * Converts a world-space delta (dx, dy) into screen-space pixel offset.
      * Useful for drawing overlays or spacing guides.
      */
-    public static PointI getScreenOffsetForWorldPoint(Camera cam, float dx, float dy, float dz) {
+    public static PointI getScreenOffsetForWorldPoint(CoreCameraContract cam, float dx, float dy, float dz) {
         int px = Math.round(dx * cam.getZoom());
         int py = Math.round(dy * cam.getZoom());
         return new PointI(px, py);
@@ -66,7 +65,7 @@ public class VPWorldSpace {
      * Converts a world-space rectangle to a screen-space rectangle.
      * Applies zoom and camera offset. Screen width/height are required for centering.
      */
-    public static IntRect2D worldRectToScreenRect(IntRect2D worldRect, Camera cam, int screenW, int screenH) {
+    public static IntRect2D worldRectToScreenRect(IntRect2D worldRect, CoreCameraContract cam, int screenW, int screenH) {
         if (worldRect == null || worldRect.isEmpty()) return IntRect2D.empty();
 
         float z = cam.getZoom();
@@ -78,13 +77,13 @@ public class VPWorldSpace {
     }
 
     /** Float-based world→screen (no rounding). */
-    public static PointF worldToScreenF(float worldX, float worldY, Camera cam, int screenWidth, int screenHeight) {
+    public static PointF worldToScreenF(float worldX, float worldY, CoreCameraContract cam, int screenWidth, int screenHeight) {
         float sx = (worldX - cam.getX()) * cam.getZoom() + screenWidth  * 0.5f;
         float sy = (worldY - cam.getY()) * cam.getZoom() + screenHeight * 0.5f;
         return new PointF(sx, sy);
     }
 
-    public static PointF worldToScreenF(float worldX, float worldY, Camera cam) {
+    public static PointF worldToScreenF(float worldX, float worldY, CoreCameraContract cam) {
         return worldToScreenF(
                 worldX, worldY, cam,
                 (int) cam.getViewportWidth(),

@@ -1,4 +1,4 @@
-package com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryInterface;
+package com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface;
 
 import java.io.File;
 

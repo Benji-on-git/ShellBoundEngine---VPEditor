@@ -3,7 +3,7 @@ package com.daddyzilla.sbengine.sbcore.productionlayer.facade.facademanager;
 import java.util.HashMap;
 import java.util.Map;
 
-import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryInterface.SBUniversalInterface;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.SBUniversalInterface;
 
 public class SBJsonFacadeManager<T> {
 

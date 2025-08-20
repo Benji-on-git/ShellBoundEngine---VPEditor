@@ -1,6 +1,6 @@
 package com.daddyzilla.sbengine.modules.viewport.vptools;
 
-import com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera;
+import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
 import com.daddyzilla.sbengine.modules.viewport.vptoolsystem.EditorTool;
 import com.daddyzilla.sbengine.modules.viewport.vptoolsystem.EditorToolManager;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayer;
@@ -27,7 +27,7 @@ public final class PlacementTool implements EditorTool {
     /* ---------------------------- Config/refs ---------------------------- */
     private final int                         grid;               // tile size in pixels
     private final CoreLayerManager              layerMgr;
-    private final Camera                      cam;
+    private final CoreCameraContract                      cam;
     private final EditorToolManager           history;
     // Accept either RenderPass or SB2DCanvas; store generically
     private final Supplier<Object>            rendererSupplier;
@@ -47,7 +47,7 @@ public final class PlacementTool implements EditorTool {
     // Overload so call sites can pass this::getRenderer when it returns SB2DCanvas
     public PlacementTool(int gridSize,
                          CoreLayerManager mgr,
-                         Camera cam,
+                         CoreCameraContract cam,
                          EditorToolManager toolMgr,
                          Supplier<SB2DCanvas> rendererSupplier) {
         this.grid     = gridSize;

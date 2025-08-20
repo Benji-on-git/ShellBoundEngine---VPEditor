@@ -14,7 +14,7 @@ public class SceneRenderer {
      * @param scene     scene graph object
      * @param camera    camera implementing SBAccess.SBCamera2D
      */
-    public void render(Object graphics, Object scene, SBAccess.SBCamera2D camera) {
+    public void render(Object graphics, Object scene, SBAccess.CoreCameraContract camera) {
         if (graphics == null || scene == null || camera == null) return;
 
         // Preferred: alias bus

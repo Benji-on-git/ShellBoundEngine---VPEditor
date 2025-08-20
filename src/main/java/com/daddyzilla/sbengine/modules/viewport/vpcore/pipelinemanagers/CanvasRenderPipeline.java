@@ -1,9 +1,9 @@
 package com.daddyzilla.sbengine.modules.viewport.vpcore.pipelinemanagers;
 
-import com.daddyzilla.sbengine.modules.viewport.vpcamera.Camera;
+import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
+import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreRenderable2D;
 import com.daddyzilla.sbengine.modules.viewport.vptoolsystem.EditorToolManager;
 import com.daddyzilla.sbengine.sbcore.accesspoint.SBAccess;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.Renderable;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
@@ -44,9 +44,9 @@ public class CanvasRenderPipeline {
      * @param clip        Optional dirty rect in framebuffer space (nullable).
      */
     public void renderTo(SBRawImage framebuffer,
-                         Camera camera,
+                         CoreCameraContract camera,
                          Object scene,
-                         Renderable[] overlays,
+                         CoreRenderable2D[] overlays,
                          EditorToolManager tools,
                          int bgARGB,
                          CanvasRenderSettings settings,
@@ -81,7 +81,7 @@ public class CanvasRenderPipeline {
 
         // Draw overlays
         if (overlays != null) {
-            for (Renderable r : overlays) {
+            for (CoreRenderable2D r : overlays) {
                 if (r != null) r.render(g, camera);
             }
         }
@@ -91,9 +91,9 @@ public class CanvasRenderPipeline {
 
     /** Backward-compatible overload: full redraw (no clip). */
     public void renderTo(SBRawImage framebuffer,
-                         Camera camera,
+                         CoreCameraContract camera,
                          Object scene,
-                         Renderable[] overlays,
+                         CoreRenderable2D[] overlays,
                          EditorToolManager tools,
                          int bgARGB,
                          CanvasRenderSettings settings) {
@@ -103,7 +103,7 @@ public class CanvasRenderPipeline {
     // --- helpers ----------------------------------------------------------------
 
     /** Try SBAccess alias first: "scene.render" expects (scene, g2d, camera). */
-    private boolean trySceneRenderAlias(Object scene, SBGraphics2D g, Camera cam) {
+    private boolean trySceneRenderAlias(Object scene, SBGraphics2D g, CoreCameraContract cam) {
         try {
             SBAccess.use("render", scene, g, cam);
             return true;
@@ -114,7 +114,7 @@ public class CanvasRenderPipeline {
     }
 
     /** Duck-typed reflection: find a render(...) that matches (SBGraphics2D, <any camera-ish>). */
-    private void trySceneRenderReflect(Object scene, SBGraphics2D g, Camera cam) {
+    private void trySceneRenderReflect(Object scene, SBGraphics2D g, CoreCameraContract cam) {
         try {
             // 1) Try exact signature: render(SBGraphics2D, Camera)
             try {

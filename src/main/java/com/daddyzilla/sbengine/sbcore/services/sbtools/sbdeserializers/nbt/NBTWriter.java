@@ -1,7 +1,7 @@
 package com.daddyzilla.sbengine.sbcore.services.sbtools.sbdeserializers.nbt;
 
 import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.nbttagslogic.*;
-import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryInterface.NBTTagInterface;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.NBTTagInterface;
 import com.daddyzilla.sbengine.sbcore.services.sbtools.sbtype.TagType;
 
 import java.io.DataOutput;

@@ -2,7 +2,7 @@ package com.daddyzilla.sbengine.sbcore.productionlayer.lists.listslogic;
 
 import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbtypelogic.*;
 import com.daddyzilla.sbengine.sbcore.componentlayer.universal.logic.UniversalRegistryLogic;
-import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryInterface.SBTypeInterface;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.SBTypeInterface;
 import com.daddyzilla.sbengine.sbcore.productionlayer.lists.listsdata.SBTypeListData;
 
 import java.util.logging.Logger;
