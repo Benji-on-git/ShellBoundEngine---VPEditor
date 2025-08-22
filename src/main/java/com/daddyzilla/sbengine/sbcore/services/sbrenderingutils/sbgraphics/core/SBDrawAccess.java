@@ -1,8 +1,8 @@
 package com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core;
 
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.color.SBColor;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.commands.DrawLineCommand;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.commands.FillRectCommand;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.systemcolor.ColorObject;
 
 /**
  * Zero-reflection accessors for draw commands.
@@ -26,8 +26,8 @@ public final class SBDrawAccess {
         public float width()  { return c.w; }
         public float height() { return c.h; }
 
-        public SBColor color() { return c.color; }
-        public SBColor colorOr(SBColor fallback) { return c.color != null ? c.color : fallback; }
+        public ColorObject color() { return c.color; }
+        public ColorObject colorOr(ColorObject fallback) { return c.color != null ? c.color : fallback; }
     }
 
     // ---------- Line accessor ----------
@@ -42,7 +42,7 @@ public final class SBDrawAccess {
         public float y1()        { return c.y2; }
         public float thickness() { return c.thickness; }
 
-        public SBColor color() { return c.color; }
-        public SBColor colorOr(SBColor fallback) { return c.color != null ? c.color : fallback; }
+        public ColorObject color() { return c.color; }
+        public ColorObject colorOr(ColorObject fallback) { return c.color != null ? c.color : fallback; }
     }
 }

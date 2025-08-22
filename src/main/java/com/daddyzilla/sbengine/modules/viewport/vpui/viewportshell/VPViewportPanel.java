@@ -6,9 +6,9 @@ import com.daddyzilla.sbengine.modules.viewport.vpcore.VPManager;
 import com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.layers.VPLayerPanel;
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CameraController;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SB2DCanvas;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.color.SBColor;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.systemcolor.ColorObject;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.sbtextrenderer.SBTextRenderer;
 
 /**
@@ -32,9 +32,9 @@ public final class VPViewportPanel {
     private boolean forceRenderNext = true;
 
     // fallback colors (SBColor single source)
-    private static final SBColor BG_FALLBACK   = SBColor.argb(0xFF1E1E1E);
-    private static final SBColor FG_FALLBACK   = SBColor.argb(0xFFB4B4B4);
-    private static final SBColor BORDER_FALLBK = SBColor.argb(0xFF2E2E2E);
+    private static final ColorObject BG_FALLBACK   = ColorObject.argb(0xFF1E1E1E);
+    private static final ColorObject FG_FALLBACK   = ColorObject.argb(0xFFB4B4B4);
+    private static final ColorObject BORDER_FALLBK = ColorObject.argb(0xFF2E2E2E);
 
     // ---- Layers panel overlay ---------------------------------------------------
 

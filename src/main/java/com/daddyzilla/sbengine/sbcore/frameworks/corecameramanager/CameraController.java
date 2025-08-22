@@ -1,6 +1,6 @@
 package com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager;
 
-import com.daddyzilla.sbengine.sbcore.frameworks.coreutils.FrameworkUtils;
+import com.daddyzilla.sbengine.sbcore.helpers.coreutils.FrameworkUtils;
 import com.daddyzilla.sbengine.sbcore.services.sbinput.inputglobal.InputFacadeGlobal;
 import com.daddyzilla.sbengine.sbcore.services.sbinput.inputmanagers.InputBindings;
 import com.daddyzilla.sbengine.sbcore.services.sbinput.inputmanagers.InputManager;

@@ -1,6 +1,68 @@
+/**
+ * SBAccess
+ * ----------------------------------------------------------------
+ * ROLE
+ *   Central static facade for all SBCore subsystems.
+ *   Plugins and external modules should only depend on this class
+ *   for interacting with the engine.
+ *
+ * WHAT IT IS / IS NOT
+ *   - ✅ A stateless static facade (single point of entry).
+ *   - ✅ Delegates to AccessManager and its registries.
+ *   - ✅ Provides convenience aliases for factories, services,
+ *     facades, caches, and dynamic bus calls.
+ *   - ❌ Not a container: it does not *store* implementations
+ *     beyond temporary serializer references.
+ *   - ❌ Not for direct subsystem logic—always delegates.
+ *
+ * KEY RESPONSIBILITIES
+ *   - JSON serialization bridge (SBComponent → JSON).
+ *   - Wrap AccessManager dynamic bus (`use`, `call`, `invoke`).
+ *   - Provide factory/service registry aliases (`create`, `make`).
+ *   - Expose typed facades (`as`, `helpers`, `util`).
+ *   - Centralized access to NBT, JSON, SBType, Config, and caches.
+ *   - Manage extension adapters (e.g., Camera2D, Surface).
+ *
+ * COLLABORATORS
+ *   - AccessManager (bridge layer).
+ *   - Factories: NBTFactory, SBJsonFactory, SBTypeFactory.
+ *   - Facade managers: NBTFacadeManager, SBJsonFacadeManager, SBTypeFacadeManager.
+ *   - Cache logic: NBTCacheLogic, SBJsonCacheLogic, SBTypeCacheLogic, SBConfigCacheLogic.
+ *   - ServiceFactory for generic service registration.
+ *
+ * LIFECYCLE / INIT
+ *   - Must be provided with an AccessManager via `setAccessManager(...)`
+ *     or fallback to singleton `AccessManager.getInstance()`.
+ *   - Optional: setJsonSerializer(...) before using serialization helpers.
+ *   - After bootstrap initializers run, all factories/caches/facades
+ *     become available through SBAccess.
+ *
+ * THREADING / PERFORMANCE
+ *   - Stateless except for cached references (serializer, manager).
+ *   - Thread-safe if AccessManager and factories are thread-safe.
+ *
+ * EXAMPLE
+ *   {@code
+ *   // Dynamic bus call
+ *   SBAccess.use("entity.spawn", position, type);
+ *
+ *   // Typed facade
+ *   RendererInterface renderer = SBAccess.as(RendererInterface.class);
+ *
+ *   // Factory creation
+ *   NBTTagInterface tag = SBAccess.createNBTByName("Compound");
+ *
+ *   // Cache retrieval
+ *   SBAccess.getNbtCache().clear();
+ *
+ *   // JSON convenience
+ *   String json = SBAccess.toJsonString(myComponent);
+ *   }
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.accesspoint;
 
-import com.daddyzilla.sbengine.plugins.sbcolor.engine.SBComponent;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbjsondata.SBJsonObjectData;
 import com.daddyzilla.sbengine.sbcore.productionlayer.facade.facademanager.*;
 import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factorycache.factorycachelogic.*;
@@ -8,9 +70,9 @@ import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryclass.*;
 import com.daddyzilla.sbengine.sbcore.servicelayer.ServiceFactory;
 import com.daddyzilla.sbengine.sbcore.bridgelayer.AccessManager;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbjsonlogic.SBJsonElementLogic;
+import com.daddyzilla.sbengine.sbcore.services.sbcolor.engine.SBComponent;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.backend.SBCanvasSurface;
 
-// ADDED MISSING IMPORTS
 import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.NBTTagInterface;
 import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.SBTypeInterface;
 import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.PersistentInterface;
@@ -37,7 +99,7 @@ public final class SBAccess {
     private SBAccess() { }
 
     // =====================================================================
-    // JSON Serialization
+    // JSON Serialization (via AccessManager service registry)
     // =====================================================================
 
     public interface JsonSerializer {
@@ -45,17 +107,29 @@ public final class SBAccess {
         String toJsonString(SBComponent component);
     }
 
-    private static JsonSerializer jsonSerializer;
-
+    /** Register (or replace) the JSON serializer as an AccessManager service. */
     public static void setJsonSerializer(JsonSerializer serializer) {
-        jsonSerializer = serializer;
+        if (serializer == null) {
+            throw new IllegalArgumentException("JsonSerializer must not be null");
+        }
+        getAccessManager().registerService("json", "serializer", serializer);
     }
 
+    /** Fetch the JSON serializer from AccessManager's service registry. */
     public static JsonSerializer getJsonSerializer() {
-        if (jsonSerializer == null) {
-            throw new IllegalStateException("JSON Serializer not initialized");
-        }
-        return jsonSerializer;
+        return getAccessManager().getService(JsonSerializer.class, "json", "serializer");
+    }
+
+    /** Convenience: SBComponent -> SBJsonObjectData using the registered serializer. */
+    public static SBJsonObjectData serializeSBComponent(SBComponent component) {
+        JsonSerializer ser = getJsonSerializer();
+        return ser.serializeSBComponent(component);
+    }
+
+    /** Convenience: SBComponent -> JSON string using the registered serializer. */
+    public static String toJsonString(SBComponent component) {
+        JsonSerializer ser = getJsonSerializer();
+        return ser.toJsonString(component);
     }
 
     // =====================================================================
@@ -239,14 +313,6 @@ public final class SBAccess {
     }
     public static Collection<PersistentInterface<?>> getAllCaches() {
         return getAccessManager().getAllCaches();
-    }
-
-    // JSON convenience
-    public static SBJsonObjectData serializeSBComponent(SBComponent component) {
-        return getJsonSerializer().serializeSBComponent(component);
-    }
-    public static String toJsonString(SBComponent component) {
-        return getJsonSerializer().toJsonString(component);
     }
 
     // =====================================================================

@@ -6,12 +6,12 @@ import com.daddyzilla.sbengine.modules.viewport.vpcore.VPManager;
 import com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.panelmanagers.VPThumbnailManager;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayer;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayerManager;
+import com.daddyzilla.sbengine.sbcore.helpers.coreutils.FrameworkUtils;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayerContract;
-import com.daddyzilla.sbengine.sbcore.frameworks.coreutils.FrameworkUtils;  // << NEW
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SB2DCanvas;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.color.SBColor;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.systemcolor.ColorObject;
 
 import static com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImageAccess.*;
 
@@ -35,18 +35,18 @@ public final class VPLayerPanel {
     private static final int GAP    = 8;
 
     // --- colors (SBColor = single source of truth) ---
-    private static final SBColor COL_BG        = SBColor.argb(0xFF202020);
-    private static final SBColor COL_PANEL_BG  = SBColor.argb(0xFF262626);
-    private static final SBColor COL_BORDER    = SBColor.argb(0xFF444444);
-    private static final SBColor COL_TEXT      = SBColor.argb(0xFFEFEFEF);
-    private static final SBColor COL_TEXT_DIM  = SBColor.argb(0xFFB0B0B0);
-    private static final SBColor COL_ACTIVE    = SBColor.argb(0xFF333842);
-    private static final SBColor COL_BTN       = SBColor.argb(0xFF3A3A3A);
-    private static final SBColor COL_BTN_HOT   = SBColor.argb(0xFF4A4A4A);
-    private static final SBColor COL_CHECK_BG  = SBColor.argb(0xFF2A2A2A);
-    private static final SBColor COL_CHECK_ON  = SBColor.argb(0xFF54D972);
-    private static final SBColor COL_PH_BORDER = SBColor.argb(0xFF464646);
-    private static final SBColor COL_PH_FILL   = SBColor.argb(0xFF282828);
+    private static final ColorObject COL_BG        = ColorObject.argb(0xFF202020);
+    private static final ColorObject COL_PANEL_BG  = ColorObject.argb(0xFF262626);
+    private static final ColorObject COL_BORDER    = ColorObject.argb(0xFF444444);
+    private static final ColorObject COL_TEXT      = ColorObject.argb(0xFFEFEFEF);
+    private static final ColorObject COL_TEXT_DIM  = ColorObject.argb(0xFFB0B0B0);
+    private static final ColorObject COL_ACTIVE    = ColorObject.argb(0xFF333842);
+    private static final ColorObject COL_BTN       = ColorObject.argb(0xFF3A3A3A);
+    private static final ColorObject COL_BTN_HOT   = ColorObject.argb(0xFF4A4A4A);
+    private static final ColorObject COL_CHECK_BG  = ColorObject.argb(0xFF2A2A2A);
+    private static final ColorObject COL_CHECK_ON  = ColorObject.argb(0xFF54D972);
+    private static final ColorObject COL_PH_BORDER = ColorObject.argb(0xFF464646);
+    private static final ColorObject COL_PH_FILL   = ColorObject.argb(0xFF282828);
 
     // --- deps/state ---
     private final VPManager vpManager;
@@ -70,7 +70,7 @@ public final class VPLayerPanel {
         boolean confirm(String message);
         void requestRepaint();
     }
-
+    
     private enum HoverPart { NONE, THUMB, NAME, VIS, BTN_UP, BTN_DN }
 
     public VPLayerPanel(VPManager vpManager, int width, int height, PanelListener listener) {

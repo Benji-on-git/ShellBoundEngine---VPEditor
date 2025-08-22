@@ -4,7 +4,6 @@ import static com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphic
 
 import java.util.List;
 
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.color.SBColor;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.commands.ClearCommand;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.commands.DrawImageCommand;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.commands.DrawLineCommand;
@@ -16,6 +15,7 @@ import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D.BlendMode;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.state.SBBlendMode;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.systemcolor.ColorObject;
 
 
 /**
@@ -53,13 +53,13 @@ public final class SBSoftwareBackend implements SBGPUBackend {
 
             } else if (c instanceof FillRectCommand fr) {
                 var r = rect(fr);
-                SBColor col = r.color();
+                ColorObject col = r.color();
                 if (col != null) g.setColor(col.argb());
                 g.fillRect((int) r.x(), (int) r.y(), (int) r.width(), (int) r.height());
 
             } else if (c instanceof DrawLineCommand dl) {
                 var l = line(dl);
-                SBColor col = l.color();
+                ColorObject col = l.color();
                 if (col != null) g.setColor(col.argb());
                 g.drawLine((int) l.x0(), (int) l.y0(), (int) l.x1(), (int) l.y1());
 

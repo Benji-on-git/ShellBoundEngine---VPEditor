@@ -3,9 +3,9 @@ package com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents;
 import static com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImageAccess.*;
 
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPManager;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.color.SBColor;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.systemcolor.ColorObject;
 
 /**
  * Headless context panel (no Swing/AWT).
@@ -23,13 +23,13 @@ public final class VPContextPanel {
     private static final int BTN_Y = 4;
 
     // --- colors (SBColor = single source of truth) ---
-    private static final SBColor COL_BG        = SBColor.argb(0xFFF0F0F0);
-    private static final SBColor COL_HEADER_BG = SBColor.argb(0xFFE6E6E6);
-    private static final SBColor COL_BORDER    = SBColor.argb(0xFFB0B0B0);
-    private static final SBColor COL_TEXT      = SBColor.argb(0xFF202020);
-    private static final SBColor COL_BTN_BG    = SBColor.argb(0xFFD9D9D9);
-    private static final SBColor COL_BTN_BG_H  = SBColor.argb(0xFFE2E2E2);
-    private static final SBColor COL_BTN_FG    = SBColor.argb(0xFF404040);
+    private static final ColorObject COL_BG        = ColorObject.argb(0xFFF0F0F0);
+    private static final ColorObject COL_HEADER_BG = ColorObject.argb(0xFFE6E6E6);
+    private static final ColorObject COL_BORDER    = ColorObject.argb(0xFFB0B0B0);
+    private static final ColorObject COL_TEXT      = ColorObject.argb(0xFF202020);
+    private static final ColorObject COL_BTN_BG    = ColorObject.argb(0xFFD9D9D9);
+    private static final ColorObject COL_BTN_BG_H  = ColorObject.argb(0xFFE2E2E2);
+    private static final ColorObject COL_BTN_FG    = ColorObject.argb(0xFF404040);
 
     // --- deps/state ---
     @SuppressWarnings("unused")

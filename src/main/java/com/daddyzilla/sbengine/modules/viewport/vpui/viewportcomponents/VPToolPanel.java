@@ -2,8 +2,8 @@ package com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents;
 
 import com.daddyzilla.sbengine.modules.viewport.vptoolsystem.EditorToolManager;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgeometry.IntRect2D;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.color.SBColor;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.systemcolor.ColorObject;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.sbtextrenderer.SBTextRenderer;
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreRenderable2D;
@@ -21,12 +21,12 @@ public final class VPToolPanel implements CoreRenderable2D {
     private static final int BTN_H_DEFAULT = 22;
 
     // colors
-    private static final int COL_BG       = SBColor.argb(0xDD1E1E1E).argb();
-    private static final int COL_BORDER   = SBColor.argb(0xFF3A3A3A).argb();
-    private static final int COL_BTN      = SBColor.argb(0xFF2C2C2C).argb();
-    private static final int COL_BTN_HOT  = SBColor.argb(0xFF3A3A3A).argb();
-    private static final int COL_TEXT     = SBColor.argb(0xFFEFEFEF).argb();
-    private static final int COL_ACTIVE   = SBColor.argb(0xFF3266CC).argb();
+    private static final int COL_BG       = ColorObject.argb(0xDD1E1E1E).argb();
+    private static final int COL_BORDER   = ColorObject.argb(0xFF3A3A3A).argb();
+    private static final int COL_BTN      = ColorObject.argb(0xFF2C2C2C).argb();
+    private static final int COL_BTN_HOT  = ColorObject.argb(0xFF3A3A3A).argb();
+    private static final int COL_TEXT     = ColorObject.argb(0xFFEFEFEF).argb();
+    private static final int COL_ACTIVE   = ColorObject.argb(0xFF3266CC).argb();
 
     private final EditorToolManager tools;
 

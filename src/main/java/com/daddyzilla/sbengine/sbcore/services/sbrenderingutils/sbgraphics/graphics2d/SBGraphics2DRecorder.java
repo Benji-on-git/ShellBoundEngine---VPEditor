@@ -1,6 +1,5 @@
 package com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d;
 
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.color.SBColor;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.commands.ClearCommand;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.commands.DrawImageCommand;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.commands.DrawLineCommand;
@@ -11,6 +10,7 @@ import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D.BlendMode;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.state.SBBlendMode;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.systemcolor.ColorObject;
 
 
 /** Records SBGraphics2DView-like calls into an SBDrawList (AWT-free, SBColor-native). */
@@ -51,31 +51,31 @@ public final class SBGraphics2DRecorder implements SBGraphics2DView {
 
     // --- clear
     @Override public SBGraphics2DView clearWithCurrent() {
-        list.add(new ClearCommand(SBColor.argb(argb)));
+        list.add(new ClearCommand(ColorObject.argb(argb)));
         return this;
     }
 
     @Override public SBGraphics2DView clearSolid(int argb) {
-        list.add(new ClearCommand(SBColor.argb(argb)));
+        list.add(new ClearCommand(ColorObject.argb(argb)));
         return this;
     }
 
     // --- primitives
     @Override public SBGraphics2DView setPixel(int x, int y) {
         // Record as a 1x1 filled rect with the current color
-        list.add(new FillRectCommand(x, y, 1, 1, SBColor.argb(argb)));
+        list.add(new FillRectCommand(x, y, 1, 1, ColorObject.argb(argb)));
         return this;
     }
 
     /** Thin line. */
     @Override public SBGraphics2DView drawLine(int x0, int y0, int x1, int y1) {
-        list.add(new DrawLineCommand(x0, y0, x1, y1, 1.0f, SBColor.argb(argb)));
+        list.add(new DrawLineCommand(x0, y0, x1, y1, 1.0f, ColorObject.argb(argb)));
         return this;
     }
 
     /** Thickness-aware line. */
     @Override public SBGraphics2DView drawLine(int x0, int y0, int x1, int y1, float thickness) {
-        list.add(new DrawLineCommand(x0, y0, x1, y1, thickness <= 0f ? 1.0f : thickness, SBColor.argb(argb)));
+        list.add(new DrawLineCommand(x0, y0, x1, y1, thickness <= 0f ? 1.0f : thickness, ColorObject.argb(argb)));
         return this;
     }
 
@@ -91,7 +91,7 @@ public final class SBGraphics2DRecorder implements SBGraphics2DView {
 
     @Override public SBGraphics2DView fillRect(int x, int y, int w, int h) {
         if (w <= 0 || h <= 0) return this;
-        list.add(new FillRectCommand(x, y, w, h, SBColor.argb(argb)));
+        list.add(new FillRectCommand(x, y, w, h, ColorObject.argb(argb)));
         return this;
     }
 

@@ -5,24 +5,42 @@ import static com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphic
 import com.daddyzilla.rig.Rig;
 import com.daddyzilla.rig.RigCallbacks;
 import com.daddyzilla.rig.RigWindow;
+
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
 import com.daddyzilla.sbengine.modules.viewport.vpcamera.CameraManager;
+
 import com.daddyzilla.sbengine.modules.viewport.vpoverlays.world.grid.GridLayer;
 import com.daddyzilla.sbengine.modules.viewport.vpoverlays.world.layer.GroundLayer;
 import com.daddyzilla.sbengine.modules.viewport.vpsettings.grid.GridConfig;
+
 import com.daddyzilla.sbengine.modules.viewport.vptools.PlacementTool;
 import com.daddyzilla.sbengine.modules.viewport.vptoolsystem.EditorToolManager;
+
 import com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.VPToolPanel;
 import com.daddyzilla.sbengine.modules.viewport.vpui.viewportshell.VPEditorFrame;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.pipelinemanagers.TextManager;
+
 import com.daddyzilla.sbengine.sbcore.services.sbinput.inputmanagers.InputBindings;
 import com.daddyzilla.sbengine.sbcore.services.sbinput.inputmanagers.InputManager;
+
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SB2DCanvas;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
+
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CameraController;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayerManager;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreRenderable2D;
-import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreSceneGraph2D; // ADDED
+import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreSceneGraph2D;
+
+import com.daddyzilla.sbengine.sbcore.frameworks.corecanvas.CanvasHost;
+import com.daddyzilla.sbengine.sbcore.frameworks.corecanvas.CanvasMode;
+import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayerContract;
+
+import com.daddyzilla.sbengine.sbcore.assets.AssetPack;
+import com.daddyzilla.sbengine.sbcore.assets.icons.loaders.SBPngLoader;
+
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 
 public class VPManager {
 
@@ -33,8 +51,8 @@ public class VPManager {
     private final VPState  state = new VPState();
 
     // Camera
-    private final CameraManager    cameraManager;
-    private final CoreCameraContract           camera;
+    private final CameraManager       cameraManager;
+    private final CoreCameraContract  camera;
 
     // Input
     private final InputManager coreInput = new InputManager();
@@ -42,8 +60,8 @@ public class VPManager {
 
     // Scene / layers / renderer
     private final CoreLayerManager layers = new CoreLayerManager();
-    private final CoreSceneGraph2D     scene; // CHANGED: Use CoreSceneGraph2D instead of CoreRenderable2D
-    private final SB2DCanvas     renderer;
+    private final CoreSceneGraph2D scene;
+    private final SB2DCanvas       renderer;
 
     // Base layers + shared grid state
     private final GridConfig gridSettings = new GridConfig();
@@ -76,6 +94,10 @@ public class VPManager {
     // Borderless toggle (F11)
     private boolean borderless = false;
 
+    // ===== Canvas host (tile/free) =====
+    private CanvasHost canvasHost;
+    private CoreLayerContract activeCanvasLayerInScene = null;
+
     public VPManager(VPConfig cfg) {
         this.config = cfg;
 
@@ -85,11 +107,10 @@ public class VPManager {
 
         // Input mappings (viewport defaults)
         InputBindings.configureViewportDefaults(coreInput);
-
         this.controller = new CameraController(camera, coreInput, cfg.getWidth(), cfg.getHeight());
 
-        // Scene shares camera - FIXED: Use CoreSceneGraph2D concrete class
-        this.scene = new CoreSceneGraph2D(); // CHANGED
+        // Scene
+        this.scene = new CoreSceneGraph2D();
 
         // Grid settings
         gridSettings.gridSize = BASE_GRID_SIZE;
@@ -100,12 +121,12 @@ public class VPManager {
         this.gridLayer   = new GridLayer("GridLayer", gridSettings, VIEWPORT_BG_ARGB);
         this.editorLayer = new GroundLayer("EditorLayer");
 
-        layers.addLayer(gridLayer);   // bottom
-        layers.addLayer(editorLayer); // top
+        layers.addLayer(gridLayer);
+        layers.addLayer(editorLayer);
         layers.setActiveLayer(editorLayer.getName());
 
-        scene.addLayer(gridLayer);    // CHANGED: Use addLayer method
-        scene.addLayer(editorLayer);  // CHANGED: Use addLayer method
+        scene.addLayer(gridLayer);
+        scene.addLayer(editorLayer);
 
         // Tools
         this.placementTool = new PlacementTool(BASE_GRID_SIZE, layers, camera, tools, this::getRenderer);
@@ -116,28 +137,103 @@ public class VPManager {
         sb.setCamera(camera);
         sb.setSceneGraph(scene);
         sb.setToolManager(tools);
-        sb.setDirtyRectanglesEnabled(false);   // start in full redraw
+        sb.setDirtyRectanglesEnabled(false);
         sb.resize(cfg.getWidth(), cfg.getHeight());
         this.renderer = sb;
 
         // HUD overlays
         this.toolHUD = new VPToolPanel(tools).at(12, 12).size(140, 28);
 
-        // Configure text defaults (scale + color you like)
-        text.setDefaults(2, 0xFFEFEFEF);   // << tweak if needed
+        // Text defaults
+        text.setDefaults(2, 0xFFEFEFEF);
 
-        // Layers overlay (VPEditorFrame) — hook text manager here
-        this.editor = new VPEditorFrame(this, new VPEditorFrame.RigBridge() {
-            @Override
-            public void drawText(SBRawImage dst, int x, int y, String str, int argb) {
-                // y passed from panel is the vertical center of the row → use Y-centered draw
-                text.drawYCentered(dst, x, y, str, text.getDefaultScale(), argb);
+        // ---------------- ASSETS via sbcore AssetPack ----------------
+        String abs = "C:\\Users\\benja\\OneDrive\\Desktop\\ShellBound\\ShellBoundEngine\\src\\main\\java\\com\\daddyzilla\\sbengine\\sbcore\\assets\\icons\\ui_actions\\png\\CanvasMode.png";
+        String rel = "src/main/java/com/daddyzilla/sbengine/sbcore/assets/icons/ui_actions/png/CanvasMode.png";
+        String iconPath = firstExisting(abs, rel);
+        SBRawImage canvasIcon = safeLoadIconFromFile(iconPath); // uses SBPngLoader.load(byte[])
+
+        AssetPack pack = new AssetPack();
+        if (canvasIcon != null) {
+            // Register both keys for the toggle
+            pack.addIcon("icons/ui_actions/CanvasMode/TILED", canvasIcon);
+            pack.addIcon("icons/ui_actions/CanvasMode/FREE",  canvasIcon);
+        }
+
+        // Typed assets provider for VPEditorFrame (assumes VPEditorFrame only has the Assets ctor)
+        VPEditorFrame.Assets assets = new VPEditorFrame.Assets() {
+            @Override public SBRawImage get(String key) {
+                SBRawImage img = pack.getIcon(key);
+                if (img != null) return img;
+                // simple fallback if only one icon exists
+                if ("icons/ui_actions/CanvasMode/FREE".equals(key)) {
+                    return pack.getIcon("icons/ui_actions/CanvasMode/TILED");
+                }
+                return null;
             }
-            @Override public String  prompt(String title, String initial) { return null; }
-            @Override public boolean confirm(String message)              { return false; }
-            @Override public void    requestRepaint()                     { renderer.markDirty(); }
-        });
+        };
+
+        // Layers overlay (VPEditorFrame)
+        this.editor = new VPEditorFrame(
+            this,
+            new VPEditorFrame.RigBridge() {
+                @Override
+                public void drawText(SBRawImage dst, int x, int y, String str, int argb) {
+                    text.drawYCentered(dst, x, y, str, text.getDefaultScale(), argb);
+                }
+                @Override public String  prompt(String title, String initial) { return null; }
+                @Override public boolean confirm(String message)              { return false; }
+                @Override public void    requestRepaint()                     { renderer.markDirty(); }
+            },
+            assets
+        );
+        // -------------------------------------------------------------
     }
+
+    // =========================
+    // Canvas host wiring
+    // =========================
+
+    public CanvasHost getCanvasHost() { return canvasHost; }
+
+    public void setCanvasHost(CanvasHost host) {
+        this.canvasHost = java.util.Objects.requireNonNull(host, "canvasHost");
+        syncActiveCanvasLayerWithScene();
+    }
+
+    public void setCanvasMode(CanvasMode mode) {
+        if (canvasHost != null) {
+            canvasHost.setMode(mode != null ? mode : CanvasMode.TILED);
+            syncActiveCanvasLayerWithScene();
+        }
+    }
+
+    public CanvasMode getCanvasMode() {
+        return (canvasHost != null) ? canvasHost.getMode() : CanvasMode.TILED;
+    }
+
+    public CoreLayerContract getActiveCanvasLayer() {
+        return (canvasHost != null) ? canvasHost.getActiveLayer() : null;
+    }
+
+    private void syncActiveCanvasLayerWithScene() {
+        CoreLayerContract desired = getActiveCanvasLayer();
+        if (activeCanvasLayerInScene == desired) return;
+
+        if (activeCanvasLayerInScene != null) {
+            scene.removeLayer(activeCanvasLayerInScene);
+            activeCanvasLayerInScene = null;
+        }
+        if (desired != null) {
+            scene.addLayer(desired);
+            activeCanvasLayerInScene = desired;
+        }
+        renderer.markDirty();
+    }
+
+    // =========================
+    // Viewport lifecycle
+    // =========================
 
     public void onViewportResized(int width, int height) {
         int w = Math.max(1, width);
@@ -145,12 +241,11 @@ public class VPManager {
         cameraManager.resize(w, h);
         controller.updateViewportSize(w, h);
         renderer.resize(w, h);
-        editor.resize(w, h); // keep Layers overlay sized to window
+        if (editor != null) editor.resize(w, h);
     }
 
     public void launch() {
         Rig.init();
-
         try {
             renderer.init(config);
             tools.register(placementTool);
@@ -194,12 +289,10 @@ public class VPManager {
                     int dy = haveLastMouse ? (y - lastMouseY) : 0;
                     lastMouseX = x; lastMouseY = y; haveLastMouse = true;
 
-                    // --- keep cursor in sync with core input (single place) ---
                     if (type == RigCallbacks.MOUSE_MOVE || type == RigCallbacks.MOUSE_DRAG) {
                         coreInput.pushEvent(InputManager.moveTo(x, y, dx, dy));
                     }
 
-                    // --- primary mouse state → core input ---
                     switch (type) {
                         case RigCallbacks.MOUSE_DOWN:
                             coreInput.pushEvent(InputManager.mouseDown(mapMouseButton(button)));
@@ -208,7 +301,6 @@ public class VPManager {
                             coreInput.pushEvent(InputManager.mouseUp(mapMouseButton(button)));
                             break;
                         case RigCallbacks.MOUSE_WHEEL:
-                            // handled below (avoid double-dispatch)
                             break;
                         default:
                             break;
@@ -231,46 +323,44 @@ public class VPManager {
                                 }
                                 break;
                             case RigCallbacks.MOUSE_MOVE:
-                            case RigCallbacks.MOUSE_DRAG: {
+                            case RigCallbacks.MOUSE_DRAG:
                                 if (lmbHeld && !rmbHeld && !mmbHeld) {
                                     tools.onMouseDragged(coreInput);
                                 } else {
                                     tools.onMouseMoved(coreInput);
                                 }
                                 break;
-                            }
-                            case RigCallbacks.MOUSE_WHEEL: {
-                                // normalize to wheel "steps" and forward once
+                            case RigCallbacks.MOUSE_WHEEL:
                                 float steps = wheelDelta / 120.0f;
                                 coreInput.pushEvent(InputManager.moveTo(x, y, 0f, 0f));
                                 coreInput.pushEvent(InputManager.wheel(steps));
                                 tools.onMouseMoved(coreInput);
                                 break;
-                            }
                             default:
                                 break;
                         }
                     }
 
-                    // Editor overlay routing (Layers panel)
-                    switch (type) {
-                        case RigCallbacks.MOUSE_MOVE:
-                        case RigCallbacks.MOUSE_DRAG:
-                            editor.onMouseMove(x, y);
-                            break;
-                        case RigCallbacks.MOUSE_DOWN:
-                            editor.onMouseDown(x, y, button);
-                            break;
-                        case RigCallbacks.MOUSE_UP:
-                            editor.onMouseUp(x, y, button);
-                            break;
-                        case RigCallbacks.MOUSE_WHEEL: {
-                            int steps = Math.round(wheelDelta / 120.0f);
-                            if (steps != 0) editor.onMouseScroll(x, y, steps * 48);
-                            break;
+                    if (editor != null) {
+                        switch (type) {
+                            case RigCallbacks.MOUSE_MOVE:
+                            case RigCallbacks.MOUSE_DRAG:
+                                editor.onMouseMove(x, y);
+                                break;
+                            case RigCallbacks.MOUSE_DOWN:
+                                editor.onMouseDown(x, y, button);
+                                break;
+                            case RigCallbacks.MOUSE_UP:
+                                editor.onMouseUp(x, y, button);
+                                break;
+                            case RigCallbacks.MOUSE_WHEEL: {
+                                int steps = Math.round(wheelDelta / 120.0f);
+                                if (steps != 0) editor.onMouseScroll(x, y, steps * 48);
+                                break;
+                            }
+                            default:
+                                break;
                         }
-                        default:
-                            break;
                     }
                 }
 
@@ -294,7 +384,6 @@ public class VPManager {
                 last = now;
 
                 coreInput.beginFrame();
-
                 Rig.poll();
 
                 int ww = Math.max(1, window.width());
@@ -313,7 +402,7 @@ public class VPManager {
 
                 SBRawImage frame = renderer.getFrame();
                 if (frame != null) {
-                    editor.drawOverlays(frame);
+                    if (editor != null) editor.drawOverlays(frame);
                     Rig.present(hwnd, pixels(frame), width(frame), height(frame));
                 }
 
@@ -331,15 +420,15 @@ public class VPManager {
     /* ========= getters ========= */
     public CameraController  getCameraController() { return controller; }
     public CameraManager     getCameraManager()    { return cameraManager; }
-    public CoreRenderable2D        getSceneGraph()       { return scene; } // This is fine - CoreSceneGraph2D implements CoreRenderable2D
-    public CoreLayerManager    getLayerManager()     { return layers; }
+    public CoreRenderable2D  getSceneGraph()       { return scene; }
+    public CoreLayerManager  getLayerManager()     { return layers; }
     public EditorToolManager getToolManager()      { return tools; }
-    public CoreCameraContract            getCamera()           { return camera; }
+    public CoreCameraContract getCamera()          { return camera; }
     public SB2DCanvas        getRenderer()         { return renderer; }
 
     public GridConfig getGridSettings()  { return gridSettings; }
-    public GridLayer    getGridLayer()     { return gridLayer; }
-    public GroundLayer  getEditorLayer()   { return editorLayer; }
+    public GridLayer  getGridLayer()     { return gridLayer; }
+    public GroundLayer getEditorLayer()  { return editorLayer; }
 
     public void setViewportBackground(int argb) {
         layers.setViewportBackgroundARGB(argb);
@@ -347,13 +436,7 @@ public class VPManager {
         renderer.setBackgroundARGB(argb);
     }
 
-    public void centerCameraOnOrigin() {
-        cameraManager.centerOnOrigin();
-    }
-
-    // -----------------------
-    // Normalization utilities
-    // -----------------------
+    public void centerCameraOnOrigin() { cameraManager.centerOnOrigin(); }
 
     private static String mapKeycode(int keycode, int modifiers) {
         if (keycode >= 65 && keycode <= 90) {
@@ -399,5 +482,27 @@ public class VPManager {
         if (button == RigCallbacks.BUTTON_RIGHT)  return InputManager.MS.RMB;
         if (button == RigCallbacks.BUTTON_MIDDLE) return InputManager.MS.MMB;
         return InputManager.MS.LMB;
+    }
+
+    // -----------------------
+    // Local helpers
+    // -----------------------
+    private static String firstExisting(String... candidates) {
+        for (String c : candidates) {
+            if (c == null || c.isEmpty()) continue;
+            File f = new File(c);
+            if (f.exists() && f.isFile()) return f.getPath();
+        }
+        return (candidates.length > 0) ? candidates[0] : null;
+    }
+
+    private static SBRawImage safeLoadIconFromFile(String path) {
+        try {
+            if (path == null) return null;
+            byte[] bytes = Files.readAllBytes(Paths.get(path));
+            return SBPngLoader.load(bytes); // <- correct API
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 }

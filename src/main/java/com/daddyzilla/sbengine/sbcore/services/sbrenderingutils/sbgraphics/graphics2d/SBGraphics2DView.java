@@ -1,7 +1,7 @@
 package com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d;
 
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.color.SBColor;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.systemcolor.ColorObject;
 
 /**
  * Minimal graphics API shared by immediate (SBGraphics2D) and recorder backends.
@@ -24,7 +24,7 @@ public interface SBGraphics2DView {
     SBGraphics2D.BlendMode getBlendMode();
 
     // ---- SBColor convenience (delegates to ARGB versions) ----
-    default SBGraphics2DView setColor(SBColor color) {
+    default SBGraphics2DView setColor(ColorObject color) {
         return setColor(color.argb());
     }
 
@@ -33,7 +33,7 @@ public interface SBGraphics2DView {
     SBGraphics2DView clearSolid(int argb);
 
     // SBColor convenience
-    default SBGraphics2DView clearSolid(SBColor color) {
+    default SBGraphics2DView clearSolid(ColorObject color) {
         return clearSolid(color.argb());
     }
 
@@ -52,17 +52,17 @@ public interface SBGraphics2DView {
     SBGraphics2DView fillRect(int x, int y, int w, int h);
 
     // ---- Per-primitive SBColor convenience ----
-    default SBGraphics2DView drawLine(int x0, int y0, int x1, int y1, SBColor color) {
+    default SBGraphics2DView drawLine(int x0, int y0, int x1, int y1, ColorObject color) {
         setColor(color);
         return drawLine(x0, y0, x1, y1, 1.0f);
     }
 
-    default SBGraphics2DView drawLine(int x0, int y0, int x1, int y1, float thickness, SBColor color) {
+    default SBGraphics2DView drawLine(int x0, int y0, int x1, int y1, float thickness, ColorObject color) {
         setColor(color);
         return drawLine(x0, y0, x1, y1, thickness);
     }
 
-    default SBGraphics2DView fillRect(int x, int y, int w, int h, SBColor color) {
+    default SBGraphics2DView fillRect(int x, int y, int w, int h, ColorObject color) {
         setColor(color);
         return fillRect(x, y, w, h);
     }

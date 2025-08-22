@@ -2,12 +2,11 @@ package com.daddyzilla.sbengine.modules.viewport;
 
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPConfig;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPManager;
-
+import com.daddyzilla.sbengine.sbcore.bootstrap.Initializers.CamShorthandInitializer;
+import com.daddyzilla.sbengine.sbcore.bootstrap.Initializers.RenderingInitializer;
 // SBAccess bootstrap pieces
 import com.daddyzilla.sbengine.sbcore.bridgelayer.AccessManager;
 import com.daddyzilla.sbengine.sbcore.productionlayer.productionlayerregistry.ProductionRegistry;
-import com.daddyzilla.sbengine.sbcore.bootstrap.RenderingInitializer;
-import com.daddyzilla.sbengine.sbcore.bootstrap.CameraShorthand;
 
 /**
  * Headless entry point for the SBEngine Viewport Editor.
@@ -39,7 +38,7 @@ public final class ViewportEditor {
         RenderingInitializer.init();
 
         // 2) Register your camera viewport shorthand aliases ("Cam", "CamResize", etc.)
-        CameraShorthand.init();
+        CamShorthandInitializer.init();
 
         // 3) Usual app setup
         VPConfig config = new VPConfig(1024, 768, false);

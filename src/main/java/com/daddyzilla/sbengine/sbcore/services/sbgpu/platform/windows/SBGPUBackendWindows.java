@@ -3,7 +3,6 @@ package com.daddyzilla.sbengine.sbcore.services.sbgpu.platform.windows;
 import static com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBDrawAccess.*;
 
 import com.daddyzilla.sbengine.sbcore.services.sbgpu.gpurenderers.SBGPUBackend;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.color.SBColor;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.commands.ClearCommand;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.commands.DrawLineCommand;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.commands.FillRectCommand;
@@ -11,6 +10,7 @@ import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBDrawList;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBPixelPresenter;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.systemcolor.ColorObject;
 
 public final class SBGPUBackendWindows implements SBGPUBackend {
 
@@ -20,7 +20,7 @@ public final class SBGPUBackendWindows implements SBGPUBackend {
 
     private SBPixelPresenter presenter;
 
-    private static final SBColor DEFAULT_DRAW_COLOR = SBColor.rgb(255, 255, 255);
+    private static final ColorObject DEFAULT_DRAW_COLOR = ColorObject.rgb(255, 255, 255);
 
     public SBGPUBackendWindows() { }
 
@@ -62,7 +62,7 @@ public final class SBGPUBackendWindows implements SBGPUBackend {
         }
 
         // Default clear if no explicit ClearCommand is issued (dark gray).
-        clearBuffer(SBColor.rgb(32, 32, 32).argb());
+        clearBuffer(ColorObject.rgb(32, 32, 32).argb());
 
         for (SBDrawCommand base : drawList.commands()) {
             if (base instanceof ClearCommand c) {

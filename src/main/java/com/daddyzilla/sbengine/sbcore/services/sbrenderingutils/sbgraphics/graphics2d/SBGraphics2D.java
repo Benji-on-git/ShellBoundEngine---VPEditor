@@ -1,6 +1,8 @@
 package com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d;
 
+import com.daddyzilla.sbengine.sbcore.helpers.coreutils.FrameworkUtils;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
+
 
 /**
  * Minimal, fast 2D renderer for SBRawImage (ARGB).
@@ -211,7 +213,21 @@ public final class SBGraphics2D {
         // Keep dest alpha as-is
         return (dst & 0xFF000000) | (r << 16) | (g << 8) | b;
     }
-    // --- Add to SBGraphics2D ---
+        // --- Helper-backed convenience API (rounded rects & text) ---
+    public SBGraphics2D fillRoundRect(int x, int y, int w, int h, int arcW, int arcH) {
+        FrameworkUtils.fillRoundRect(this, x, y, w, h, arcW, arcH);
+        return this;
+    }
+
+    public SBGraphics2D drawRoundRect(int x, int y, int w, int h, int arcW, int arcH) {
+        FrameworkUtils.drawRoundRect(this, x, y, w, h, arcW, arcH);
+        return this;
+    }
+
+    public SBGraphics2D drawString(String text, int x, int y) {
+        FrameworkUtils.drawString(this, text, x, y);
+        return this;
+    }
 
     /** Set color using separate channels (0–255 each). Packs to ARGB and delegates. */
     public void setColor(int r, int g, int b, int a) {
