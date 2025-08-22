@@ -1,3 +1,64 @@
+/**
+ * ============================================================
+ *  SBEngine – CanvasHost
+ * ============================================================
+ *  Layer: Frameworks / CoreCanvas
+ *
+ *  Purpose
+ *  -------
+ *  Owns and manages the two core canvas layer implementations:
+ *  a {@link CoreTileLayer} and a {@link CoreFreeDrawLayer}.
+ *  Provides a unified view of the currently active layer via
+ *  {@link CoreLayerContract}, allowing the scene graph and
+ *  tools to remain mode-agnostic.
+ *
+ *  What it does
+ *  ------------
+ *  • Wraps:
+ *      - Raw {@link CoreTileLayer} (tile-specific operations).
+ *      - Adapter {@link CoreLayerContract} view of the tile layer.
+ *      - {@link CoreFreeDrawLayer} for freeform drawing.
+ *
+ *  • Maintains an active {@link CanvasMode} (default=TILED).
+ *
+ *  • Exposes:
+ *      - {@link #getActiveLayer()} → current active layer as a
+ *        {@link CoreLayerContract}.
+ *      - {@link #getTileLayer()} / {@link #getFreeLayer()} →
+ *        direct access to underlying implementations.
+ *      - {@link #getMode()} / {@link #setMode(CanvasMode)} →
+ *        manage current canvas mode.
+ *
+ *  • Provides convenience helpers (via {@link FrameworkUtils}):
+ *      - {@link #isTileCanvasEmpty()} – test if tile layer has no tiles.
+ *      - {@link #getTileCanvasSize()} – safe lookup of tile size.
+ *      - {@link #clearTileCanvas()}   – clear tile layer safely.
+ *
+ *  Usage
+ *  -----
+ *    CanvasHost host = new CanvasHost(tileLayer, freeLayer);
+ *    CoreLayerContract active = host.getActiveLayer();
+ *    if (host.getMode() == CanvasMode.TILED) {
+ *        // tile-specific logic
+ *    }
+ *
+ *  When to use
+ *  -----------
+ *  Use this class whenever an editor or runtime system needs
+ *  to work with a canvas that can switch between tiled and
+ *  free-draw modes while exposing a consistent contract to
+ *  the scene graph and tools.
+ *
+ *  Rationale
+ *  ---------
+ *  Centralizes ownership of both canvas types, keeping switching
+ *  logic clean and ensuring all external systems only see a
+ *  consistent {@link CoreLayerContract} interface. This reduces
+ *  duplication and isolates mode-specific logic to one place.
+ * ============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.frameworks.corecanvas;
 
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayers.CoreTileLayer;

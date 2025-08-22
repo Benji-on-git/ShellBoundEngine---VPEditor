@@ -1,3 +1,53 @@
+/**
+ * ============================================================
+ *  SBEngine – TileRenderUtils
+ * ============================================================
+ *  Layer: Helpers / CoreUtils
+ *
+ *  Purpose
+ *  -------
+ *  Provides rendering and bounds utilities for tile layers,
+ *  operating on snapshots of {@code CoreTileLayer}. Handles
+ *  viewport projection, color assignment, and bounding-box
+ *  calculations in screen or world space.
+ *
+ *  Features
+ *  --------
+ *  • {@link #renderTileSnapshot(SBGraphics2D, CoreCameraContract, Map, int)}  
+ *    - Renders a snapshot of tiles using the provided camera.  
+ *    - Projects world tile positions into screen space.  
+ *    - Skips tiles fully outside the viewport.  
+ *    - Example: `"grass"` → green fill; all others → light gray.  
+ *
+ *  • {@link #computeTileLayerBounds(Map, int)}  
+ *    - Scans all tile coordinates to compute the smallest
+ *      bounding rectangle in world space.  
+ *    - Returns an {@link IntRect2D} sized to whole tiles.  
+ *    - Returns (0,0,0,0) if the snapshot is empty.  
+ *
+ *  Internals
+ *  ---------
+ *  • Uses direct float-to-int projection with a small epsilon
+ *    to minimize rounding errors.  
+ *  • Color mapping is placeholder-only; real engines should
+ *    map tile IDs to assets via an atlas or registry.  
+ *
+ *  Usage
+ *  -----
+ *    Map<CoreTileLayer.TileCoord,String> snap = TileLayerUtils.getTileSnapshot(layer);
+ *    TileRenderUtils.renderTileSnapshot(g, cam, snap, tileSize);
+ *    IntRect2D bounds = TileRenderUtils.computeTileLayerBounds(snap, tileSize);
+ *
+ *  Rationale
+ *  ---------
+ *  Centralizes all tile rendering logic in one helper so higher-
+ *  level systems (canvas adapters, editors) can stay agnostic of
+ *  projection math. Keeps rendering consistent across layers and
+ *  ensures bounds are always computed in the same way.
+ * ============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.helpers.coreutils;
 
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;

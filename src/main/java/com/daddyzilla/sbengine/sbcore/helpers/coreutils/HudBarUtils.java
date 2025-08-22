@@ -1,3 +1,72 @@
+/**
+ * ============================================================
+ *  SBEngine – HudBarUtils
+ * ============================================================
+ *  Layer: Helpers / CoreUtils
+ *
+ *  Purpose
+ *  -------
+ *  Provides helper utilities for HUD bars containing interactive
+ *  toggle elements. Handles chrome drawing, inline row layout,
+ *  toggle rendering, mouse routing, and dirty-state checks.
+ *  Uses reflection to avoid hard dependencies on specific toggle
+ *  base classes, allowing flexible integration.
+ *
+ *  Features
+ *  --------
+ *  • Background chrome:
+ *      - {@link #drawBarBackground(SBRawImage, int, int, int, int, int, int, int)}
+ *        Renders rounded bar background with stroke + fill.
+ *
+ *  • Layout:
+ *      - {@link #layoutRow(List, int, int, int, int, int, int)}
+ *        Lays out toggles left-to-right in a single row, respecting
+ *        preferred width, min/max clamps, and gaps.
+ *
+ *  • Drawing:
+ *      - {@link #drawToggles(SBRawImage, List)}
+ *        Iterates and calls each toggle’s `draw(SBGraphics2D)`.
+ *
+ *  • Mouse routing:
+ *      - Routes move, down, up, scroll events to the toggle under
+ *        the cursor. Uses bounds() to detect hits.
+ *      - Clears hover state on others when leaving.
+ *
+ *  • Dirty helpers:
+ *      - {@link #anyDirty(List)} → true if any toggle reports dirty.  
+ *      - {@link #clearDirty(List)} → clears dirty state on all toggles.
+ *
+ *  Expected toggle methods (reflection)
+ *  ------------------------------------
+ *  Optional/expected signatures on a toggle instance:
+ *    void   setBounds(int x, int y, int w, int h)  
+ *    int    getX(), getY(), getW(), getH()  
+ *    int    getPreferredWidth(int height)  
+ *    void   draw(SBGraphics2D g)  
+ *    void   onMouseMove(int x, int y)  
+ *    void   onMouseDown(int x, int y, int button)  
+ *    void   onMouseUp(int x, int y, int button)  
+ *    void   onMouseScroll(int deltaY)  
+ *    boolean isDirty()  
+ *    void   clearDirty()  
+ *
+ *  Usage
+ *  -----
+ *    HudBarUtils.layoutRow(toggles, 10, 5, 24, 4, 32, 128);
+ *    HudBarUtils.drawBarBackground(dst, 0, 0, 800, 40, 0xFF333333, 0xFFAAAAAA, 6);
+ *    HudBarUtils.drawToggles(dst, toggles);
+ *    HudBarUtils.routeMouseMove(toggles, mouseX, mouseY);
+ *
+ *  Rationale
+ *  ---------
+ *  Decouples HUD bar rendering and toggle interaction logic from
+ *  specific toggle implementations. Provides a safe, reflection-
+ *  driven abstraction layer that allows experimental or evolving
+ *  toggle APIs without breaking higher-level HUD rendering code.
+ * ============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.helpers.coreutils;
 
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;

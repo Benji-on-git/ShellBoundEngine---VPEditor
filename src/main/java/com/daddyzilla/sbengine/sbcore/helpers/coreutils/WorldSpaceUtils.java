@@ -1,3 +1,49 @@
+/**
+ * ============================================================
+ *  SBEngine – WorldSpaceUtils
+ * ============================================================
+ *  Layer: Helpers / CoreUtils
+ *
+ *  Purpose
+ *  -------
+ *  Provides geometry and framing helpers in world-space,
+ *  independent of camera projection. Used to compute bounds,
+ *  centers, and zoom levels for fitting content to the viewport.
+ *
+ *  Features
+ *  --------
+ *  • {@link #computeBoundsFromRenderables(List)}  
+ *    - Iterates over a list of {@code CoreRenderable2D} objects.  
+ *    - Computes min/max extents from their x,y,width,height.  
+ *    - Returns {@link IntRect2D} bounding box in world units.  
+ *    - Returns empty if no valid extents found.  
+ *
+ *  • {@link #computeFramingZoom(int, float, float, float)}  
+ *    - Calculates a zoom factor that frames a world rectangle
+ *      (width × height) inside a given screen dimension.  
+ *    - Applies optional padding on all sides.  
+ *    - Returns a zoom clamped to >= 0.0001.  
+ *
+ *  • {@link #computeCenter(float, float, float, float)}  
+ *    - Computes the center point (cx,cy) of a rectangle.  
+ *    - Returns float[2] with { centerX, centerY }.  
+ *
+ *  Usage
+ *  -----
+ *    IntRect2D bounds = WorldSpaceUtils.computeBoundsFromRenderables(layers);
+ *    float zoom = WorldSpaceUtils.computeFramingZoom(screenW, worldW, worldH, 16f);
+ *    float[] center = WorldSpaceUtils.computeCenter(x, y, w, h);
+ *
+ *  Rationale
+ *  ---------
+ *  Centralizes world-space math that is not tied to the camera’s
+ *  screen projection. This allows layer managers, editors, and
+ *  thumbnails to share consistent logic for fitting and centering
+ *  content.
+ * ============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.helpers.coreutils;
 
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreRenderable2D;

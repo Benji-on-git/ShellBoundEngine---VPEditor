@@ -1,3 +1,64 @@
+/**
+ * ============================================================
+ *  SBEngine – LayerRenderUtils
+ * ============================================================
+ *  Layer: Helpers / CoreUtils
+ *
+ *  Purpose
+ *  -------
+ *  Provides centralized utilities for rendering and managing
+ *  layers in the scene graph. Designed to replace direct usage
+ *  of {@link FrameworkUtils} in favor of a slimmer, dedicated
+ *  entry point. Supports both fast-path operations for
+ *  {@link CoreSceneGraph2D} and reflection-based fallbacks for
+ *  other {@link CoreRenderable2D} containers.
+ *
+ *  Features
+ *  --------
+ *  • Rendering:
+ *      - {@link #renderLayer(CoreLayerContract, SBGraphics2D, CoreCameraContract)}  
+ *        Safe entry; only renders if the layer is visible.  
+ *
+ *      - {@link #renderLayerRaw(CoreLayerContract, SBGraphics2D, CoreCameraContract)}  
+ *        Direct render; skips visibility checks.  
+ *
+ *  • Layer management (for CoreRenderable2D containers):  
+ *      - {@link #addLayer(CoreRenderable2D, CoreLayerContract)}  
+ *        Adds a layer (fast path for CoreSceneGraph2D, else reflection).  
+ *
+ *      - {@link #removeLayer(CoreRenderable2D, CoreLayerContract)}  
+ *        Removes a layer (fast path for CoreSceneGraph2D, else reflection).  
+ *
+ *      - {@link #setLayers(CoreRenderable2D, List)}  
+ *        Replaces layer order (fast path for CoreSceneGraph2D, else tries
+ *        common method names: setLayers, replaceLayers, setLayerOrder).  
+ *
+ *  Internals
+ *  ---------
+ *  • Uses reflection via {@link #tryInvoke(Object, String, Class[], Object[])}
+ *    to remain compatible with any container exposing a compatible API.  
+ *  • Safe against missing methods; returns false if no match is found.  
+ *
+ *  Usage
+ *  -----
+ *    // Rendering
+ *    LayerRenderUtils.renderLayer(layer, g, cam);
+ *
+ *    // Managing layers in a scene
+ *    LayerRenderUtils.addLayer(scene, newLayer);
+ *    LayerRenderUtils.removeLayer(scene, layer);
+ *    LayerRenderUtils.setLayers(scene, layers);
+ *
+ *  Rationale
+ *  ---------
+ *  Concentrates all rendering and layer-management utilities into
+ *  a single class, making it easier to build higher-level editors
+ *  and tools. Keeps reflection contained, ensuring a consistent
+ *  API for both engine-owned and user-provided scene containers.
+ * ============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.helpers.coreutils;
 
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;

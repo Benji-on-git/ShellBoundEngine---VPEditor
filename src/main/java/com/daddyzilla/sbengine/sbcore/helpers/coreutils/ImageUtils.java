@@ -1,3 +1,58 @@
+/**
+ * ============================================================
+ *  SBEngine – ImageUtils
+ * ============================================================
+ *  Layer: Helpers / CoreUtils
+ *
+ *  Purpose
+ *  -------
+ *  Provides central helpers for drawing and manipulating raw
+ *  images ({@link SBRawImage}). Acts as a thin, stable wrapper
+ *  around {@link FrameworkUtils}’s image operations so that
+ *  higher-level code can depend on a single facade without
+ *  needing to import the full framework helper set.
+ *
+ *  Features
+ *  --------
+ *  • Drawing:
+ *      - {@link #drawAt(SBGraphics2D, SBRawImage, int, int)}  
+ *        Draw an image at (x,y) without scaling.  
+ *
+ *      - {@link #drawScaled(SBGraphics2D, SBRawImage, int, int, int, int)}  
+ *        Draw an image scaled into the specified rectangle.  
+ *
+ *      - {@link #drawCentered(SBGraphics2D, SBRawImage, int, int, int, int, boolean, int)}  
+ *        Draw centered inside a box, maintaining aspect ratio
+ *        and optional upscaling, with padding.  
+ *
+ *  • Image operations (delegates to FrameworkUtils):  
+ *      - {@link #scaleImageNN(SBRawImage, int, int)} – nearest-neighbor resize.  
+ *      - {@link #applyOpacity(SBRawImage, float)} – apply alpha (0..1).  
+ *      - {@link #scaleAndApplyOpacityNN(SBRawImage, int, int, float)} – combine scale + opacity.  
+ *      - {@link #copyImage(SBRawImage)} – full copy.  
+ *      - {@link #readARGB(SBRawImage, int, int)} – read pixel ARGB.  
+ *      - {@link #writeARGB(SBRawImage, int, int, int)} – write pixel ARGB.  
+ *
+ *  Usage
+ *  -----
+ *    ImageUtils.drawAt(g, sprite, 100, 50);
+ *    ImageUtils.drawCentered(g, icon, 0, 0, 64, 64, false, 4);
+ *
+ *    SBRawImage thumb = ImageUtils.scaleAndApplyOpacityNN(img, 32, 32, 0.5f);
+ *    int argb = ImageUtils.readARGB(img, 10, 20);
+ *    ImageUtils.writeARGB(img, 10, 20, 0xFFFFFFFF);
+ *
+ *  Rationale
+ *  ---------
+ *  Keeps image drawing and manipulation logic centralized,
+ *  providing a minimal stable API surface for all consumers
+ *  (UI, layers, thumbnails, overlays). Delegates to the full
+ *  {@code FrameworkUtils} class under the hood, so functionality
+ *  remains consistent across the engine.
+ * ============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.helpers.coreutils;
 
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;

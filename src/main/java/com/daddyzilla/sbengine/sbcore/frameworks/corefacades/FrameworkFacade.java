@@ -1,3 +1,61 @@
+/**
+ * ============================================================
+ *  SBEngine – FrameworkFacade
+ * ============================================================
+ *  Layer: Frameworks / CoreFacades
+ *
+ *  Purpose
+ *  -------
+ *  Defines the high-level facade API for core framework services.
+ *  Provides a stable, engine-facing contract for world/screen math,
+ *  camera utilities, layer management, and common image operations.
+ *  Allows plugins, modules, and higher-level systems to access core
+ *  functionality without binding to implementation classes.
+ *
+ *  What it defines
+ *  ---------------
+ *  • World/Screen math:
+ *      - {@link #worldToScreenF(float, float, CoreCameraContract, int, int)}
+ *      - {@link #screenToWorld(int, int, CoreCameraContract, int, int)}
+ *      - {@link #worldRectToScreenRect(IntRect2D, CoreCameraContract, int, int)}
+ *      - {@link #computeFramingZoom(int, float, float, float)}
+ *
+ *  • Camera helpers:
+ *      - {@link #clampZoom(CoreCameraContract, float, float)}
+ *      - {@link #setCenteredViewport(CoreCameraContract, float, float, float, float, float)}
+ *
+ *  • Layer rendering/management:
+ *      - {@link #renderLayer(CoreLayerContract, SBGraphics2D, CoreCameraContract)}
+ *      - {@link #addLayer(CoreRenderable2D, CoreLayerContract)}
+ *      - {@link #removeLayer(CoreRenderable2D, CoreLayerContract)}
+ *
+ *  • Image utilities:
+ *      - {@link #scaleImageNN(SBRawImage, int, int)} (nearest-neighbor scaling)
+ *      - {@link #applyOpacity(SBRawImage, float)} (alpha modulation)
+ *
+ *  Nested Types
+ *  ------------
+ *  • {@code record PointF(float x, float y)}  
+ *    Lightweight float coordinate record used for projection results.
+ *
+ *  Usage
+ *  -----
+ *  All higher-level code should depend on this interface:
+ *
+ *    FrameworkFacade f = accessManager.resolve(FrameworkFacade.class);
+ *    FrameworkFacade.PointF pt = f.worldToScreenF(wx, wy, cam, sw, sh);
+ *    f.renderLayer(layer, g, cam);
+ *
+ *  Rationale
+ *  ---------
+ *  Acts as a unified, minimal facade over diverse core systems
+ *  (camera, layers, rendering, images). This enforces loose coupling,
+ *  simplifies testability, and makes it easier to evolve the engine’s
+ *  internals without breaking external modules or plugins.
+ * ============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.frameworks.corefacades;
 
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
@@ -6,8 +64,6 @@ import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreRenderable
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgeometry.IntRect2D;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
-
-import java.util.List;
 
 public interface FrameworkFacade {
     /* World/Screen */

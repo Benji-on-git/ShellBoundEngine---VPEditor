@@ -1,3 +1,51 @@
+/**
+ * ============================================================
+ *  SBEngine – UiKit
+ * ============================================================
+ *  Layer: Frameworks / CoreKits
+ *
+ *  Purpose
+ *  -------
+ *  Registers core UI-facing interfaces (renderer + assets) onto
+ *  the dynamic method bus. Provides a minimal, centralized way
+ *  for modules, plugins, and scripts to access the current
+ *  {@link RendererInterface} and {@link AssetsInterface}
+ *  implementations without direct coupling.
+ *
+ *  What it does
+ *  ------------
+ *  • Stores concrete instances of:
+ *      - {@link RendererInterface} (low-level drawing backend).
+ *      - {@link AssetsInterface}   (asset lookup/management).
+ *
+ *  • Provides:
+ *      - {@link #provide(RendererInterface, AssetsInterface)}  
+ *        → supply the implementations once during boot.
+ *
+ *      - {@link #install(AccessManager)}  
+ *        → registers methods and aliases for global access:
+ *          • {@code ui.renderer.get} → returns renderer instance.  
+ *          • {@code ui.assets.get}   → returns assets instance.  
+ *          • Aliases: {@code renderer.ui}, {@code assets.ui}.
+ *
+ *  Usage
+ *  -----
+ *    UiKit.provide(rendererImpl, assetsImpl);
+ *    UiKit.install(accessManager);
+ *
+ *    RendererInterface r = (RendererInterface) accessManager.invoke("ui.renderer.get");
+ *    AssetsInterface   a = (AssetsInterface)   accessManager.invoke("ui.assets.get");
+ *
+ *  Rationale
+ *  ---------
+ *  Keeps UI-level contracts (renderer + assets) accessible to
+ *  all subsystems without introducing compile-time dependencies.
+ *  This makes SBEngine modules more flexible and pluggable,
+ *  while ensuring consistent global access via the bus.
+ * ============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.frameworks.corekits;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.AccessManager;
@@ -19,8 +67,8 @@ public final class UiKit {
 
     /** Expose to the access bus so modules can fetch them via SBAccess/AccessManager. */
     public static void install(AccessManager am) {
-        am.registerMethod("ui.renderer.get", args -> RENDERER);
-        am.registerMethod("ui.assets.get",   args -> ASSETS);
+        am.registerMethod("ui.renderer.get",_ -> RENDERER);
+        am.registerMethod("ui.assets.get",   _ -> ASSETS);
 
         // convenient aliases
         am.alias("renderer.ui", "ui.renderer.get");

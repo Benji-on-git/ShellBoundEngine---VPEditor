@@ -1,8 +1,96 @@
+/**
+ * ============================================================
+ *  SBEngine – FrameworkUtils
+ * ============================================================
+ *  Layer: Helpers / CoreUtils
+ *
+ *  Purpose
+ *  -------
+ *  Centralized utility façade that aggregates all core helper
+ *  functions into a single static class. Wraps world/screen math,
+ *  camera utilities, color/alpha handling, tile operations, scene
+ *  graph management, image helpers, and SBGraphics2D adapters.
+ *  This class acts as the "Swiss Army knife" of SBCore, giving
+ *  developers a unified entry point without importing dozens of
+ *  individual helper classes.
+ *
+ *  What it provides
+ *  ----------------
+ *  • Simple point structs:
+ *      - {@link PointI} (int x,y)
+ *      - {@link PointF} (float x,y)
+ *
+ *  • World/Screen conversions:
+ *      - worldToScreen / screenToWorld (int/float variants)
+ *      - getScreenOffsetForWorldPoint
+ *      - worldRectToScreenRect
+ *
+ *  • World-space helpers:
+ *      - computeBoundsFromRenderables
+ *      - computeFramingZoom
+ *      - computeCenter
+ *
+ *  • Camera utilities:
+ *      - clampZoom, safeZoom
+ *      - setCenteredViewport
+ *
+ *  • Color/Alpha helpers:
+ *      - clampOpacity, clamp8, hasAlpha
+ *
+ *  • Naming utilities:
+ *      - cleanName (safe layer/object naming)
+ *
+ *  • Tile-layer helpers:
+ *      - getTileSnapshot, isTileLayerEmpty, getTileSize
+ *      - clearTileLayer, forEachTile
+ *
+ *  • Scene graph helpers:
+ *      - cloneSceneGraph
+ *      - getAllRenderables
+ *      - setSceneGraphLayers
+ *
+ *  • Tile rendering:
+ *      - renderTileSnapshot
+ *      - computeTileLayerBounds
+ *
+ *  • Layer rendering/management:
+ *      - renderLayer, renderLayerRaw
+ *      - addLayer, removeLayer, setLayers
+ *
+ *  • Math & packing:
+ *      - floorDiv
+ *      - pack2i, unpackX, unpackY
+ *
+ *  • Image helpers:
+ *      - scaleImageNN, applyOpacity, scaleAndApplyOpacityNN
+ *      - copyImage, readARGB, writeARGB
+ *
+ *  • SBGraphics2D adapters:
+ *      - drawImageAt, drawImageScaled
+ *      - fillRoundRect, drawRoundRect
+ *      - drawString
+ *
+ *  Usage
+ *  -----
+ *    // Instead of importing 5+ helpers, just use FrameworkUtils
+ *    FrameworkUtils.clampZoom(cam, 0.1f, 10f);
+ *    FrameworkUtils.renderTileSnapshot(g, cam, snapshot, tileSize);
+ *    FrameworkUtils.scaleImageNN(img, 64, 64);
+ *
+ *  Rationale
+ *  ---------
+ *  Acts as a unified umbrella for all SBCore helper logic. While
+ *  individual helpers remain available for modularity, this class
+ *  reduces friction when building higher-level systems by keeping
+ *  all common utilities in one place.
+ * ============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.helpers.coreutils;
 
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayers.CoreTileLayer;
-import com.daddyzilla.sbengine.sbcore.helpers.coreutils.TileLayerUtils.TileVisitor;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayerContract;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreRenderable2D;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreSceneGraph2D;

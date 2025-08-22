@@ -1,3 +1,61 @@
+/**
+ * ============================================================
+ *  SBEngine – TileLayerAdapter
+ * ============================================================
+ *  Layer: Frameworks / CoreCanvas
+ *
+ *  Purpose
+ *  -------
+ *  Wraps a {@link CoreTileLayer} so it can be presented as a
+ *  {@link CoreLayerContract} to the scene graph. Provides a
+ *  layer-compatible view of the tile canvas without modifying
+ *  the underlying {@link CoreTileLayer}.
+ *
+ *  What it does
+ *  ------------
+ *  • Adapts a {@link CoreTileLayer} to the {@link CoreLayerContract}
+ *    interface, exposing identity, visibility, lock, opacity,
+ *    rendering, thumbnail, duplication, and bounds methods.
+ *
+ *  • Delegates:
+ *      - Rendering to {@link FrameworkUtils#renderTileSnapshot}.
+ *      - Snapshot/bounds to {@link FrameworkUtils#getTileSnapshot},
+ *        {@link FrameworkUtils#getTileSize}, and
+ *        {@link FrameworkUtils#computeTileLayerBounds}.
+ *      - Name cleaning and opacity clamping to {@link FrameworkUtils}.
+ *
+ *  • Does not alter the underlying tile layer. All changes are
+ *    adapter-level only (name, visibility, lock, opacity).
+ *
+ *  Methods
+ *  -------
+ *  • {@link #renderRaw(SBGraphics2D, CoreCameraContract)} – renders a tile snapshot.  
+ *  • {@link #generateThumbnailRaw(int)} – returns a minimal placeholder thumbnail.  
+ *  • {@link #duplicate(String)} – tries to deep-clone the tile layer, falls back to shallow adapter.  
+ *  • {@link #getX()}, {@link #getY()}, {@link #getWidth()}, {@link #getHeight()} – bounds derived from tiles.  
+ *
+ *  Usage
+ *  -----
+ *    CoreTileLayer tileLayer = ...;
+ *    TileLayerAdapter adapter = new TileLayerAdapter(tileLayer);
+ *    scene.addLayer(adapter);
+ *
+ *  When to use
+ *  -----------
+ *  Use this adapter whenever a tile-based canvas layer must be
+ *  integrated into a scene graph or editor workflow that expects
+ *  the {@link CoreLayerContract} interface.
+ *
+ *  Rationale
+ *  ---------
+ *  Decouples tile-layer internals from the scene graph contract,
+ *  enabling consistent layer management and editor operations
+ *  (visibility, duplication, thumbnails) without changing
+ *  {@link CoreTileLayer} itself.
+ * ============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.frameworks.corecanvas;
 
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;

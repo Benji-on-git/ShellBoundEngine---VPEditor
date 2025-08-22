@@ -1,3 +1,68 @@
+/**
+ * ============================================================
+ *  SBEngine – CameraController
+ * ============================================================
+ *  Layer: Frameworks / CoreCameraManager
+ *
+ *  Purpose
+ *  -------
+ *  Provides high-level camera manipulation logic driven by user
+ *  input (mouse, keyboard, wheel). Wraps a {@link CoreCameraContract}
+ *  and applies pan, zoom, and viewport updates with configurable
+ *  sensitivity, damping, and limits.
+ *
+ *  What it does
+ *  ------------
+ *  • Tracks mouse screen-space coordinates and wheel deltas.
+ *  • Applies panning via mouse-drag or keyboard inputs.
+ *  • Applies zoom via wheel steps, keys, or mouse focus-point.
+ *  • Smooths zoom velocity with exponential decay.
+ *  • Updates camera viewport dimensions when resized.
+ *  • Exposes tuning knobs for pan sensitivity, zoom limits,
+ *    key speed, wheel impulse, and damping.
+ *
+ *  Input Integration
+ *  -----------------
+ *  • Consumes {@link InputFacadeGlobal} or {@link InputManager}
+ *    for input state.
+ *  • Uses {@link InputBindings} constants for key actions
+ *    (zoom in/out, pan).
+ *  • Supports both direct mouse focus zooming and viewport-center zooming.
+ *
+ *  When to use
+ *  -----------
+ *  Instantiate when a {@link CoreCameraContract} needs to be
+ *  controlled interactively by input devices:
+ *
+ *    CameraController cc = new CameraController(cam, input, width, height);
+ *    ...
+ *    cc.update(dt); // apply pan/zoom each frame
+ *
+ *  Configuration
+ *  -------------
+ *  • {@link #setPanSensitivity(float)} – scale pan speed.
+ *  • {@link #setZoomLimits(float, float)} – enforce min/max zoom.
+ *  • {@link #setKeyZoomRate(float)} – control zoom speed from keys.
+ *  • {@link #setKeyPanPixelsPerSecond(float)} – control pan speed from keys.
+ *  • {@link #setWheelImpulsePerNotch(float)} – wheel zoom impulse.
+ *  • {@link #setWheelDampingPerSec(float)} – zoom decay rate.
+ *  • {@link #boostSpeed(float)} / {@link #restoreSpeed(float)} – temporary scaling.
+ *
+ *  Thread-safety
+ *  -------------
+ *  Designed for single-threaded use in the render/update loop.
+ *  Not synchronized; external synchronization required if shared.
+ *
+ *  Rationale
+ *  ---------
+ *  Consolidates camera movement into a reusable controller,
+ *  keeping input handling decoupled from rendering logic. Ensures
+ *  consistent pan/zoom behavior across editor and runtime modules,
+ *  with customizable performance and feel.
+ * ============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager;
 
 import com.daddyzilla.sbengine.sbcore.helpers.coreutils.FrameworkUtils;

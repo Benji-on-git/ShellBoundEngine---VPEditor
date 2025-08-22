@@ -1,3 +1,61 @@
+/**
+ * ============================================================
+ *  SBEngine – TileLayerUtils
+ * ============================================================
+ *  Layer: Helpers / CoreUtils
+ *
+ *  Purpose
+ *  -------
+ *  Provides reflection-driven helpers for interacting with
+ *  {@link CoreTileLayer} without taking on hard dependencies.
+ *  Exposes safe snapshotting, size queries, clearing, and
+ *  iteration over tiles.
+ *
+ *  Features
+ *  --------
+ *  • {@link #getTileSnapshot(CoreTileLayer)}  
+ *    - Returns a defensive copy of the tile map (x,y → tileId).  
+ *    - Tries `getSnapshot()`, then `getAllTiles()` as fallbacks.  
+ *
+ *  • {@link #isTileLayerEmpty(CoreTileLayer)}  
+ *    - True if the snapshot has no entries.  
+ *
+ *  • {@link #getTileSize(CoreTileLayer)}  
+ *    - Attempts to call `getTileSize()`.  
+ *    - Returns 0 if unavailable.  
+ *
+ *  • {@link #clearTileLayer(CoreTileLayer)}  
+ *    - Prefers `clear()` if present.  
+ *    - Falls back to iterating snapshot and calling `removeTile(x,y)`.  
+ *
+ *  • {@link #forEachTile(CoreTileLayer, TileVisitor)}  
+ *    - Iterates over the snapshot and calls the visitor with tileX,
+ *      tileY, and tileId.  
+ *
+ *  Internals
+ *  ---------
+ *  • Uses reflection so engine code can interop with any compatible
+ *    {@link CoreTileLayer} implementation.  
+ *  • Returns safe defaults (empty map / 0) if methods are missing.  
+ *
+ *  Usage
+ *  -----
+ *    Map<CoreTileLayer.TileCoord,String> snap = TileLayerUtils.getTileSnapshot(layer);
+ *    boolean empty = TileLayerUtils.isTileLayerEmpty(layer);
+ *    int size     = TileLayerUtils.getTileSize(layer);
+ *    TileLayerUtils.clearTileLayer(layer);
+ *    TileLayerUtils.forEachTile(layer, (x,y,id) -> System.out.println(x+","+y+"="+id));
+ *
+ *  Rationale
+ *  ---------
+ *  Consolidates all tile-layer reflection and iteration logic in
+ *  one place, simplifying higher-level systems like canvases,
+ *  adapters, and editors. Makes tile operations predictable and
+ *  safe even if specific APIs evolve over time.
+ * ============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.helpers.coreutils;
 
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayers.CoreTileLayer;

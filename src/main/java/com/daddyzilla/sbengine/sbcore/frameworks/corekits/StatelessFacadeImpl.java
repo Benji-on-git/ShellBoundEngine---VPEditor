@@ -1,3 +1,51 @@
+/**
+ * ============================================================
+ *  SBEngine – StatelessFacadeImpl
+ * ============================================================
+ *  Layer: Frameworks / CoreKits
+ *
+ *  Purpose
+ *  -------
+ *  Concrete implementation of {@link StatelessFacade}. Delegates
+ *  core world/screen math and zoom calculations to utility classes
+ *  in {@code sbcore.helpers.coreutils}, exposing them through the
+ *  lightweight facade contract for access via
+ *  {@link com.daddyzilla.sbengine.sbcore.bridgelayer.AccessManager}.
+ *
+ *  What it implements
+ *  ------------------
+ *  • {@link #worldToScreenF(float, float, CoreCameraContract, int, int)}  
+ *    → delegates to {@link WorldScreenUtils#worldToScreenF}.
+ *
+ *  • {@link #screenToWorld(int, int, CoreCameraContract, int, int)}  
+ *    → delegates to {@link WorldScreenUtils#screenToWorld}.
+ *
+ *  • {@link #computeFramingZoom(int, float, float, float)}  
+ *    → delegates to {@link WorldSpaceUtils#computeFramingZoom}.
+ *
+ *  • {@link #worldRectToScreenRect(IntRect2D, CoreCameraContract, int, int)}  
+ *    → delegates to {@link WorldScreenUtils#worldRectToScreenRect}.
+ *
+ *  Usage
+ *  -----
+ *  This class is installed during bootstrap by
+ *  {@code StatelessKit.install(accessManager)}. After installation,
+ *  modules and scripts can resolve and use it:
+ *
+ *    StatelessFacade sf = accessManager.resolve(StatelessFacade.class);
+ *    StatelessFacade.PointF pt = sf.worldToScreenF(wx, wy, cam, sw, sh);
+ *
+ *  Rationale
+ *  ---------
+ *  Keeps stateless geometric and projection helpers centralized
+ *  and accessible via a stable contract, while isolating the
+ *  actual math inside core utility classes. This separation
+ *  allows easy testing, swapping, or extension without breaking
+ *  consumers of the facade.
+ * ============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.frameworks.corekits;
 
 import com.daddyzilla.sbengine.sbcore.frameworks.coreinterfaces.StatelessFacade;

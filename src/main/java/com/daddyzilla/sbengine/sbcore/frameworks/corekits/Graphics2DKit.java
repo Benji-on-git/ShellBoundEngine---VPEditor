@@ -1,3 +1,51 @@
+/**
+ * ============================================================
+ *  SBEngine – Graphics2DKit
+ * ============================================================
+ *  Layer: Frameworks / CoreKits
+ *
+ *  Purpose
+ *  -------
+ *  Registers a small, safe set of frequently used 2D graphics
+ *  operations onto the dynamic method bus managed by
+ *  {@link com.daddyzilla.sbengine.sbcore.bridgelayer.AccessManager}.
+ *  Provides canonical method names plus simple aliases for
+ *  convenience in scripts and pipelines.
+ *
+ *  Canonical Methods
+ *  -----------------
+ *  • {@code g2d.setColor(g, argb)} – set the current draw color.  
+ *  • {@code g2d.fillRect(g, x, y, w, h)} – fill rectangle with color.  
+ *  • {@code g2d.drawRect(g, x, y, w, h)} – outline rectangle with color.  
+ *  • {@code g2d.drawLine(g, x1, y1, x2, y2)} – draw line segment.  
+ *
+ *  Aliases
+ *  -------
+ *  • {@code SetColor} → g2d.setColor  
+ *  • {@code FillRect} → g2d.fillRect  
+ *  • {@code DrawRect} → g2d.drawRect  
+ *  • {@code DrawLine} → g2d.drawLine  
+ *
+ *  Usage
+ *  -----
+ *  Call once at bootstrap (after {@code AccessManager.initialize()}):
+ *
+ *    Graphics2DKit.install(accessManager);
+ *
+ *  Then invoke dynamically via bus:
+ *
+ *    accessManager.invoke("g2d.fillRect", g, 10, 10, 100, 50);
+ *
+ *  Rationale
+ *  ---------
+ *  Provides a minimal baseline of 2D drawing operations without
+ *  requiring direct imports of {@link SBGraphics2D}. This makes
+ *  scripting and higher-level pipelines simpler and keeps the API
+ *  surface small, consistent, and safe.
+ * ============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.frameworks.corekits;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.AccessManager;

@@ -1,3 +1,70 @@
+/**
+ * ============================================================
+ *  SBEngine – FrameworkFacadeImpl
+ * ============================================================
+ *  Layer: Frameworks / CoreFacades
+ *
+ *  Purpose
+ *  -------
+ *  Concrete implementation of {@link FrameworkFacade}. Bridges
+ *  high-level facade calls to the appropriate utility classes in
+ *  {@code sbcore.helpers.coreutils}, ensuring that all world/screen
+ *  math, camera utilities, layer management, and image operations
+ *  are routed through centralized helpers.
+ *
+ *  What it implements
+ *  ------------------
+ *  • World/Screen math:
+ *      - {@link #worldToScreenF(float, float, CoreCameraContract, int, int)}
+ *        → delegates to {@link WorldScreenUtils#worldToScreenF}.
+ *      - {@link #screenToWorld(int, int, CoreCameraContract, int, int)}
+ *        → delegates to {@link WorldScreenUtils#screenToWorld}.
+ *      - {@link #worldRectToScreenRect(IntRect2D, CoreCameraContract, int, int)}
+ *        → delegates to {@link WorldScreenUtils#worldRectToScreenRect}.
+ *      - {@link #computeFramingZoom(int, float, float, float)}
+ *        → delegates to {@link WorldSpaceUtils#computeFramingZoom}.
+ *
+ *  • Camera helpers:
+ *      - {@link #clampZoom(CoreCameraContract, float, float)}
+ *        → delegates to {@link CameraUtils#clampZoom}.
+ *      - {@link #setCenteredViewport(CoreCameraContract, float, float, float, float, float)}
+ *        → delegates to {@link CameraUtils#setCenteredViewport}.
+ *
+ *  • Layer rendering/management:
+ *      - {@link #renderLayer(CoreLayerContract, SBGraphics2D, CoreCameraContract)}
+ *        → delegates to {@link LayerRenderUtils#renderLayer}.
+ *      - {@link #addLayer(CoreRenderable2D, CoreLayerContract)}
+ *        → delegates to {@link LayerRenderUtils#addLayer}.
+ *      - {@link #removeLayer(CoreRenderable2D, CoreLayerContract)}
+ *        → delegates to {@link LayerRenderUtils#removeLayer}.
+ *
+ *  • Image utilities:
+ *      - {@link #scaleImageNN(SBRawImage, int, int)}
+ *        → delegates to {@link ImageUtils#scaleImageNN}.
+ *      - {@link #applyOpacity(SBRawImage, float)}
+ *        → delegates to {@link ImageUtils#applyOpacity}.
+ *
+ *  Usage
+ *  -----
+ *  This class is not used directly; it is installed into the
+ *  {@link com.daddyzilla.sbengine.sbcore.bridgelayer.AccessManager}
+ *  during bootstrap via {@link com.daddyzilla.sbengine.sbcore.bootstrap.Initializers.FrameworkInitializer}.
+ *  Once installed, modules and plugins resolve the facade through
+ *  the {@link FrameworkFacade} interface:
+ *
+ *    FrameworkFacade f = accessManager.resolve(FrameworkFacade.class);
+ *    f.renderLayer(layer, g, cam);
+ *
+ *  Rationale
+ *  ---------
+ *  Keeps the implementation details isolated in utility classes
+ *  while exposing a clean, minimal facade API to the rest of the
+ *  engine. This ensures SBEngine modules depend only on the
+ *  stable facade contract, not on specific helper classes.
+ * ============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.frameworks.corefacades;
 
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
@@ -7,8 +74,6 @@ import com.daddyzilla.sbengine.sbcore.helpers.coreutils.*;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgeometry.IntRect2D;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
-
-import java.util.List;
 
 public final class FrameworkFacadeImpl implements FrameworkFacade {
 

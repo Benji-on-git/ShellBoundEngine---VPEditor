@@ -1,3 +1,58 @@
+/**
+ * ============================================================
+ *  SBEngine – GraphicsAdapters
+ * ============================================================
+ *  Layer: Helpers / CoreUtils
+ *
+ *  Purpose
+ *  -------
+ *  Provides reflection-based adapters for common SBGraphics2D
+ *  operations. Ensures compatibility across multiple backends
+ *  or subclasses that may expose slightly different method names
+ *  (e.g. `drawImage`, `blit`, `putImage`, `fillRoundedRect`).
+ *
+ *  What it provides
+ *  ----------------
+ *  • Image drawing:
+ *      - {@link #drawImageAt(SBGraphics2D, SBRawImage, int, int)}  
+ *        Draws an image at (x,y), trying several candidate method names.  
+ *      - {@link #drawImageScaled(SBGraphics2D, SBRawImage, int, int, int, int)}  
+ *        Draws an image scaled to a rectangle (x,y,w,h).
+ *
+ *  • Rounded rectangles:
+ *      - {@link #fillRoundRect(SBGraphics2D, int, int, int, int, int, int)}  
+ *        Fills a rounded rectangle, falling back to {@code fillRect}.  
+ *      - {@link #drawRoundRect(SBGraphics2D, int, int, int, int, int, int)}  
+ *        Draws a rounded rectangle, falling back to {@code drawRect}.
+ *
+ *  • Text rendering:
+ *      - {@link #drawString(SBGraphics2D, String, int, int)}  
+ *        Draws text at (x,y), trying alternate names like `drawText` or `text`.
+ *
+ *  Internals
+ *  ---------
+ *  • Uses {@link #tryCall(Class, Object, String, Class[], Object...)} to probe
+ *    candidate method signatures reflectively.  
+ *  • Returns {@code true} if a method was successfully invoked, {@code false}
+ *    otherwise.  
+ *  • Safe against missing methods; gracefully falls back to defaults.
+ *
+ *  Usage
+ *  -----
+ *    GraphicsAdapters.drawImageAt(g, sprite, 100, 200);
+ *    GraphicsAdapters.fillRoundRect(g, 10, 10, 80, 40, 8, 8);
+ *    GraphicsAdapters.drawString(g, "Hello", 50, 50);
+ *
+ *  Rationale
+ *  ---------
+ *  Abstracts away small inconsistencies across rendering backends
+ *  or versions of {@link SBGraphics2D}. This makes higher-level
+ *  code resilient to API drift and reduces duplication of
+ *  compatibility logic throughout the engine.
+ * ============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.helpers.coreutils;
 
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;

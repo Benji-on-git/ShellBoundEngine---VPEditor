@@ -1,3 +1,54 @@
+/**
+ * ============================================================
+ *  SBEngine – WorldScreenUtils
+ * ============================================================
+ *  Layer: Helpers / CoreUtils
+ *
+ *  Purpose
+ *  -------
+ *  Provides projection helpers between world-space and screen-
+ *  space, using a {@link CoreCameraContract}. Encapsulates the
+ *  math for zoom, pan, and centering so all conversions are
+ *  consistent across engine systems.
+ *
+ *  Features
+ *  --------
+ *  • {@link #worldToScreen(float, float, CoreCameraContract, int, int)}  
+ *    - Projects a world point into integer screen coordinates.  
+ *
+ *  • {@link #worldToScreenF(float, float, CoreCameraContract, int, int)}  
+ *    - Same as above but returns float precision.  
+ *
+ *  • {@link #screenToWorld(int, int, CoreCameraContract, int, int)}  
+ *    - Converts a screen pixel coordinate into world-space.  
+ *
+ *  • {@link #screenToWorld(CoreCameraContract, int, int)}  
+ *    - Overload that uses the camera’s own viewport width/height.  
+ *
+ *  • {@link #getScreenOffsetForWorldPoint(CoreCameraContract, float, float)}  
+ *    - Converts a world delta (dx,dy) into pixel offset at the
+ *      current zoom level. Useful for drawing overlays.  
+ *
+ *  • {@link #worldRectToScreenRect(IntRect2D, CoreCameraContract, int, int)}  
+ *    - Projects a world-space rectangle into screen-space bounds,
+ *      applying camera zoom and offset. Returns empty if input is
+ *      empty/null.  
+ *
+ *  Usage
+ *  -----
+ *    PointI p = WorldScreenUtils.worldToScreen(wx, wy, cam, sw, sh);
+ *    PointF w = WorldScreenUtils.screenToWorld(sx, sy, cam, sw, sh);
+ *    IntRect2D sr = WorldScreenUtils.worldRectToScreenRect(rect, cam, sw, sh);
+ *
+ *  Rationale
+ *  ---------
+ *  Centralizes world/screen math so overlays, editors, and runtime
+ *  rendering pipelines all share identical conversion logic. This
+ *  avoids drift and duplicated math across systems.
+ * ============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.helpers.coreutils;
 
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;

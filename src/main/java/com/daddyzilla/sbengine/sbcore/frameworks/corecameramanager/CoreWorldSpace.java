@@ -1,3 +1,60 @@
+/**
+ * ============================================================
+ *  SBEngine – CoreWorldSpace
+ * ============================================================
+ *  Layer: Frameworks / CoreCameraManager
+ *
+ *  Purpose
+ *  -------
+ *  Central utility for converting coordinates between world space
+ *  and screen space. Provides AWT-free math using lightweight
+ *  point records and {@link IntRect2D}, ensuring consistent
+ *  camera-aware transformations across SBEngine.
+ *
+ *  What it defines
+ *  ---------------
+ *  • Immutable point types:
+ *      - {@link PointI} → integer (pixel-aligned)
+ *      - {@link PointF} → float (subpixel precision)
+ *
+ *  • World → Screen:
+ *      - {@link #worldToScreen(float, float, CoreCameraContract, int, int)}
+ *      - {@link #worldToScreenF(float, float, CoreCameraContract, int, int)}
+ *      - Overloads using camera’s viewport dimensions
+ *
+ *  • Screen → World:
+ *      - {@link #screenToWorld(int, int, CoreCameraContract, int, int)}
+ *      - Overload: {@link #screenToWorld(CoreCameraContract, int, int)}
+ *
+ *  • Deltas and Rectangles:
+ *      - {@link #getScreenOffsetForWorldPoint(CoreCameraContract, float, float, float)}
+ *      - {@link #worldRectToScreenRect(IntRect2D, CoreCameraContract, int, int)}
+ *
+ *  Usage
+ *  -----
+ *  Use these methods when rendering overlays, aligning input
+ *  with world entities, or mapping editor interactions.  
+ *
+ *    CoreWorldSpace.PointF wp = CoreWorldSpace.screenToWorld(mouseX, mouseY, cam, w, h);
+ *    CoreWorldSpace.PointI sp = CoreWorldSpace.worldToScreen(entityX, entityY, cam, w, h);
+ *
+ *  When to use
+ *  -----------
+ *  • Drawing grid/axis overlays  
+ *  • Converting mouse input to world-space selection  
+ *  • Generating screen-space bounds from world-space rectangles  
+ *  • Aligning entities or UI elements with camera transforms  
+ *
+ *  Rationale
+ *  ---------
+ *  Consolidates all camera-aware math in one class, ensuring
+ *  consistency across systems. Keeps SBCore free of AWT/Swing
+ *  dependencies while providing both pixel-aligned and float
+ *  precision helpers.
+ * ============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager;
 
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgeometry.IntRect2D;
