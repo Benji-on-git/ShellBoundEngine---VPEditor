@@ -2,7 +2,7 @@ package com.daddyzilla.sbengine.sbcore.services.sbcolor.animation;
 
 import java.util.List;
 
-import com.daddyzilla.sbengine.sbcore.services.sbcolor.engine.SBComponent;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.textstylers.TextElement;
 
 /**
  * Represents a text animation consisting of a series of SBComponents.
@@ -10,12 +10,12 @@ import com.daddyzilla.sbengine.sbcore.services.sbcolor.engine.SBComponent;
  */
 public class SBAnimatedSBComponent {
 
-    private final List<SBComponent> frames;
+    private final List<TextElement> frames;
     private final int frameDelay; // in ticks (20 ticks = 1 sec)
     private int currentFrame;
     private long lastUpdate;
 
-    public SBAnimatedSBComponent(List<SBComponent> frames, int frameDelayTicks) {
+    public SBAnimatedSBComponent(List<TextElement> frames, int frameDelayTicks) {
         this.frames = frames;
         this.frameDelay = frameDelayTicks;
         this.currentFrame = 0;
@@ -37,7 +37,7 @@ public class SBAnimatedSBComponent {
     /**
      * Returns the current SBComponent frame.
      */
-    public SBComponent getCurrentFrame() {
+    public TextElement getCurrentFrame() {
         return frames.get(currentFrame);
     }
 

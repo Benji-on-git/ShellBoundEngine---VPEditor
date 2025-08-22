@@ -9,7 +9,7 @@ import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SB2
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.systemcolor.ColorObject;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.sbtextrenderer.SBTextRenderer;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.textrenderer.TextRenderer;
 
 /**
  * Headless viewport panel (no Swing/AWT).
@@ -70,7 +70,7 @@ public final class VPViewportPanel {
         this.layerPanel = new VPLayerPanel(vpManager, LAYER_PANEL_W, 1, new VPLayerPanel.PanelListener() {
             @Override public void drawText(SBRawImage dst, int x, int y, String text, int argb) {
                 SBGraphics2D gg = dst.createGraphics();
-                SBTextRenderer.drawText(gg, text, x, y, LAYER_TEXT_SCALE, argb);
+                TextRenderer.drawText(gg, text, x, y, LAYER_TEXT_SCALE, argb);
             }
             @Override public String  prompt(String title, String initial) { return initial; } // wire to host UI when ready
             @Override public boolean confirm(String message) { return true; }                 // wire to host UI when ready

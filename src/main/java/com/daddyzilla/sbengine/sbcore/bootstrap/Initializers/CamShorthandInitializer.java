@@ -4,10 +4,11 @@ import com.daddyzilla.sbengine.sbcore.accesspoint.SBAccess;
 import com.daddyzilla.sbengine.sbcore.bridgelayer.AccessManager;
 
 import java.lang.reflect.Method;
+import java.util.LinkedHashSet;
 
 /**
  * Registers a canonical camera resize handler ("camera.setViewport") and
- * a large set of aliases/synonyms that resolve to it.
+ * a set of aliases/synonyms that resolve to it.
  *
  * Call once during boot, after AccessManager.initialize(...).
  */
@@ -65,14 +66,13 @@ public final class CamShorthandInitializer {
                     return null;
                 }
 
-                // If nothing matched, ignore silently to stay forgiving.
+                // If nothing matched, ignore to stay forgiving.
                 return null;
             });
 
             // --- Aliases (all resolve to "camera.setViewport") ---
             aliasAll(am, "camera.setViewport",
-                // direct forms
-                "camera.setViewport",
+                // direct forms (canonical removed to avoid self-alias)
                 "camera.SetViewport",
                 "Camera.SetViewport",
                 "Camera.Setviewport",
@@ -129,7 +129,7 @@ public final class CamShorthandInitializer {
                 "Screen",
                 "screen",
 
-                // NEW: camera size / resize variants
+                // camera size / resize variants
                 "camerasize",
                 "Camerasize",
                 "CameraSize",
@@ -150,15 +150,45 @@ public final class CamShorthandInitializer {
 
     // ---------- helpers ----------
     private static Method find(Class<?> c, String name, Class<?>... params) {
-        try { return c.getMethod(name, params); } catch (NoSuchMethodException e) { return null; }
+        try { return c.getMethod(name, params); }
+        catch (NoSuchMethodException e) { return null; }
     }
+
     private static void invoke(Method m, Object target, Object... args) {
-        try { m.invoke(target, args); } catch (Throwable ignored) { /* forgiving */ }
+        try { m.invoke(target, args); }
+        catch (Throwable ignored) { /* forgiving */ }
     }
+
+    /**
+     * Registers aliases safely:
+     * - Skips any alias equal to the canonical (case-sensitive or insensitive).
+     * - Adds both original and lowercase forms, but deduplicates.
+     * - Avoids aliasing the lowercase form if it equals the canonical lowercase.
+     */
     private static void aliasAll(AccessManager am, String canonical, String... names) {
+        final String canonLower = canonical.toLowerCase();
+
+        LinkedHashSet<String> candidates = new LinkedHashSet<>();
         for (String n : names) {
-            am.alias(n, canonical);
-            am.alias(n.toLowerCase(), canonical); // case-insensitive convenience
+            if (n == null) continue;
+            String s = n.trim();
+            if (s.isEmpty()) continue;
+
+            // Skip exact or case-insensitive canonical to avoid self-alias
+            if (s.equals(canonical) || s.equalsIgnoreCase(canonical)) continue;
+
+            candidates.add(s);
+
+            String lower = s.toLowerCase();
+            if (!lower.equals(s) && !lower.equals(canonLower)) {
+                candidates.add(lower);
+            }
+        }
+
+        for (String alias : candidates) {
+            // Final guard: never alias canonical to itself
+            if (alias.equals(canonical) || alias.equalsIgnoreCase(canonical)) continue;
+            am.alias(alias, canonical);
         }
     }
 }

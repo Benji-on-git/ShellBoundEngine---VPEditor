@@ -8,8 +8,8 @@ import com.daddyzilla.sbengine.games.minecraftserver.mcdata.SBBlockPosition;
 import com.daddyzilla.sbengine.games.minecraftserver.mcpackets.corepackets.commonphases.play.action.CommonBlockEntityDataPacket;
 import com.daddyzilla.sbengine.games.minecraftserver.mcpackets.java.jfoundation.JavaPacketAdapter;
 import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.NBTTagInterface;
-import com.daddyzilla.sbengine.sbcore.services.sbtools.sbdeserializers.nbt.NBTReader;
-import com.daddyzilla.sbengine.sbcore.services.sbtools.sbdeserializers.nbt.NBTWriter;
+import com.daddyzilla.sbengine.sbcore.services.sbtools.deserializers.nbt.NBTReader;
+import com.daddyzilla.sbengine.sbcore.services.sbtools.deserializers.nbt.NBTWriter;
 
 public class JavaBlockEntityDataAdpt extends JavaPacketAdapter<CommonBlockEntityDataPacket> {
 

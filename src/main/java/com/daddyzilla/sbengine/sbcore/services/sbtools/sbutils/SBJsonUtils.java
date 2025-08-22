@@ -2,8 +2,8 @@ package com.daddyzilla.sbengine.sbcore.services.sbtools.sbutils;
 
 import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbjsondata.*;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbjsonlogic.*;
-import com.daddyzilla.sbengine.sbcore.services.sbtools.sbdeserializers.json.SBJsonParser;
-import com.daddyzilla.sbengine.sbcore.services.sbtools.sbdeserializers.json.SBJsonTokenizer;
+import com.daddyzilla.sbengine.sbcore.services.sbtools.deserializers.json.SBJsonParser;
+import com.daddyzilla.sbengine.sbcore.services.sbtools.deserializers.json.SBJsonTokenizer;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;

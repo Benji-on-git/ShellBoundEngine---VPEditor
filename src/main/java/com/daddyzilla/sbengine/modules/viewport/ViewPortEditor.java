@@ -16,9 +16,8 @@ public final class ViewportEditor {
     private ViewportEditor() {}
 
     public static void main(String[] args) {
-        // 0) SBAccess bootstrap (MUST happen before anything that calls SBAccess)
-        //    If you have a real ProductionRegistry builder, use it here.
-        //    For now, a minimal/no-op registry is fine (we’re not using NBT/JSON/Type yet).
+        // 0) Ensure AccessManager singleton exists, then initialize it with your registry.
+        AccessManager.init();
         AccessManager.initialize(new ProductionRegistry(
             /* nbtFacadeManager   */ null,
             /* sbConfigManager    */ null,

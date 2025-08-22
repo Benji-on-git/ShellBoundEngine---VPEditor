@@ -1,192 +1,342 @@
-/**
- * ============================================================
- * AccessManager
- * ============================================================
- * ROLE:
- *   - The *central access point* for SBEngine’s runtime objects.
- *   - Thin façade delegating to specialized helpers:
- *       • DynamicBusHelper      → dynamic methods & aliases
- *       • FacadeRegistryHelper  → façade managers
- *       • FactoryRegistryHelper → factories
- *       • ServiceRegistryHelper → services
- *       • CacheRegistryHelper   → caches
- *   - Also exposes typed bridges to production-layer registries (NBT, JSON, SBType, Config).
- *
- * WHAT IT DOES:
- *   - Centralizes all registration/lookup logic.
- *   - Resolves factories, caches, facades, services, and dynamic bus handlers.
- *   - Provides typed access for engine-level types (NBT, JSON, SBType, Config).
- *
- * WHY IT EXISTS:
- *   - Eliminates scattered singletons/maps.
- *   - Ensures all subsystems talk through one gateway.
- *   - Provides one consistent “engine bridge” to keep modules decoupled.
- *
- * USAGE EXAMPLE:
- *   // 1) Bootstrap
- *   ProductionRegistry reg = new ProductionRegistry();
- *   AccessManager.initialize(reg);
- *   AccessManager am = AccessManager.getInstance();
- *
- *   // 2) Register a service
- *   am.registerService("net", "http", new HttpService());
- *   HttpService http = am.getService(HttpService.class, "net", "http");
- *
- *   // 3) Register a factory
- *   am.registerFactory("items", "potion", Potion::new);
- *   Potion p = am.create(Potion.class, "items", "potion", "healing");
- *
- *   // 4) Register & use dynamic method
- *   am.registerMethod("math:add", args -> (int)args[0] + (int)args[1]);
- *   int sum = am.invokeAs(Integer.class, "math:add", 2, 3); // → 5
- *
- *   // 5) Work with engine caches
- *   am.registerCache("sprites", new SpriteCache());
- *   SpriteCache sc = (SpriteCache) am.getCache("sprites");
- *
- * THREADING:
- *   - Safe for concurrent read/write in helpers (ConcurrentHashMap).
- *   - Individual caches/factories must handle their own thread safety.
- *
- * SINGLETON LIFECYCLE:
- *   - Call initialize(registry) once at bootstrap.
- *   - Then call getInstance() from anywhere.
- */
-
+// File: sbcore/bridgelayer/AccessManager.java
 package com.daddyzilla.sbengine.sbcore.bridgelayer;
 
-import com.daddyzilla.sbengine.sbcore.productionlayer.productionlayerregistry.ProductionRegistry;
-import com.daddyzilla.sbengine.sbcore.servicelayer.ServiceFactory;
-import com.daddyzilla.sbengine.sbcore.bridgelayer.accessmanagerutils.CacheRegistryHelper;
-import com.daddyzilla.sbengine.sbcore.bridgelayer.accessmanagerutils.DynamicBusHelper;
-import com.daddyzilla.sbengine.sbcore.bridgelayer.accessmanagerutils.FacadeRegistryHelper;
-import com.daddyzilla.sbengine.sbcore.bridgelayer.accessmanagerutils.FactoryRegistryHelper;
-import com.daddyzilla.sbengine.sbcore.bridgelayer.accessmanagerutils.ServiceRegistryHelper;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbjsonlogic.SBJsonElementLogic;
-import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factorycache.factorycachelogic.SBTypeCacheLogic;
 import com.daddyzilla.sbengine.sbcore.productionlayer.facade.facademanager.NBTFacadeManager;
+import com.daddyzilla.sbengine.sbcore.productionlayer.facade.facademanager.SBConfigManager;
 import com.daddyzilla.sbengine.sbcore.productionlayer.facade.facademanager.SBJsonFacadeManager;
 import com.daddyzilla.sbengine.sbcore.productionlayer.facade.facademanager.SBTypeFacadeManager;
 import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factorycache.factorycachelogic.NBTCacheLogic;
 import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factorycache.factorycachelogic.SBConfigCacheLogic;
 import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factorycache.factorycachelogic.SBJsonCacheLogic;
-import com.daddyzilla.sbengine.sbcore.productionlayer.lists.listslogic.NBTTagListLogic;
-import com.daddyzilla.sbengine.sbcore.productionlayer.lists.listslogic.SBTypeListLogic;
-import com.daddyzilla.sbengine.sbcore.productionlayer.facade.facademanager.SBConfigManager;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factorycache.factorycachelogic.SBTypeCacheLogic;
 import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryclass.NBTFactory;
-import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryclass.SBConfigFactory;
 import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryclass.SBJsonFactory;
 import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryclass.SBTypeFactory;
 import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.NBTTagInterface;
 import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.PersistentInterface;
 import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.SBTypeInterface;
-import com.daddyzilla.sbengine.sbcore.productionlayer.lists.listslogic.CacheListLogic;
+import com.daddyzilla.sbengine.sbcore.servicelayer.ServiceFactory;
 
 import java.util.Collection;
+import java.util.Collections;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 
-public final class AccessManager {
+/**
+ * AccessManager
+ * ----------------------------------------------------------------
+ * Central, mutable runtime registry used by SBAccess.
+ * Holds:
+ *  - Dynamic method bus (use/call/invoke + aliases)
+ *  - Typed facades
+ *  - Domain:name services & factories
+ *  - Engine factories, facades, caches (NBT/JSON/SBType/Config)
+ *
+ * Singleton lifecycle:
+ *  - setInstance(new AccessManager()) OR init()
+ *  - getInstance() throws if not initialized
+ */
+public class AccessManager {
 
-    private static AccessManager INSTANCE;
+    // =====================================================================
+    // Singleton
+    // =====================================================================
 
-    private final ProductionRegistry productionRegistry;
+    private static volatile AccessManager INSTANCE;
 
-    // Production-layer logic
-    private final NBTTagListLogic nbtLogic;
-    private final SBTypeListLogic typeLogic;
-    private final SBConfigManager configManager;
-
-    // Delegated helpers
-    private final DynamicBusHelper      bus       = new DynamicBusHelper();
-    private final FacadeRegistryHelper  facades   = new FacadeRegistryHelper();
-    private final FactoryRegistryHelper factories = new FactoryRegistryHelper();
-    private final ServiceRegistryHelper services  = new ServiceRegistryHelper();
-    private final CacheRegistryHelper   caches    = new CacheRegistryHelper();
-
-    private AccessManager(ProductionRegistry productionRegistry) {
-        this.productionRegistry = productionRegistry;
-        this.nbtLogic = new NBTTagListLogic();
-        this.typeLogic = new SBTypeListLogic();
-        this.configManager = productionRegistry.getSbConfigManager();
+    public static synchronized void init() {
+        if (INSTANCE == null) INSTANCE = new AccessManager();
     }
 
-    // --- Singleton lifecycle ---
-    public static void initialize(ProductionRegistry registry) {
-        if (INSTANCE != null) throw new IllegalStateException("AccessManager already initialized");
-        INSTANCE = new AccessManager(registry);
+    public static void setInstance(AccessManager instance) {
+        INSTANCE = instance;
     }
+
     public static AccessManager getInstance() {
-        if (INSTANCE == null) throw new IllegalStateException("AccessManager not initialized. Call initialize() first.");
+        if (INSTANCE == null) throw new IllegalStateException("AccessManager not initialized");
         return INSTANCE;
     }
 
-    // === Facades ===
-    public <T> void registerFacade(Class<T> type, T impl) { facades.registerFacade(type, impl); }
-    public <T> T getFacade(Class<T> type) { return facades.getFacade(type); }
+    // =====================================================================
+    // Core registries
+    // =====================================================================
 
-    // === Dynamic bus (methods + aliases) ===
-    public Object use(String name, Object... args) { return bus.invoke(name, args); } // legacy
-    public Object invoke(String name, Object... args) { return bus.invoke(name, args); }
+    // dynamic bus: canonicalName -> impl
+    private final Map<String, Function<Object[], Object>> bus = new ConcurrentHashMap<>();
+    // alias -> canonicalName
+    private final Map<String, String> aliases = new ConcurrentHashMap<>();
+
+    // services: (domain:name) -> instance
+    private final Map<String, Object> services = new ConcurrentHashMap<>();
+    // factories: (domain:name) -> ServiceFactory<?>
+    private final Map<String, ServiceFactory<?>> factories = new ConcurrentHashMap<>();
+
+    // facades: interface/class -> impl
+    private final Map<Class<?>, Object> facades = new ConcurrentHashMap<>();
+
+    // central cache registry
+    private final Map<String, PersistentInterface<?>> caches = new ConcurrentHashMap<>();
+
+    // =====================================================================
+    // Engine-specific fields (wired during bootstrap)
+    // =====================================================================
+
+    // Facade managers
+    private NBTFacadeManager<NBTTagInterface> nbtFacadeManager;
+    private SBJsonFacadeManager<SBJsonElementLogic> jsonFacadeManager;
+    private SBTypeFacadeManager<SBTypeInterface<?>> sbTypeFacadeManager;
+    private SBConfigManager configManager;
+
+    // Factories
+    private NBTFactory nbtFactory;
+    private SBJsonFactory sbJsonFactory;
+    private SBTypeFactory sbTypeFactory;
+
+    // Caches
+    private NBTCacheLogic nbtCache;
+    private SBJsonCacheLogic jsonCache;
+    private SBTypeCacheLogic typeCache;
+    private SBConfigCacheLogic configCache;
+
+    // =====================================================================
+    // ctor
+    // =====================================================================
+
+    public AccessManager() {
+        // empty; everything is registered during bootstrap
+    }
+
+    // =====================================================================
+    // Engine bootstrap (ProductionRegistry -> this)
+    // =====================================================================
+
+    public static void initialize(com.daddyzilla.sbengine.sbcore.productionlayer.productionlayerregistry.ProductionRegistry reg) {
+        if (reg == null) throw new IllegalArgumentException("ProductionRegistry must not be null");
+
+        AccessManager am = getInstance();
+
+        // Facade managers
+        am.setNbtFacadeManager(reg.getNbtFacadeManager());
+        am.setJsonManager(reg.getSbJsonFacadeManager());
+        am.setSbTypeFacadeManager(reg.getSbTypeFacadeManager());
+        am.setConfigManager(reg.getSbConfigManager());
+
+        // Factories
+        am.setNbtFactory(reg.getNbtFactory());
+        am.setSbJsonFactory(reg.getSbJsonFactory());
+        am.setSbTypeFactory(reg.getSbTypeFactory());
+
+        // Caches
+        am.setNbtCache(reg.getNbtCacheLogic());
+        am.setJsonCache(reg.getSbJsonCacheLogic());
+        am.setTypeCache(reg.getSbTypeCacheLogic());
+        am.setConfigCache(reg.getSbConfigCacheLogic());
+
+    }
+
+    // =====================================================================
+    // Dynamic bus
+    // =====================================================================
+
+    public void registerMethod(String canonicalName, Function<Object[], Object> impl) {
+        requireNonBlank(canonicalName, "canonicalName");
+        Objects.requireNonNull(impl, "impl");
+        bus.put(canonicalName, impl);
+    }
+
+    public void alias(String alias, String canonicalName) {
+        requireNonBlank(alias, "alias");
+        requireNonBlank(canonicalName, "canonicalName");
+        aliases.put(alias, canonicalName);
+    }
+
+    public Object use(String methodName, Object... args) {
+        requireNonBlank(methodName, "methodName");
+        String canonical = resolveAlias(methodName);
+        Function<Object[], Object> fn = bus.get(canonical);
+        if (fn == null) {
+            throw new IllegalStateException("No dynamic-bus handler registered for: " + canonical);
+        }
+        return fn.apply(args == null ? new Object[0] : args);
+    }
+
+    /** Public so external callers (e.g., SBAccess) can normalize names. */
+    public String resolveAlias(String name) {
+        requireNonBlank(name, "name");
+        String current = name;
+        // Follow aliases up to a sane limit to avoid infinite loops.
+        for (int i = 0; i < 8; i++) {
+            String next = aliases.get(current);
+            if (next == null) return current;
+            current = next;
+        }
+        return current;
+    }
+
+    // =====================================================================
+    // Services & Factories (domain:name)
+    // =====================================================================
+
+    public void registerService(String domain, String name, Object service) {
+        services.put(key(domain, name), Objects.requireNonNull(service, "service"));
+    }
+
+    public Object getService(String domain, String name) {
+        return services.get(key(domain, name));
+    }
+
     @SuppressWarnings("unchecked")
-    public <T> T invokeAs(Class<T> type, String name, Object... args) {
-        Object r = bus.invoke(name, args);
-        if (r == null) return null;
-        if (!type.isInstance(r)) throw new IllegalStateException("Invoke '" + name + "' returned " +
-                r.getClass().getName() + ", expected " + type.getName());
-        return (T) r;
+    public <T> T getService(Class<T> type, String domain, String name) {
+        Object s = getService(domain, name);
+        return type != null && type.isInstance(s) ? (T) s : null;
     }
-    public Object tryInvoke(String name, Object... args) {
-        try { return bus.invoke(name, args); } catch (Throwable ignored) { return null; }
+
+    public <T> void registerFactory(String domain, String name, ServiceFactory<T> factory) {
+        factories.put(key(domain, name), Objects.requireNonNull(factory, "factory"));
     }
-    public void registerMethod(String canonicalName, Function<Object[], Object> impl) { bus.registerMethod(canonicalName, impl); }
-    public void alias(String alias, String canonicalName) { bus.alias(alias, canonicalName); }
-    public boolean hasHandler(String name) { return bus.hasHandler(name); }
-    public String resolveAlias(String name) { return bus.resolveAlias(name); }
 
-    // === Factories ===
-    public <T> void registerFactory(String domain, String name, ServiceFactory<T> factory) { factories.registerFactory(domain, name, factory); }
-    public void unregisterFactory(String domain, String name) { factories.unregisterFactory(domain, name); }
-    public boolean hasFactory(String domain, String name) { return factories.hasFactory(domain, name); }
-    public Object create(String domain, String name, Object... args) { return factories.create(domain, name, args); }
-    public <T> T create(Class<T> type, String domain, String name, Object... args) { return factories.create(type, domain, name, args); }
+    public void unregisterFactory(String domain, String name) {
+        factories.remove(key(domain, name));
+    }
 
-    // === Services ===
-    public void registerService(String domain, String name, Object service) { services.registerService(domain, name, service); }
-    public Object getService(String domain, String name) { return services.getService(domain, name); }
-    public <T> T getService(Class<T> type, String domain, String name) { return services.getService(type, domain, name); }
+    public boolean hasFactory(String domain, String name) {
+        return factories.containsKey(key(domain, name));
+    }
 
-    // === Caches ===
-    public void registerCache(String name, PersistentInterface<?> cache) { caches.registerCache(name, cache); }
-    public PersistentInterface<?> getCache(String name) { return caches.getCache(name); }
-    public Set<String> getAllCacheNames() { return caches.getAllCacheNames(); }
-    public Collection<PersistentInterface<?>> getAllCaches() { return caches.getAllCaches(); }
-    public CacheListLogic getCacheListLogic() { return caches.getCacheListLogic(); }
+    public Object create(String domain, String name, Object... args) {
+        ServiceFactory<?> f = factories.get(key(domain, name));
+        if (f == null) {
+            throw new IllegalStateException("No factory for " + domain + ":" + name);
+        }
+        return f.create(args);
+    }
 
-    // === NBT Access ===
-    public NBTTagInterface createNBTByName(String name, Object... args) { return productionRegistry.getNbtFacadeManager().createByName(name, args); }
-    public NBTTagInterface createNBTById(byte id, Object... args) { return productionRegistry.getNbtFacadeManager().createById(id, args); }
-    public NBTTagListLogic getNBTLogic() { return nbtLogic; }
-    public NBTFacadeManager<NBTTagInterface> getNbtFacadeManager() { return productionRegistry.getNbtFacadeManager(); }
-    public NBTCacheLogic getNbtCache() { return productionRegistry.getNbtCacheLogic(); }
-    public NBTFactory getNbtFactory() { return productionRegistry.getNbtFactory(); }
+    @SuppressWarnings("unchecked")
+    public <T> T create(Class<T> type, String domain, String name, Object... args) {
+        Object v = create(domain, name, args);
+        return type != null && type.isInstance(v) ? (T) v : null;
+    }
 
-    // === JSON Access ===
-    public SBJsonElementLogic createJsonByName(String name, Object... args) { return productionRegistry.getSbJsonFacadeManager().createByName(name, args); }
-    public SBJsonElementLogic createJsonById(byte id, Object... args) { return productionRegistry.getSbJsonFacadeManager().createById(id, args); }
-    public SBJsonFacadeManager<SBJsonElementLogic> getJsonManager() { return productionRegistry.getSbJsonFacadeManager(); }
-    public SBJsonCacheLogic getJsonCache() { return productionRegistry.getSbJsonCacheLogic(); }
-    public SBJsonFactory getSbJsonFactory() { return productionRegistry.getSbJsonFactory(); }
+    private static String key(String domain, String name) {
+        return (domain == null ? "" : domain) + ":" + (name == null ? "" : name);
+    }
 
-    // === SBType Access ===
-    public SBTypeInterface<?> getTypeByName(String name) { return getSbTypeFacadeManager().createByName(name); }
-    public SBTypeListLogic getTypeLogic() { return typeLogic; }
-    public SBTypeCacheLogic getTypeCache() { return productionRegistry.getSbTypeCacheLogic(); }
-    public SBTypeFactory getSbTypeFactory() { return productionRegistry.getSbTypeFactory(); }
-    public SBTypeFacadeManager<SBTypeInterface<?>> getSbTypeFacadeManager() { return productionRegistry.getSbTypeFacadeManager(); }
+    // =====================================================================
+    // Facades (typed singletons)
+    // =====================================================================
 
-    // === Config Access ===
+    public <T> void registerFacade(Class<T> type, T impl) {
+        Objects.requireNonNull(type, "type");
+        Objects.requireNonNull(impl, "impl");
+        facades.put(type, impl);
+    }
+
+    @SuppressWarnings("unchecked")
+    public <T> T getFacade(Class<T> type) {
+        Objects.requireNonNull(type, "type");
+        Object v = facades.get(type);
+        return type.isInstance(v) ? (T) v : null;
+    }
+
+    // =====================================================================
+    // Central Cache Registry
+    // =====================================================================
+
+    public void registerCache(String name, PersistentInterface<?> cache) {
+        requireNonBlank(name, "name");
+        Objects.requireNonNull(cache, "cache");
+        caches.put(name, cache);
+    }
+
+    public PersistentInterface<?> getCache(String name) {
+        return caches.get(name);
+    }
+
+    public Set<String> getAllCacheNames() {
+        return Collections.unmodifiableSet(caches.keySet());
+    }
+
+    public Collection<PersistentInterface<?>> getAllCaches() {
+        return Collections.unmodifiableCollection(caches.values());
+    }
+
+    // =====================================================================
+    // NBT / JSON / SBType / Config – Managers, Factories, Caches
+    // =====================================================================
+
+    // ---- Managers (facade managers) ----
+    public NBTFacadeManager<NBTTagInterface> getNbtFacadeManager() { return nbtFacadeManager; }
+    public void setNbtFacadeManager(NBTFacadeManager<NBTTagInterface> m) { this.nbtFacadeManager = m; }
+
+    public SBJsonFacadeManager<SBJsonElementLogic> getJsonManager() { return jsonFacadeManager; }
+    public void setJsonManager(SBJsonFacadeManager<SBJsonElementLogic> m) { this.jsonFacadeManager = m; }
+
+    public SBTypeFacadeManager<SBTypeInterface<?>> getSbTypeFacadeManager() { return sbTypeFacadeManager; }
+    public void setSbTypeFacadeManager(SBTypeFacadeManager<SBTypeInterface<?>> m) { this.sbTypeFacadeManager = m; }
+
     public SBConfigManager getConfigManager() { return configManager; }
-    public SBConfigCacheLogic getConfigCache() { return productionRegistry.getSbConfigCacheLogic(); }
-    public SBConfigFactory getSbConfigFactory() { return productionRegistry.getSbConfigFactory(); }
+    public void setConfigManager(SBConfigManager m) { this.configManager = m; }
+
+    // ---- Factories ----
+    public NBTFactory getNbtFactory() { return nbtFactory; }
+    public void setNbtFactory(NBTFactory f) { this.nbtFactory = f; }
+
+    public SBJsonFactory getSbJsonFactory() { return sbJsonFactory; }
+    public void setSbJsonFactory(SBJsonFactory f) { this.sbJsonFactory = f; }
+
+    public SBTypeFactory getSbTypeFactory() { return sbTypeFactory; }
+    public void setSbTypeFactory(SBTypeFactory f) { this.sbTypeFactory = f; }
+
+    // ---- Caches ----
+    public NBTCacheLogic getNbtCache() { return nbtCache; }
+    public void setNbtCache(NBTCacheLogic c) { this.nbtCache = c; }
+
+    public SBJsonCacheLogic getJsonCache() { return jsonCache; }
+    public void setJsonCache(SBJsonCacheLogic c) { this.jsonCache = c; }
+
+    public SBTypeCacheLogic getTypeCache() { return typeCache; }
+    public void setTypeCache(SBTypeCacheLogic c) { this.typeCache = c; }
+
+    public SBConfigCacheLogic getConfigCache() { return configCache; }
+    public void setConfigCache(SBConfigCacheLogic c) { this.configCache = c; }
+
+    // ---- Create helpers (via FacadeManagers) ----
+    public NBTTagInterface createNBTByName(String name, Object... args) {
+        if (nbtFacadeManager == null) throw new IllegalStateException("NBT FacadeManager not configured");
+        return nbtFacadeManager.createByName(name, args);
+    }
+
+    public NBTTagInterface createNBTById(byte id, Object... args) {
+        if (nbtFacadeManager == null) throw new IllegalStateException("NBT FacadeManager not configured");
+        return nbtFacadeManager.createById(id, args);
+    }
+
+    public SBJsonElementLogic createJsonByName(String name, Object... args) {
+        if (jsonFacadeManager == null) throw new IllegalStateException("JSON FacadeManager not configured");
+        return jsonFacadeManager.createByName(name, args);
+    }
+
+    public SBJsonElementLogic createJsonById(byte id, Object... args) {
+        if (jsonFacadeManager == null) throw new IllegalStateException("JSON FacadeManager not configured");
+        return jsonFacadeManager.createById(id, args);
+    }
+
+    public SBTypeFacadeManager<SBTypeInterface<?>> getTypeLogic() {
+        // SBAccess.createSBTypeByName(...) calls getTypeLogic().createByName(...)
+        return sbTypeFacadeManager;
+    }
+
+    // =====================================================================
+    // Utils
+    // =====================================================================
+
+    private static void requireNonBlank(String s, String what) {
+        if (s == null || s.isBlank()) {
+            throw new IllegalArgumentException(what + " must not be blank");
+        }
+    }
 }

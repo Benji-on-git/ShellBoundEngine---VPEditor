@@ -7,7 +7,7 @@ import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.nbttagsdata.ListTagD
 import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbjsondata.*;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbjsonlogic.SBJsonObjectLogic;
 import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.NBTTagInterface;
-import com.daddyzilla.sbengine.sbcore.services.sbtools.sbdeserializers.nbt.NBTJsonConverter;
+import com.daddyzilla.sbengine.sbcore.services.sbtools.deserializers.nbt.NBTJsonConverter;
 import com.daddyzilla.sbengine.sbcore.services.sbtools.sbtype.TagType;
 
 /**

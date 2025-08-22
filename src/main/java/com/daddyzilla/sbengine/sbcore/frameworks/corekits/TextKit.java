@@ -2,7 +2,7 @@ package com.daddyzilla.sbengine.sbcore.frameworks.corekits;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.AccessManager;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.sbtextrenderer.SBTextRenderer;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.textrenderer.TextRenderer;
 
 /**
  * Registers text helpers on the dynamic bus.
@@ -23,7 +23,7 @@ public final class TextKit {
             int y          = ((Number) args[3]).intValue();
             int scale      = ((Number) args[4]).intValue();
             int argb       = ((Number) args[5]).intValue();
-            SBTextRenderer.drawText(g, text, x, y, scale, argb);
+            TextRenderer.drawText(g, text, x, y, scale, argb);
             return null;
         });
 
@@ -32,7 +32,7 @@ public final class TextKit {
                 throw new IllegalArgumentException("text.measure(text, scale)");
             String text = String.valueOf(args[0]);
             int scale   = ((Number) args[1]).intValue();
-            return SBTextRenderer.measure(text, scale);
+            return TextRenderer.measure(text, scale);
         });
 
         // --- Aliases (friendly names) ---

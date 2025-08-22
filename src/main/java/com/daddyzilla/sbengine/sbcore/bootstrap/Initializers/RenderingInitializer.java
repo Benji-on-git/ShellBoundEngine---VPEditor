@@ -10,8 +10,8 @@ import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SBC
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.backend.SBCanvasSurface;
 
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.sbfontsetlist.SBBitmapSet;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.sbtextrenderer.SBTextRenderer;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.fontsetlist.BitmapSet;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.textrenderer.TextRenderer;
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraImpl;
 
@@ -101,7 +101,7 @@ public final class RenderingInitializer {
                 int y           = ((Number) args[3]).intValue();
                 int scale       = ((Number) args[4]).intValue();
                 int argb        = ((Number) args[5]).intValue();
-                SBTextRenderer.drawText(g, text, x, y, scale, argb);
+                TextRenderer.drawText(g, text, x, y, scale, argb);
                 return null;
             });
 
@@ -110,35 +110,35 @@ public final class RenderingInitializer {
                     throw new IllegalArgumentException("text.measure(text, scale)");
                 String text = String.valueOf(args[0]);
                 int scale   = ((Number) args[1]).intValue();
-                return SBTextRenderer.measure(text, scale);
+                return TextRenderer.measure(text, scale);
             });
 
             // Text config shims
-            am.registerMethod("text.setPixelSize", a -> { SBTextRenderer.setPixelSize(((Number)a[0]).intValue()); return null; });
-            am.registerMethod("text.setSpacing", a -> { SBTextRenderer.setSpacing(((Number)a[0]).intValue()); return null; });
-            am.registerMethod("text.setLineSpacingPixels", a -> { SBTextRenderer.setLineSpacingPixels(((Number)a[0]).intValue()); return null; });
+            am.registerMethod("text.setPixelSize", a -> { TextRenderer.setPixelSize(((Number)a[0]).intValue()); return null; });
+            am.registerMethod("text.setSpacing", a -> { TextRenderer.setSpacing(((Number)a[0]).intValue()); return null; });
+            am.registerMethod("text.setLineSpacingPixels", a -> { TextRenderer.setLineSpacingPixels(((Number)a[0]).intValue()); return null; });
             am.alias("text.setLineSpacing", "text.setLineSpacingPixels");
-            am.registerMethod("text.setBitmapSet", a -> { SBTextRenderer.setBitmapSet((SBBitmapSet) a[0]); return null; });
+            am.registerMethod("text.setBitmapSet", a -> { TextRenderer.setBitmapSet((BitmapSet) a[0]); return null; });
 
             // --- alignment mappers (accept enum or case-insensitive string) -----
-            final Function<Object, SBTextRenderer.HAlign> mapH = new Function<Object, SBTextRenderer.HAlign>() {
-                @Override public SBTextRenderer.HAlign apply(Object v) {
-                    if (v instanceof SBTextRenderer.HAlign) return (SBTextRenderer.HAlign) v;
+            final Function<Object, TextRenderer.HAlign> mapH = new Function<Object, TextRenderer.HAlign>() {
+                @Override public TextRenderer.HAlign apply(Object v) {
+                    if (v instanceof TextRenderer.HAlign) return (TextRenderer.HAlign) v;
                     String s = String.valueOf(v).toLowerCase();
-                    if ("left".equals(s))   return SBTextRenderer.HAlign.LEFT;
-                    if ("right".equals(s))  return SBTextRenderer.HAlign.RIGHT;
-                    if ("center".equals(s)) return SBTextRenderer.HAlign.CENTER;
-                    return SBTextRenderer.HAlign.LEFT;
+                    if ("left".equals(s))   return TextRenderer.HAlign.LEFT;
+                    if ("right".equals(s))  return TextRenderer.HAlign.RIGHT;
+                    if ("center".equals(s)) return TextRenderer.HAlign.CENTER;
+                    return TextRenderer.HAlign.LEFT;
                 }
             };
-            final Function<Object, SBTextRenderer.VAlign> mapV = new Function<Object, SBTextRenderer.VAlign>() {
-                @Override public SBTextRenderer.VAlign apply(Object v) {
-                    if (v instanceof SBTextRenderer.VAlign) return (SBTextRenderer.VAlign) v;
+            final Function<Object, TextRenderer.VAlign> mapV = new Function<Object, TextRenderer.VAlign>() {
+                @Override public TextRenderer.VAlign apply(Object v) {
+                    if (v instanceof TextRenderer.VAlign) return (TextRenderer.VAlign) v;
                     String s = String.valueOf(v).toLowerCase();
-                    if ("top".equals(s))    return SBTextRenderer.VAlign.TOP;
-                    if ("bottom".equals(s)) return SBTextRenderer.VAlign.BOTTOM;
-                    if ("middle".equals(s) || "center".equals(s)) return SBTextRenderer.VAlign.MIDDLE;
-                    return SBTextRenderer.VAlign.TOP;
+                    if ("top".equals(s))    return TextRenderer.VAlign.TOP;
+                    if ("bottom".equals(s)) return TextRenderer.VAlign.BOTTOM;
+                    if ("middle".equals(s) || "center".equals(s)) return TextRenderer.VAlign.MIDDLE;
+                    return TextRenderer.VAlign.TOP;
                 }
             };
 
@@ -151,9 +151,9 @@ public final class RenderingInitializer {
                 int x = ((Number)a[2]).intValue(), y = ((Number)a[3]).intValue();
                 int w = ((Number)a[4]).intValue(), h = ((Number)a[5]).intValue();
                 int scale = ((Number)a[6]).intValue(), argb = ((Number)a[7]).intValue();
-                SBTextRenderer.HAlign ha = mapH.apply(a[8]);
-                SBTextRenderer.VAlign va = mapV.apply(a[9]);
-                SBTextRenderer.drawTextInRect(g, text, x, y, w, h, scale, argb, ha, va);
+                TextRenderer.HAlign ha = mapH.apply(a[8]);
+                TextRenderer.VAlign va = mapV.apply(a[9]);
+                TextRenderer.drawTextInRect(g, text, x, y, w, h, scale, argb, ha, va);
                 return null;
             });
 
@@ -165,7 +165,7 @@ public final class RenderingInitializer {
                 int x = ((Number)a[2]).intValue(), y = ((Number)a[3]).intValue();
                 int maxW = ((Number)a[4]).intValue();
                 int scale = ((Number)a[5]).intValue(), argb = ((Number)a[6]).intValue();
-                return SBTextRenderer.drawWrapped(g, text, x, y, maxW, scale, argb);
+                return TextRenderer.drawWrapped(g, text, x, y, maxW, scale, argb);
             });
 
             // === Method bus: g2d convenience (explicit names) ====================

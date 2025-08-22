@@ -113,7 +113,7 @@ public class CompoundTagLogic implements NBTTagInterface, SBMethodResolver {
             String key = entry.getKey();
             SBJsonElementData jsonElement = entry.getValue();
 
-            NBTTagInterface tag = com.daddyzilla.sbengine.sbcore.services.sbtools.sbdeserializers.nbt.NBTJsonConverter.fromJson(jsonElement);
+            NBTTagInterface tag = com.daddyzilla.sbengine.sbcore.services.sbtools.deserializers.nbt.NBTJsonConverter.fromJson(jsonElement);
             tag.setName(key);
             data.getValue().put(key, tag);
         }

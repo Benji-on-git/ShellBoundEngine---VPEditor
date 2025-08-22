@@ -4,7 +4,7 @@ import com.daddyzilla.sbengine.modules.viewport.vptoolsystem.EditorToolManager;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgeometry.IntRect2D;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.systemcolor.ColorObject;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.sbtextrenderer.SBTextRenderer;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.textrenderer.TextRenderer;
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreRenderable2D;
 
@@ -148,34 +148,34 @@ public final class VPToolPanel implements CoreRenderable2D {
         int scale = textScale;
 
         // try scale 2 first, then fall back to 1 if too wide
-        int[] m = SBTextRenderer.measure(label, scale);
+        int[] m = TextRenderer.measure(label, scale);
         if (m[0] > w - 8 && scale > 1) {
             scale = 1;
-            m = SBTextRenderer.measure(label, scale);
+            m = TextRenderer.measure(label, scale);
         }
 
         // if it's still too wide, truncate with ellipsis
         if (m[0] > w - 8) {
             label = ellipsizeToFit(label, w - 8, scale);
-            m = SBTextRenderer.measure(label, scale);
+            m = TextRenderer.measure(label, scale);
         }
 
         int tx = x + (w - m[0]) / 2;
         int ty = y + (h - m[1]) / 2;
 
-        SBTextRenderer.drawText(g, label, tx, ty, scale, COL_TEXT);
+        TextRenderer.drawText(g, label, tx, ty, scale, COL_TEXT);
     }
 
     private static String ellipsizeToFit(String s, int maxWidth, int scale) {
         if (s == null) return "";
         final String ELL = "…";
-        if (SBTextRenderer.measure(s, scale)[0] <= maxWidth) return s;
+        if (TextRenderer.measure(s, scale)[0] <= maxWidth) return s;
 
         // keep chopping characters until it fits with an ellipsis
         String base = s;
         while (base.length() > 0) {
             String cand = base + ELL;
-            if (SBTextRenderer.measure(cand, scale)[0] <= maxWidth) return cand;
+            if (TextRenderer.measure(cand, scale)[0] <= maxWidth) return cand;
             base = base.substring(0, base.length() - 1);
         }
         return ELL;

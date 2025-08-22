@@ -3,29 +3,29 @@ package com.daddyzilla.sbengine.sbcore.bootstrap.Initializers;
 
 import com.daddyzilla.sbengine.sbcore.accesspoint.SBAccess;
 import com.daddyzilla.sbengine.sbcore.bridgelayer.AccessManager;
-import com.daddyzilla.sbengine.sbcore.services.sbcolor.engine.SBComponent;
-import com.daddyzilla.sbengine.sbcore.services.sbcolor.output.SBJsonSerializer;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.textstylers.TextElement;
+import com.daddyzilla.sbengine.sbcore.services.sbtools.serializers.JsonSerializer;
 
 public final class JsonSerializerInitializer {
     private JsonSerializerInitializer() {}
 
     public static void install(AccessManager am) {
         // Register the concrete serializer with the facade
-        SBAccess.setJsonSerializer(new SBJsonSerializer());
+        SBAccess.setJsonSerializer(new JsonSerializer());
 
         // Optional: expose convenience bus methods
         am.registerMethod("json.toObject", args -> {
             if (args == null || args.length < 1) {
                 throw new IllegalArgumentException("json.toObject(SBComponent)");
             }
-            return SBAccess.serializeSBComponent((SBComponent) args[0]);
+            return SBAccess.serializeSBComponent((TextElement) args[0]);
         });
 
         am.registerMethod("json.toString", args -> {
             if (args == null || args.length < 1) {
                 throw new IllegalArgumentException("json.toString(SBComponent)");
             }
-            return SBAccess.toJsonString((SBComponent) args[0]);
+            return SBAccess.toJsonString((TextElement) args[0]);
         });
 
         // Friendly aliases

@@ -2,8 +2,8 @@ package com.daddyzilla.sbengine.sbcore.services.sbcolor.config;
 
 import java.util.*;
 
-import com.daddyzilla.sbengine.sbcore.services.sbcolor.engine.SBComponent;
-import com.daddyzilla.sbengine.sbcore.services.sbcolor.output.SBText;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.textstylers.TextElement;
+import com.daddyzilla.sbengine.sbcore.services.sbtools.serializers.SBText;
 
 /**
  * Loads and provides access to formatted messages using markup and placeholders.
@@ -31,7 +31,7 @@ public class SBMessageManager {
      * @param placeholders Map of placeholder values (e.g., %name% → "Zilla")
      * @return List of parsed SBComponents
      */
-    public List<SBComponent> get(String key, Map<String, String> placeholders) {
+    public List<TextElement> get(String key, Map<String, String> placeholders) {
         String base = messages.getOrDefault(key, "");
         if (placeholders != null) {
             for (Map.Entry<String, String> entry : placeholders.entrySet()) {
@@ -48,7 +48,7 @@ public class SBMessageManager {
      * @param key Message key
      * @return Parsed SBComponents
      */
-    public List<SBComponent> get(String key) {
+    public List<TextElement> get(String key) {
         return get(key, null);
     }
 

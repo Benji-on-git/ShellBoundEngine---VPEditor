@@ -1,3 +1,26 @@
+package com.daddyzilla.sbengine.sbcore.accesspoint;
+
+import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbjsondata.SBJsonObjectData;
+import com.daddyzilla.sbengine.sbcore.productionlayer.facade.facademanager.*;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factorycache.factorycachelogic.*;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryclass.*;
+import com.daddyzilla.sbengine.sbcore.servicelayer.ServiceFactory;
+import com.daddyzilla.sbengine.sbcore.bridgelayer.AccessManager;
+import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbjsonlogic.SBJsonElementLogic;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.backend.SBCanvasSurface;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.fontmanagers.FontWrapper;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.fontsetlist.BitmapSet;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.fontsetlist.VectorSet;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.fontutils.TextMetrics;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.textstylers.TextElement;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.NBTTagInterface;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.SBTypeInterface;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.PersistentInterface;
+
+import java.util.Collection;
+import java.util.Set;
+import java.util.function.Function;
+
 /**
  * SBAccess
  * ----------------------------------------------------------------
@@ -16,19 +39,12 @@
  *   - ❌ Not for direct subsystem logic—always delegates.
  *
  * KEY RESPONSIBILITIES
- *   - JSON serialization bridge (SBComponent → JSON).
+ *   - JSON serialization bridge (TextElement → JSON).
  *   - Wrap AccessManager dynamic bus (`use`, `call`, `invoke`).
  *   - Provide factory/service registry aliases (`create`, `make`).
  *   - Expose typed facades (`as`, `helpers`, `util`).
  *   - Centralized access to NBT, JSON, SBType, Config, and caches.
  *   - Manage extension adapters (e.g., Camera2D, Surface).
- *
- * COLLABORATORS
- *   - AccessManager (bridge layer).
- *   - Factories: NBTFactory, SBJsonFactory, SBTypeFactory.
- *   - Facade managers: NBTFacadeManager, SBJsonFacadeManager, SBTypeFacadeManager.
- *   - Cache logic: NBTCacheLogic, SBJsonCacheLogic, SBTypeCacheLogic, SBConfigCacheLogic.
- *   - ServiceFactory for generic service registration.
  *
  * LIFECYCLE / INIT
  *   - Must be provided with an AccessManager via `setAccessManager(...)`
@@ -36,75 +52,18 @@
  *   - Optional: setJsonSerializer(...) before using serialization helpers.
  *   - After bootstrap initializers run, all factories/caches/facades
  *     become available through SBAccess.
- *
- * THREADING / PERFORMANCE
- *   - Stateless except for cached references (serializer, manager).
- *   - Thread-safe if AccessManager and factories are thread-safe.
- *
- * EXAMPLE
- *   {@code
- *   // Dynamic bus call
- *   SBAccess.use("entity.spawn", position, type);
- *
- *   // Typed facade
- *   RendererInterface renderer = SBAccess.as(RendererInterface.class);
- *
- *   // Factory creation
- *   NBTTagInterface tag = SBAccess.createNBTByName("Compound");
- *
- *   // Cache retrieval
- *   SBAccess.getNbtCache().clear();
- *
- *   // JSON convenience
- *   String json = SBAccess.toJsonString(myComponent);
- *   }
- */
-
-
-package com.daddyzilla.sbengine.sbcore.accesspoint;
-
-import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbjsondata.SBJsonObjectData;
-import com.daddyzilla.sbengine.sbcore.productionlayer.facade.facademanager.*;
-import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factorycache.factorycachelogic.*;
-import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryclass.*;
-import com.daddyzilla.sbengine.sbcore.servicelayer.ServiceFactory;
-import com.daddyzilla.sbengine.sbcore.bridgelayer.AccessManager;
-import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbjsonlogic.SBJsonElementLogic;
-import com.daddyzilla.sbengine.sbcore.services.sbcolor.engine.SBComponent;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.backend.SBCanvasSurface;
-
-import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.NBTTagInterface;
-import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.SBTypeInterface;
-import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.PersistentInterface;
-
-import java.util.Collection;
-import java.util.Set;
-import java.util.function.Function;
-
-/**
- * Central facade access point for all SBCore subsystems.
- * Plugins and external modules should only import and use this class.
- *
- * Sections:
- *  - JSON serializers
- *  - AccessManager bridge
- *  - Dynamic bus (use/call/method/invoke/read/write)
- *  - Factory/service registry (make/create/build/job/factor + register/get)
- *  - Typed facades (as/helpers/helper/facade/of + registerFacade)
- *  - NBT/JSON/SBType/Config/Caches convenience
- *  - Extensions (Camera2D/Surface aliases & adapters)
  */
 public final class SBAccess {
 
     private SBAccess() { }
 
     // =====================================================================
-    // JSON Serialization (via AccessManager service registry)
+    // JSON Serialization (pluggable via AccessManager service registry)
     // =====================================================================
 
     public interface JsonSerializer {
-        SBJsonObjectData serializeSBComponent(SBComponent component);
-        String toJsonString(SBComponent component);
+        SBJsonObjectData serializeSBComponent(TextElement component);
+        String toJsonString(TextElement component);
     }
 
     /** Register (or replace) the JSON serializer as an AccessManager service. */
@@ -120,14 +79,14 @@ public final class SBAccess {
         return getAccessManager().getService(JsonSerializer.class, "json", "serializer");
     }
 
-    /** Convenience: SBComponent -> SBJsonObjectData using the registered serializer. */
-    public static SBJsonObjectData serializeSBComponent(SBComponent component) {
+    /** Convenience: TextElement -> SBJsonObjectData using the registered serializer. */
+    public static SBJsonObjectData serializeSBComponent(TextElement component) {
         JsonSerializer ser = getJsonSerializer();
         return ser.serializeSBComponent(component);
     }
 
-    /** Convenience: SBComponent -> JSON string using the registered serializer. */
-    public static String toJsonString(SBComponent component) {
+    /** Convenience: TextElement -> JSON string using the registered serializer. */
+    public static String toJsonString(TextElement component) {
         JsonSerializer ser = getJsonSerializer();
         return ser.toJsonString(component);
     }
@@ -373,6 +332,84 @@ public final class SBAccess {
         }
 
         private Ext() { }
+    }
+
+    // =====================================================================
+    // Text subsystem facade (fonts, measurement, stylers, converters)
+    // =====================================================================
+
+    /**
+     * Minimal typed facade for the text subsystem.
+     * Provide a real implementation at bootstrap via:
+     *   SBAccess.setFacade(SBAccess.TextFacade.class, new DefaultTextFacade());
+     */
+    public interface TextFacade {
+        // Fonts
+        FontWrapper registerFontBitmap(String key, BitmapSet set, int spacingPx);
+        FontWrapper registerFontVector(String key, VectorSet set);
+        FontWrapper getFont(String key);
+        FontWrapper getFontOrDefault(String key);
+        FontWrapper defaultFont();
+        FontWrapper fallbackFont();
+        void setDefaultFontKey(String key);
+        void setFallbackFontKey(String key);
+
+        // Measurement
+        TextMetrics measureText(String text, String fontKey, int pxSize);
+
+        // Stylers / Converters
+        void registerTextStyler(String key, TextStyler styler);
+        TextStyler getTextStyler(String key);
+        void registerTextConverter(String key, TextConverter converter);
+        TextConverter getTextConverter(String key);
+    }
+
+    /** Placeholder for a text styler (you can replace with your own interface). */
+    public interface TextStyler { /* add methods later as needed */ }
+
+    /** Placeholder for a text converter (e.g., markup → TextElements). */
+    public interface TextConverter { /* add methods later as needed */ }
+
+    /** Get the text facade (must be registered during bootstrap). */
+    public static TextFacade text() {
+        return as(TextFacade.class);
+    }
+
+    // ---- Static convenience routing to TextFacade ----
+
+    // Fonts
+    public static FontWrapper registerFontBitmap(String key, BitmapSet set, int spacingPx) {
+        return text().registerFontBitmap(key, set, spacingPx);
+    }
+    public static FontWrapper registerFontVector(String key, VectorSet set) {
+        return text().registerFontVector(key, set);
+    }
+    public static FontWrapper getFont(String key)            { return text().getFont(key); }
+    public static FontWrapper getFontOrDefault(String key)   { return text().getFontOrDefault(key); }
+    public static FontWrapper defaultFont()                  { return text().defaultFont(); }
+    public static FontWrapper fallbackFont()                 { return text().fallbackFont(); }
+    public static void setDefaultFontKey(String key)         { text().setDefaultFontKey(key); }
+    public static void setFallbackFontKey(String key)        { text().setFallbackFontKey(key); }
+
+    // Measurement
+    public static TextMetrics measureText(String text, String fontKey, int pxSize) {
+        return text().measureText(text, fontKey, pxSize);
+    }
+
+    // Stylers
+    public static void registerTextStyler(String key, TextStyler styler) {
+        text().registerTextStyler(key, styler);
+    }
+    public static TextStyler getTextStyler(String key) {
+        return text().getTextStyler(key);
+    }
+
+    // Converters
+    public static void registerTextConverter(String key, TextConverter converter) {
+        text().registerTextConverter(key, converter);
+    }
+    public static TextConverter getTextConverter(String key) {
+        return text().getTextConverter(key);
     }
 
     // Convenience aliases to avoid long names at call sites:

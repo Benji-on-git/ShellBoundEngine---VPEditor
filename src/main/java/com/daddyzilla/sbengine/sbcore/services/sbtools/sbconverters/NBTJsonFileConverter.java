@@ -5,10 +5,10 @@ import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbjsondata.SBJsonObj
 import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.nbttagslogic.CompoundTagLogic;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbjsonlogic.SBJsonObjectLogic;
 import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.NBTTagInterface;
-import com.daddyzilla.sbengine.sbcore.services.sbtools.sbdeserializers.json.SBJsonParser;
-import com.daddyzilla.sbengine.sbcore.services.sbtools.sbdeserializers.nbt.NBTJsonConverter;
-import com.daddyzilla.sbengine.sbcore.services.sbtools.sbdeserializers.nbt.NBTReader;
-import com.daddyzilla.sbengine.sbcore.services.sbtools.sbdeserializers.nbt.NBTWriter;
+import com.daddyzilla.sbengine.sbcore.services.sbtools.deserializers.json.SBJsonParser;
+import com.daddyzilla.sbengine.sbcore.services.sbtools.deserializers.nbt.NBTJsonConverter;
+import com.daddyzilla.sbengine.sbcore.services.sbtools.deserializers.nbt.NBTReader;
+import com.daddyzilla.sbengine.sbcore.services.sbtools.deserializers.nbt.NBTWriter;
 
 import java.io.*;
 import java.nio.file.Files;

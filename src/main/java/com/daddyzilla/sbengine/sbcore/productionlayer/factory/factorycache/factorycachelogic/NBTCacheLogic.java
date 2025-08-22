@@ -9,9 +9,9 @@ import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbjsondata.SBJsonObj
 import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factorycache.factorycachedata.NBTCacheData;
 import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.NBTTagInterface;
 import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.PersistentInterface;
-import com.daddyzilla.sbengine.sbcore.services.sbtools.sbdeserializers.json.SBJsonParser;
-import com.daddyzilla.sbengine.sbcore.services.sbtools.sbdeserializers.json.SBJsonTokenizer;
-import com.daddyzilla.sbengine.sbcore.services.sbtools.sbdeserializers.nbt.NBTJsonConverter;
+import com.daddyzilla.sbengine.sbcore.services.sbtools.deserializers.json.SBJsonParser;
+import com.daddyzilla.sbengine.sbcore.services.sbtools.deserializers.json.SBJsonTokenizer;
+import com.daddyzilla.sbengine.sbcore.services.sbtools.deserializers.nbt.NBTJsonConverter;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.cachelogic.PersistentCacheLogic;
 
 import java.io.*;
