@@ -1,4 +1,65 @@
-// File: sbcore/bootstrap/initializers/RendMigrate.java
+/**
+ * ============================================================
+ *  SBEngine – RendMigrate
+ * ============================================================
+ *  Layer: Bootstrap / Initializers
+ *
+ *  Purpose
+ *  -------
+ *  Transitional initializer that exposes rendering helpers through
+ *  the {@link RendererInterface}. Provides a migration path away
+ *  from legacy graphics classes by binding all draw calls to the
+ *  interface contract instead of concrete implementations.
+ *
+ *  What it does
+ *  ------------
+ *  Invoking {@code RendMigrate.install(accessManager)} will:
+ *    1) Register renderer-interface draw methods on the
+ *       {@link AccessManager} bus:
+ *         • {@code "ri.drawText"}  – draw text into an {@link SBRawImage}
+ *         • {@code "ri.fillRect"}  – fill a rectangle into an {@link SBRawImage}
+ *         • {@code "ri.drawImage"} – draw an {@link SBRawImage} into another
+ *    2) Resolve the active {@link RendererInterface} via
+ *       {@code SBAccess.invoke("ui.renderer.get")}.
+ *    3) Expose optional short aliases:
+ *         • {@code "renderI.text"}, {@code "renderI.fill"}, {@code "renderI.image"}
+ *
+ *  When to call
+ *  ------------
+ *  Call once during engine boot, **after**
+ *  {@link AccessManager#initialize(...)} and after a
+ *  {@link RendererInterface} has been registered:
+ *
+ *    AccessManager.initialize(...);
+ *    RendMigrate.install(accessManager);
+ *
+ *  Arguments
+ *  ---------
+ *  • {@code am}: an initialized {@link AccessManager} instance.
+ *
+ *  Thread-safety
+ *  -------------
+ *  Uses double-checked locking on the class object to ensure
+ *  one-time initialization. Safe to invoke from bootstrap threads.
+ *
+ *  Error handling
+ *  --------------
+ *  • Each registered method validates argument counts and throws
+ *    {@link IllegalArgumentException} if undersupplied.
+ *  • Type mismatches (wrong argument types) will throw
+ *    {@link ClassCastException}.
+ *  • If no {@link RendererInterface} is available from
+ *    {@code SBAccess.invoke("ui.renderer.get")}, calls become no-ops.
+ *
+ *  Rationale
+ *  ---------
+ *  Provides an interface-driven bridge for rendering operations,
+ *  allowing the engine to migrate off legacy draw APIs while
+ *  still supporting dynamic-bus scripting and plugins during
+ *  the transition period.
+ * ============================================================
+ */
+
 package com.daddyzilla.sbengine.sbcore.bootstrap.Initializers;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.AccessManager;

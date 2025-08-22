@@ -1,3 +1,57 @@
+/**
+ * ===============================================================
+ *  SBEngine - ByteTagLogic
+ * ===============================================================
+ *  Layer: Component (Logic) — NBT
+ *
+ *  Purpose
+ *  -------
+ *  • Logic-layer wrapper around {@link com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.nbttagsdata.ByteTagData}.
+ *  • Implements {@link com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.NBTTagInterface}
+ *    for NBT compliance and {@link com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver}
+ *    for dynamic invocation.
+ *
+ *  Responsibilities
+ *  ---------------
+ *  • Manage a named single-byte value (get/set name and value).
+ *  • Identify its NBT kind via {@link com.daddyzilla.sbengine.sbcore.services.sbtools.sbtype.TagType#BYTE}.
+ *  • Provide JSON bridging:
+ *      - {@link #toJson()} → {@link com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbjsondata.SBJsonObjectData}
+ *      - {@link #fromJson(com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbjsondata.SBJsonObjectData)} → ByteTagLogic
+ *  • Expose a dynamic API surface via {@link #getAvailableMethods()} and {@link #invoke(String, java.util.Map)}.
+ *
+ *  Usage
+ *  -----
+ *  <pre>{@code
+ *  ByteTagData data = new ByteTagData((byte) 7);
+ *  data.setName("health");
+ *  ByteTagLogic tag = new ByteTagLogic(data);
+ *
+ *  byte v = tag.getValue();          // 7
+ *  tag.setValue((byte) 10);          // mutate
+ *
+ *  // JSON round-trip
+ *  SBJsonObjectData json = tag.toJson();
+ *  ByteTagLogic copy = ByteTagLogic.fromJson(json);
+ *
+ *  // Dynamic invocation (via SBMethodResolver)
+ *  Object result = tag.invoke("getValue", Map.of()); // returns Byte
+ *  }</pre>
+ *
+ *  Notes
+ *  -----
+ *  • JSON representation uses a simple object with fields: "type", "name", "value".
+ *  • {@code invoke("setValue", ...)} accepts numeric inputs; non-numeric throws {@link IllegalArgumentException}.
+ *  • This class is logic-only; raw storage lives in {@link ByteTagData}.
+ *
+ *  Part of
+ *  -------
+ *  • NBT tag logic family (byte, short, int, long, byte-array, etc.).
+ *  • Works with SBEngine caches and AccessManager through the bridge layer.
+ * ===============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.nbttagslogic;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver;

@@ -1,3 +1,28 @@
+/**
+ * ===============================================================
+ *  SBEngine - SBBlockPosTypeLogic
+ * ===============================================================
+ *  Layer: Component (Logic) — SBType
+ *
+ *  Purpose
+ *  -------
+ *  Logic wrapper for SBBlockPosTypeData providing:
+ *   • Serialization/deserialization to streams
+ *   • Parsing from strings, arrays, and raw objects
+ *   • JSON conversion to/from SBJsonElementLogic (object form)
+ *   • Dynamic method resolution through SBMethodResolver
+ *
+ *  Responsibilities
+ *  ----------------
+ *  • Define "block_pos" as a registered SBType (x, y, z integers)
+ *  • Read/write block position values via DataInputStream/DataOutputStream
+ *  • Parse block position data from common input formats
+ *  • Convert SBBlockPosTypeData to/from structured JSON objects
+ *  • Expose reflective/dynamic access via SBMethodResolver
+ * ===============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbtypelogic;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver;

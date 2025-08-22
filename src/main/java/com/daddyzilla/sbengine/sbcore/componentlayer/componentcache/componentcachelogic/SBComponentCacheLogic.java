@@ -1,3 +1,47 @@
+/**
+ * ============================================================
+ *  SBEngine - SBComponentCacheLogic<T>
+ * ------------------------------------------------------------
+ *  Layer: Component (logic wrapper)
+ *
+ *  Purpose:
+ *   • Wraps {@link SBComponentCacheData} and exposes its
+ *     {@link PersistentCacheLogic} functionality in a safe,
+ *     plugin-facing way.
+ *   • Adds dynamic invocation support via {@link SBMethodResolver}.
+ *
+ *  Responsibilities:
+ *   • Resolve and manage cached objects by key.
+ *   • Provide fallbacks like {@link #resolveOrCreate(String)}.
+ *   • Convert from JSON via {@link #resolveFromJson}.
+ *   • Expose cache contents ({@link #getAllKeys()}, {@link #contains}).
+ *   • Handle mutation ({@link #remove}, {@link #clear}).
+ *   • Surface the raw {@link PersistentInterface} when needed.
+ *
+ *  Type Parameters:
+ *   • <T> The type of object handled by this cache
+ *         (e.g., SBConfigLogic, SBJsonObjectLogic, SBTypeInterface, NBTTagInterface).
+ *
+ *  Bridge Role:
+ *   • Constructed with a {@link SBComponentCacheData} instance.
+ *   • Registered through {@link com.daddyzilla.sbengine.sbcore.bridgelayer.BridgeCacheLogic}.
+ *   • Auto-wired into {@link com.daddyzilla.sbengine.sbcore.accesspoint.AccessManager}
+ *     for global access and typed slots.
+ *
+ *  Method Resolver Integration:
+ *   • Implements {@link SBMethodResolver}, making its core operations
+ *     dynamically invocable by name (resolve, resolveOrCreate, etc.).
+ *   • Enables plugin developers to call cache methods dynamically without
+ *     static type knowledge.
+ *
+ *  Notes:
+ *   • This class represents the "logic" side of the cache in the
+ *     data/logic separation pattern. Raw storage is in
+ *     {@link SBComponentCacheData}.
+ *   • Exception safety: null keys are gracefully handled by resolve/contains.
+ * ============================================================
+ */
+
 package com.daddyzilla.sbengine.sbcore.componentlayer.componentcache.componentcachelogic;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver;

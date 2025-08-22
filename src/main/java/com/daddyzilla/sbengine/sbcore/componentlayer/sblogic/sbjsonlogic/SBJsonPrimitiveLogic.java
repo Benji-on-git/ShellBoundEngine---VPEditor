@@ -1,3 +1,27 @@
+/**
+ * ===============================================================
+ *  SBEngine - SBJsonPrimitiveLogic
+ * ===============================================================
+ *  Layer: Component (Logic) — SBJson
+ *
+ *  Purpose
+ *  -------
+ *  Logic wrapper for SBJsonPrimitiveData providing safe handling
+ *  and conversion of primitive JSON values (string, number, 
+ *  boolean, null).
+ *
+ *  Responsibilities
+ *  ----------------
+ *  • Wrap raw primitive values and allow safe mutation
+ *  • Identify primitive type (number, boolean, string, null)
+ *  • Provide typed accessors (int, long, double, boolean, string)
+ *  • Handle safe parsing with error handling
+ *  • Serialize primitives with proper escaping and JSON compliance
+ *  • Expose methods dynamically via SBMethodResolver
+ * ===============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbjsonlogic;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver;

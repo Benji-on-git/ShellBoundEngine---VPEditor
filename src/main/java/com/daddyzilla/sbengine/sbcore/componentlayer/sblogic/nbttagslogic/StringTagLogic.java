@@ -1,3 +1,63 @@
+/**
+ * ===============================================================
+ *  SBEngine - StringTagLogic
+ * ===============================================================
+ *  Layer: Component (Logic) — NBT
+ *
+ *  Purpose
+ *  -------
+ *  • Logic-layer wrapper around {@link com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.nbttagsdata.StringTagData}.
+ *  • Implements {@link com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.NBTTagInterface}
+ *    for NBT compliance and {@link com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver}
+ *    for dynamic method resolution.
+ *
+ *  Responsibilities
+ *  ----------------
+ *  • Encapsulates a single named {@code String} primitive tag.
+ *  • Provides getters/setters for the raw value and metadata:
+ *      - {@link #getValue()}
+ *      - {@link #setValue(String)}
+ *      - {@link #getName()}
+ *      - {@link #setName(String)}
+ *  • Converts to JSON for persistence:
+ *      - {@link #toJson()} → serialize into object with "type", "name", "value".
+ *  • Exposes reflective API surface for dynamic AccessManager or scripting:
+ *      - {@link #getAvailableMethods()}
+ *      - {@link #invoke(String, java.util.Map)}.
+ *
+ *  JSON Format
+ *  -----------
+ *  {
+ *    "type": "string",
+ *    "name": "<string>",
+ *    "value": "<string>"
+ *  }
+ *
+ *  Usage
+ *  -----
+ *  <pre>{@code
+ *  StringTagData raw = new StringTagData("nickname", "Evolve");
+ *  StringTagLogic tag = new StringTagLogic(raw);
+ *
+ *  String value = tag.getValue();   // "Evolve"
+ *  SBJsonElementData json = tag.toJson();
+ *  }</pre>
+ *
+ *  Notes
+ *  -----
+ *  • {@code setValue()} enforces string-only input.
+ *  • Unlike numeric tags, this stores arbitrary text (UTF-8 safe).
+ *  • Forms part of the NBT primitive family: Byte, Short, Int, Long, Float,
+ *    Double, String.
+ *
+ *  Part of
+ *  -------
+ *  • NBT tag logic family (primitives, arrays, compound, list).
+ *  • Used in serialization, dynamic adapters, and caching subsystems in SBEngine.
+ * ===============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.nbttagslogic;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver;

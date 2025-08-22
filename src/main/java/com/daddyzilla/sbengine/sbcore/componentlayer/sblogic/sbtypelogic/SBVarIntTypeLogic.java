@@ -1,3 +1,48 @@
+/**
+ * ===============================================================
+ *  SBEngine - SBVarIntTypeLogic
+ * ===============================================================
+ *  Layer: Component (Logic) — SBType
+ *
+ *  Purpose
+ *  -------
+ *  Implements the "VarInt" type used for compact integer encoding:
+ *   • Binary I/O using 7-bit continuation (LEB128-style) varint
+ *   • Parsing from generic inputs (String/Number → Integer)
+ *   • JSON bridge via SBJson* wrappers (string form)
+ *   • Reflection-style invocation via SBMethodResolver
+ *
+ *  Responsibilities
+ *  ----------------
+ *  • Define type name: "VarInt"
+ *  • Encode/decode integers using VarIntUtils (7 data bits per byte, MSB=continue)
+ *  • Convert between Integer ↔ JSON/string ↔ binary
+ *
+ *  Binary Encoding (VarIntUtils)
+ *  -----------------------------
+ *  - Each byte carries 7 value bits; the high bit (0x80) indicates continuation.
+ *  - Writes least-significant 7 bits first, then shifts, repeating while non-zero.
+ *  - Read stops when a byte with MSB=0 is encountered.
+ *  Limits: up to 5 bytes for 32-bit values; throws if more than 5 bytes are read.
+ *
+ *  JSON Form
+ *  ---------
+ *  Plain JSON string of the decimal integer, e.g. "12345" or "-7".
+ *
+ *  Parsing
+ *  -------
+ *  • Accepts Number or String (Integer.parseInt on toString()).
+ *  • Throws IllegalArgumentException for invalid inputs.
+ *
+ *  Notes
+ *  -----
+ *  • Encoding matches common VarInt/LEB128 patterns (7-bit groups).
+ *  • Negative values encode using two’s-complement representation.
+ *  • Keep binary and JSON forms consistent across platforms.
+ * ===============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbtypelogic;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver;

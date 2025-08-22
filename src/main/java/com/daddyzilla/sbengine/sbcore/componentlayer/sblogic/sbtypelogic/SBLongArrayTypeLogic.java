@@ -1,3 +1,29 @@
+/**
+ * ===============================================================
+ *  SBEngine - SBLongArrayTypeLogic
+ * ===============================================================
+ *  Layer: Component (Logic) — SBType
+ *
+ *  Purpose
+ *  -------
+ *  Provides logic for SBEngine's "long_array" type:
+ *   • Encapsulates handling of primitive long[] arrays
+ *   • Supports serialization to/from binary streams
+ *   • Parses from Java inputs (long[], CSV String)
+ *   • Converts to/from SBJson representation
+ *   • Exposes reflection-style runtime methods
+ *
+ *  Responsibilities
+ *  ----------------
+ *  • Define "long_array" as a registered SBType
+ *  • Manage serialization/deserialization via DataInput/Output
+ *  • Parse generic inputs into SBLongArray
+ *  • Bridge JSON <-> SBLongArray
+ *  • Provide dynamic resolution with SBMethodResolver ("length", etc.)
+ * ===============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbtypelogic;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver;

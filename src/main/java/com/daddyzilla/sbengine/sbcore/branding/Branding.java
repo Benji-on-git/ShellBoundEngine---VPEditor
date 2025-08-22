@@ -1,3 +1,59 @@
+/**
+ * ============================================================
+ *  SBEngine – Branding
+ * ============================================================
+ *  Layer: Branding / Constants
+ *
+ *  Purpose
+ *  -------
+ *  Centralizes product identity, naming conventions, file
+ *  extensions, and on-disk serialization headers for SBEngine
+ *  and its modules. Ensures all modules, dialogs, and serializers
+ *  present a consistent brand surface to end users.
+ *
+ *  What it defines
+ *  ---------------
+ *  • Product Names
+ *      - {@code ENGINE_NAME}  → "ShellBound Engine"
+ *      - {@code MODULE_NAME}  → "Evolve Lab" (viewport/editor module)
+ *      - {@code POWERED_BY}   → "powered by ShellBound Engine"
+ *      - {@code FULL_TITLE}   → "Evolve Lab — powered by ShellBound Engine"
+ *
+ *  • Project File Format
+ *      - {@code PROJECT_EXT}      → ".sbc"
+ *      - {@code PROJECT_NAME}     → "ShellBound Project"
+ *      - {@code FILE_DIALOG_DESC} → ShellBound Project (*.sbc)
+ *
+ *  • On-disk Header
+ *      - {@code MAGIC}           → {'S','B','C', 0x00}
+ *      - {@code VERSION_MAJOR}   → 1
+ *      - {@code VERSION_MINOR}   → 0
+ *      Used as a magic + version preamble for serialized .sbc files.
+ *
+ *  Utility helpers
+ *  ---------------
+ *  • {@link #ensureProjectExtension(String)}  
+ *    Ensures filenames end with the {@code .sbc} extension.
+ *
+ *  • {@link #hasProjectExtension(String)}  
+ *    Quick boolean check for {@code .sbc} suffix.
+ *
+ *  When to use
+ *  -----------
+ *  Use this class wherever product names, titles, project
+ *  extensions, or file headers are required. Keeps all branding
+ *  strings consistent across UI, serialization, and module code.
+ *
+ *  Rationale
+ *  ---------
+ *  Provides a single authoritative source of truth for branding
+ *  and file format identifiers. Prevents duplication and drift
+ *  between modules, simplifies versioning, and makes it easier
+ *  to evolve product identity in the future.
+ * ============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.branding;
 
 import java.util.Locale;

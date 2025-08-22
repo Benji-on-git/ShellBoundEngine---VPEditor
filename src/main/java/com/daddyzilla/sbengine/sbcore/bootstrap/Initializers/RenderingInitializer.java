@@ -1,3 +1,82 @@
+/**
+ * ============================================================
+ *  SBEngine – RenderingInitializer
+ * ============================================================
+ *  Layer: Bootstrap / Initializers
+ *
+ *  Purpose
+ *  -------
+ *  Wires up SBEngine’s core rendering pipeline, text system,
+ *  and 2D graphics helpers into the {@link AccessManager}.
+ *  Provides factories, registries, and dynamic-bus methods
+ *  for rendering rigs, canvases, text drawing, and g2d utilities.
+ *
+ *  What it does
+ *  ------------
+ *  Invoking {@code RenderingInitializer.init()} will:
+ *    1) Register key registries:
+ *         • {@link RenderRegistry} – compositor rigs & rendering factories
+ *         • {@link ImageRegistry}  – image factories & graphics shims
+ *         • {@link HelperRegistry} – shared helpers exposed via SBAccess
+ *
+ *    2) Install rendering methods on the AccessManager bus:
+ *         • {@code "render.rig"}      → create a compositor rig from a surface
+ *         • {@code "render.frame"}    → render a full frame & present it
+ *         • {@code "scene.render"}    → duck-typed scene rendering shim
+ *
+ *    3) Install text rendering helpers:
+ *         • {@code "text.draw"} / {@code "text.measure"}
+ *         • Rich text: {@code "text.drawInRect"}, {@code "text.drawWrapped"}
+ *         • Text config: pixel size, spacing, line spacing, bitmap set
+ *         • Alignment mapping for HAlign / VAlign
+ *
+ *    4) Install graphics2D helpers:
+ *         • {@code "g2d.setColor"} / {@code "g2d.fillRect"}
+ *
+ *    5) Register aliases:
+ *         • Canonical: {@code "render.createRig"}, {@code "render.draw"}
+ *         • Shortcuts: {@code "draw"}, {@code "frame"}, {@code "present"}
+ *         • Intent-based: {@code "tool.color"}, {@code "tool.fillRect"}
+ *         • Ultra-short: {@code "color"}, {@code "fill"}
+ *         • Friendly synonyms: {@code "ToolColor"}, {@code "BrushColor"}, etc.
+ *
+ *  When to call
+ *  ------------
+ *  Call once during engine boot, **after**
+ *  {@link AccessManager#initialize(...)} has completed:
+ *
+ *    AccessManager.initialize(...);
+ *    RenderingInitializer.init();
+ *
+ *  Arguments
+ *  ---------
+ *  • None (uses {@code AccessManager.getInstance()} internally).
+ *
+ *  Thread-safety
+ *  -------------
+ *  Uses double-checked locking on the class object to guarantee
+ *  one-time initialization across threads. Safe for multi-threaded
+ *  bootstrap contexts.
+ *
+ *  Error handling
+ *  --------------
+ *  • All registered methods validate their argument counts and
+ *    throw {@link IllegalArgumentException} when undersupplied.
+ *  • Type mismatches (e.g. passing wrong object types) will throw
+ *    {@link ClassCastException}.
+ *  • Scene rendering uses reflective fallbacks and swallows errors
+ *    to keep the pipeline resilient.
+ *
+ *  Rationale
+ *  ---------
+ *  Centralizes all rendering-related bootstrap wiring in one place,
+ *  making the AccessManager the single source of truth for drawing,
+ *  text, and pipeline control. Keeps higher-level systems decoupled
+ *  from implementation details of rendering subsystems.
+ * ============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.bootstrap.Initializers;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.AccessManager;

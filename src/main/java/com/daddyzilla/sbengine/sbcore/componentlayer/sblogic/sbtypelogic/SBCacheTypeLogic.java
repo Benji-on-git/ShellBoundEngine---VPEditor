@@ -1,3 +1,28 @@
+/**
+ * ===============================================================
+ *  SBEngine - SBCacheTypeLogic
+ * ===============================================================
+ *  Layer: Component (Logic) — SBType + Persistent
+ *
+ *  Purpose
+ *  -------
+ *  Provides logic for SBEngine's internal type cache system:
+ *   • Caches mappings of SBTypeInterface instances by name and class
+ *   • Supports optional persistence to file (load/save stubs included)
+ *   • Integrates with SBType system for serialization and parsing
+ *   • Exposes dynamic method resolution through SBMethodResolver
+ *
+ *  Responsibilities
+ *  ----------------
+ *  • Define "cache" as a registered SBType
+ *  • Manage name → type and class → type lookup maps
+ *  • Provide helpers for caching and retrieval
+ *  • Support optional persistence hooks (File-backed cache)
+ *  • Allow reflective/dynamic access to cache operations
+ * ===============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbtypelogic;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver;

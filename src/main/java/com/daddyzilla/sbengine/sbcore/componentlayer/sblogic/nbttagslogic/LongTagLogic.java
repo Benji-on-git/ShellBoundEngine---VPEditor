@@ -1,3 +1,62 @@
+/**
+ * ===============================================================
+ *  SBEngine - LongTagLogic
+ * ===============================================================
+ *  Layer: Component (Logic) — NBT
+ *
+ *  Purpose
+ *  -------
+ *  • Logic-layer wrapper around {@link com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.nbttagsdata.LongTagData}.
+ *  • Implements {@link com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.NBTTagInterface}
+ *    for NBT compliance and {@link com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver}
+ *    for dynamic method resolution.
+ *
+ *  Responsibilities
+ *  ----------------
+ *  • Encapsulates a single named {@code long} primitive tag.
+ *  • Provides getters/setters for the raw value and metadata:
+ *      - {@link #getValue()}
+ *      - {@link #setValue(long)}
+ *      - {@link #getName()}
+ *      - {@link #setName(String)}
+ *  • Converts to JSON for persistence:
+ *      - {@link #toJson()} → serialize into object with "type", "name", "value".
+ *  • Exposes reflective API surface for dynamic AccessManager or scripting:
+ *      - {@link #getAvailableMethods()}
+ *      - {@link #invoke(String, java.util.Map)}.
+ *
+ *  JSON Format
+ *  -----------
+ *  {
+ *    "type": "long",
+ *    "name": "<string>",
+ *    "value": "<long>"
+ *  }
+ *
+ *  Usage
+ *  -----
+ *  <pre>{@code
+ *  LongTagData raw = new LongTagData("health", 42L);
+ *  LongTagLogic tag = new LongTagLogic(raw);
+ *
+ *  long value = tag.getValue();   // 42
+ *  SBJsonElementData json = tag.toJson();
+ *  }</pre>
+ *
+ *  Notes
+ *  -----
+ *  • {@code setValue()} enforces numeric input (either {@code long} or any {@link Number}).
+ *  • This tag represents a primitive single value, not an array or compound.
+ *  • Forms part of the NBT primitive family: Byte, Short, Int, Long, Float, Double, String.
+ *
+ *  Part of
+ *  -------
+ *  • NBT tag logic family (primitives, arrays, compound, list).
+ *  • Used in serialization, dynamic adapters, and caching subsystems in SBEngine.
+ * ===============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.nbttagslogic;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver;

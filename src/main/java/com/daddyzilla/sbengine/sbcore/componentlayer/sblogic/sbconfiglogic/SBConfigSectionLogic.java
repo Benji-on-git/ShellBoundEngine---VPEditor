@@ -1,3 +1,28 @@
+/**
+ * ===============================================================
+ *  SBEngine - SBConfigSectionLogic
+ * ===============================================================
+ *  Layer: Component (Logic) — SBConfig
+ *
+ *  Purpose
+ *  -------
+ *  Provides a logic wrapper around SBConfigSectionData via 
+ *  SBJsonObjectLogic. Enables structured navigation of 
+ *  configuration subsections and safe retrieval of typed values.
+ *
+ *  Responsibilities
+ *  ----------------
+ *  • Wrap SBJsonObjectLogic for section-level operations
+ *  • Check presence of keys and enumerate keys
+ *  • Retrieve typed values (string, int, long, double, boolean)
+ *  • Retrieve lists of strings
+ *  • Traverse nested config sections
+ *  • Set/update keys with primitive values or nested sections
+ *  • Provide raw SBJsonObjectLogic access when needed
+ * ===============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbconfiglogic;
 
 import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbconfigdata.SBConfigSectionData;

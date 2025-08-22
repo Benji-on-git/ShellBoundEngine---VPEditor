@@ -1,4 +1,21 @@
-// File: sbcore/bridgelayer/AccessManager.java
+/**===============================================================
+ * 
+ *                   SBEngine - AccessManager
+ * 
+ * ----------------------------------------------------------------
+ * Central, mutable runtime registry used by SBAccess.
+ * Holds:
+ *  - Dynamic method bus (use/call/invoke + aliases)
+ *  - Typed facades
+ *  - Domain:name services & factories
+ *  - Engine factories, facades, caches (NBT/JSON/SBType/Config)
+ *
+ * Singleton lifecycle:
+ *  - setInstance(new AccessManager()) OR init()
+ *  - getInstance() throws if not initialized
+ * 
+ * ================================================================
+ */
 package com.daddyzilla.sbengine.sbcore.bridgelayer;
 
 import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbjsonlogic.SBJsonElementLogic;
@@ -26,20 +43,6 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 
-/**
- * AccessManager
- * ----------------------------------------------------------------
- * Central, mutable runtime registry used by SBAccess.
- * Holds:
- *  - Dynamic method bus (use/call/invoke + aliases)
- *  - Typed facades
- *  - Domain:name services & factories
- *  - Engine factories, facades, caches (NBT/JSON/SBType/Config)
- *
- * Singleton lifecycle:
- *  - setInstance(new AccessManager()) OR init()
- *  - getInstance() throws if not initialized
- */
 public class AccessManager {
 
     // =====================================================================

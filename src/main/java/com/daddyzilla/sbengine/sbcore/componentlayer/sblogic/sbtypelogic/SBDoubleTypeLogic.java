@@ -1,3 +1,28 @@
+/**
+ * ===============================================================
+ *  SBEngine - SBDoubleTypeLogic
+ * ===============================================================
+ *  Layer: Component (Logic) — SBType
+ *
+ *  Purpose
+ *  -------
+ *  Provides logic for SBEngine's "double" type:
+ *   • Handles serialization to/from streams
+ *   • Parses from various Java inputs (String, Number, Double)
+ *   • Converts to/from SBJson representations
+ *   • Supports dynamic method resolution (SBMethodResolver)
+ *
+ *  Responsibilities
+ *  ----------------
+ *  • Define "double" as a registered SBType
+ *  • Serialize/deserialize values via DataInputStream/DataOutputStream
+ *  • Parse input objects safely into SBDoubleTypeData
+ *  • Bridge JSON <-> SBDoubleTypeData
+ *  • Expose methods dynamically for runtime resolution
+ * ===============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbtypelogic;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver;

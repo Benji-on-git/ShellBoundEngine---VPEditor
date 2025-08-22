@@ -1,72 +1,70 @@
+/**
+ * ============================================================
+ *  SBEngine - SBJsonPrimitiveData
+ * ------------------------------------------------------------
+ *  Layer: Component (Data) — JSON Model
+ *
+ *  Purpose:
+ *   • Data-only holder for a JSON primitive value represented as
+ *     a single canonical String (including numbers, booleans, "null").
+ *
+ *  Design:
+ *   • Stores the primitive as String; no parsing or validation here.
+ *   • Logic layer (e.g., SBJsonPrimitiveLogic) performs type checks
+ *     and conversions (isNumber, getAsInt/Long/Double/Boolean, etc.).
+ *
+ *  Notes:
+ *   • Null constructor input is stored as the literal "null".
+ *   • Overrides {@link #isPrimitive()} to identify node kind.
+ *   • {@link #getAsString()} returns the raw stored String.
+ * ============================================================
+ */
+
 package com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbjsondata;
 
-/**
- * Data-only class representing a JSON primitive stored as a string.
- */
 public class SBJsonPrimitiveData extends SBJsonElementData {
 
+    /** Canonical string form of the primitive (number/boolean/string/"null"). */
     private String value;
 
-    // === Primary String constructor ===
+    // ---- Constructors ----
+
     public SBJsonPrimitiveData(String value) {
-        this.value = sanitize(value);
+        this.value = (value == null) ? "null" : value;
     }
 
-    // === Overloaded constructors for all primitive types ===
+    public SBJsonPrimitiveData(int value)       { this(String.valueOf(value)); }
+    public SBJsonPrimitiveData(long value)      { this(String.valueOf(value)); }
+    public SBJsonPrimitiveData(double value)    { this(String.valueOf(value)); }
+    public SBJsonPrimitiveData(boolean value)   { this(String.valueOf(value)); }
+    public SBJsonPrimitiveData(byte value)      { this(String.valueOf(value)); }
 
-    public SBJsonPrimitiveData(Number number) {
-        this.value = sanitize(number);
-    }
+    // ---- Accessors ----
 
-    public SBJsonPrimitiveData(Boolean bool) {
-        this.value = sanitize(bool);
-    }
-
-    public SBJsonPrimitiveData(Character c) {
-        this.value = sanitize(c);
-    }
-
-    public SBJsonPrimitiveData(byte b) {
-        this.value = String.valueOf(b);
-    }
-
-    public SBJsonPrimitiveData(int i) {
-        this.value = String.valueOf(i);
-    }
-
-    public SBJsonPrimitiveData(long l) {
-        this.value = String.valueOf(l);
-    }
-
-    public SBJsonPrimitiveData(float f) {
-        this.value = String.valueOf(f);
-    }
-
-    public SBJsonPrimitiveData(double d) {
-        this.value = String.valueOf(d);
-    }
-
-    public SBJsonPrimitiveData(boolean b) {
-        this.value = String.valueOf(b);
-    }
-
-    public SBJsonPrimitiveData(char c) {
-        this.value = String.valueOf(c);
-    }
-
-    // === Accessors ===
-
+    /** @return the raw canonical String value (may be "null"). */
     public String getValue() {
         return value;
     }
 
+    /** Sets the raw canonical String value (null becomes "null"). */
     public void setValue(String value) {
-        this.value = sanitize(value);
+        this.value = (value == null) ? "null" : value;
     }
 
-    // === Internal null-safety helpers ===
+    // ---- SBJsonElementData overrides ----
 
-    private String sanitize(Object obj) {
-        return (obj == null) ? "null" : String.valueOf(obj);
+    @Override
+    public boolean isPrimitive() {
+        return true;
     }
+
+    /** For primitives, the string form is the stored value. */
+    @Override
+    public String getAsString() {
+        return getValue();
+    }
+
+    // Intentionally do NOT override numeric/boolean getters here.
+    // Parsing and type checks are handled by SBJsonPrimitiveLogic,
+    // which aligns with your existing design.
 }

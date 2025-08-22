@@ -1,3 +1,40 @@
+/**
+ * ===============================================================
+ * ByteArrayTagLogic
+ * ===============================================================
+ *
+ * Purpose:
+ *   - Provides the logic-layer wrapper for {@link ByteArrayTagData}.
+ *   - Implements NBT operations for the Byte Array tag type.
+ *   - Bridges raw data with higher-level features like JSON serialization
+ *     and dynamic method invocation.
+ *
+ * Responsibilities:
+ *   - Stores and manipulates a byte[] value with an associated name.
+ *   - Supports serialization to and from SBEngine’s custom JSON system.
+ *   - Exposes methods dynamically via {@link SBMethodResolver}.
+ *   - Identifies itself with the NBT type id {@link TagType#BYTE_ARRAY}.
+ *
+ * Usage:
+ *   - Construct directly with a {@link ByteArrayTagData} or primitive values.
+ *   - Call {@link #toJson()} / {@link #toJsonString()} to serialize.
+ *   - Rebuild via {@link #fromJson(SBJsonObjectData)}.
+ *   - Use {@link #invoke(String, Map)} for dynamic access through AccessManager.
+ *
+ * Typical Flow:
+ *   1. Create: new ByteArrayTagLogic(new ByteArrayTagData("myBytes", data));
+ *   2. Serialize: String json = logic.toJsonString();
+ *   3. Deserialize: ByteArrayTagLogic logic = ByteArrayTagLogic.fromJson(jsonNode);
+ *   4. Access: byte[] bytes = logic.getValue();
+ *
+ * Part of:
+ *   - NBT tag logic system (com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.nbttagslogic).
+ *   - Used by SBEngine’s caching, AccessManager, and dynamic adapters.
+ *
+ * ===============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.nbttagslogic;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver;
@@ -10,45 +47,74 @@ import com.daddyzilla.sbengine.sbcore.services.sbtools.sbtype.TagType;
 import java.util.*;
 
 /**
- * Logic wrapper for ByteArrayTagData providing NBT operations.
+ * Logic wrapper for {@link ByteArrayTagData} providing NBT operations,
+ * JSON serialization/deserialization, and dynamic method resolution.
  */
 public class ByteArrayTagLogic implements NBTTagInterface, SBMethodResolver, SBJsonSerializableLogic {
 
     private final ByteArrayTagData data;
 
+    /**
+     * Construct a new logic wrapper around the given data.
+     * @param data backing byte array tag data
+     */
     public ByteArrayTagLogic(ByteArrayTagData data) {
         this.data = data;
     }
 
+    /**
+     * @return the NBT type ID for this tag (byte array)
+     */
     @Override
     public byte getTypeId() {
         return TagType.BYTE_ARRAY.getId();
     }
 
+    /**
+     * @return the name of this tag
+     */
     @Override
     public String getName() {
         return data.getName();
     }
 
+    /**
+     * Set the name of this tag.
+     * @param name new name
+     */
     @Override
     public void setName(String name) {
         data.setName(name);
     }
 
+    /**
+     * @return the underlying byte[] value
+     */
     public byte[] getValue() {
         return data.getValue();
     }
 
+    /**
+     * Replace the underlying byte[] value.
+     * @param value new value
+     */
     public void setValue(byte[] value) {
         data.setValue(value);
     }
 
+    /**
+     * @return the raw {@link ByteArrayTagData} backing this logic
+     */
     public ByteArrayTagData getRawData() {
         return data;
     }
 
     // === JSON Serialization ===
 
+    /**
+     * Convert this tag to a JSON object representation.
+     * @return JSON logic object with name, type, and value
+     */
     @Override
     public SBJsonObjectLogic toJson() {
         SBJsonObjectLogic obj = new SBJsonObjectLogic();
@@ -64,11 +130,19 @@ public class ByteArrayTagLogic implements NBTTagInterface, SBMethodResolver, SBJ
         return obj;
     }
 
+    /**
+     * @return compact JSON string form of this tag
+     */
     @Override
     public String toJsonString() {
         return toJson().toJsonString();
     }
 
+    /**
+     * Rebuild a {@link ByteArrayTagLogic} from a JSON object node.
+     * @param obj JSON object containing name and value fields
+     * @return new logic instance
+     */
     public static ByteArrayTagLogic fromJson(SBJsonObjectData obj) {
         SBJsonObjectLogic logic = new SBJsonObjectLogic(obj);
 
@@ -90,11 +164,20 @@ public class ByteArrayTagLogic implements NBTTagInterface, SBMethodResolver, SBJ
 
     // === SBMethodResolver Implementation ===
 
+    /**
+     * @return set of all method names exposed for dynamic invocation
+     */
     @Override
     public Set<String> getAvailableMethods() {
         return Set.of("getName", "setName", "getValue", "setValue");
     }
 
+    /**
+     * Invoke a supported method dynamically.
+     * @param methodName name of the method
+     * @param args argument map keyed by parameter names
+     * @return result of the call, or null for void methods
+     */
     @Override
     public Object invoke(String methodName, Map<String, Object> args) {
         return switch (methodName) {

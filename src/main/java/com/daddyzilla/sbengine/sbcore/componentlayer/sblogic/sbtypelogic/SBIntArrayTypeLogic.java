@@ -1,3 +1,29 @@
+/**
+ * ===============================================================
+ *  SBEngine - SBIntArrayTypeLogic
+ * ===============================================================
+ *  Layer: Component (Logic) — SBType
+ *
+ *  Purpose
+ *  -------
+ *  Provides logic for SBEngine's "int_array" type:
+ *   • Supports fixed-length and dynamic-length int arrays
+ *   • Handles serialization to/from streams
+ *   • Parses arrays from raw Java input (int[], CSV String)
+ *   • Converts to/from SBJson representation (compact CSV)
+ *   • Exposes runtime methods via SBMethodResolver
+ *
+ *  Responsibilities
+ *  ----------------
+ *  • Define "int_array" as a registered SBType
+ *  • Manage serialization/deserialization with DataInput/Output
+ *  • Parse Java objects and Strings into SBIntArrayTypeData
+ *  • Bridge JSON <-> SBIntArrayTypeData
+ *  • Provide runtime reflection-style invocation (length, parse, etc.)
+ * ===============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbtypelogic;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver;

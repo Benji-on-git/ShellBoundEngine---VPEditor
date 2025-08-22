@@ -1,3 +1,31 @@
+/**
+ * ===============================================================
+ *  SBEngine - SBPositionTypeLogic
+ * ===============================================================
+ *  Layer: Component (Logic) — SBType
+ *
+ *  Purpose
+ *  -------
+ *  Provides logic for SBEngine's "Position" type:
+ *   • Wraps 3D coordinates into SBPositionTypeData
+ *   • Supports optional compact encoding into a single long
+ *   • Handles serialization to/from binary streams
+ *   • Parses from Maps and comma-separated strings
+ *   • Converts to/from SBJson representation
+ *   • Exposes reflection-style runtime methods
+ *
+ *  Responsibilities
+ *  ----------------
+ *  • Define "Position" as a registered SBType
+ *  • Support encoded (long) and raw (x,y,z) formats
+ *  • Bridge JSON <-> SBPositionTypeData
+ *  • Provide dynamic runtime methods:
+ *       - encode() → long
+ *       - distanceTo() → double
+ * ===============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbtypelogic;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver;

@@ -1,3 +1,46 @@
+/**
+ * ===============================================================
+ *  SBEngine - SBUUIDTypeLogic
+ * ===============================================================
+ *  Layer: Component (Logic) — SBType
+ *
+ *  Purpose
+ *  -------
+ *  Implements the SBEngine "uuid" type:
+ *   • Binary I/O as two 64-bit longs (MSB, LSB)
+ *   • Parsing from String / java.util.UUID
+ *   • JSON bridge using SBJson* wrappers (string form)
+ *   • Reflection-style invocation via SBMethodResolver
+ *
+ *  Responsibilities
+ *  ----------------
+ *  • Define type name: "uuid"
+ *  • Ensure stable serialization/deserialization order (MSB, LSB)
+ *  • Convert between UUID <-> JSON/string <-> binary
+ *
+ *  Binary Layout
+ *  -------------
+ *  write():  out.writeLong(uuid.getMostSignificantBits());
+ *            out.writeLong(uuid.getLeastSignificantBits());
+ *  read():   MSB = in.readLong(); LSB = in.readLong();
+ *
+ *  JSON Form
+ *  ---------
+ *  Plain JSON string: "123e4567-e89b-12d3-a456-426614174000"
+ *
+ *  Parsing
+ *  -------
+ *  • From UUID instance: pass-through
+ *  • From String: UUID.fromString(s) (throws if invalid)
+ *
+ *  Notes
+ *  -----
+ *  • String JSON form is lowercase/standard UUID format
+ *  • Keep MSB/LSB order consistent across platforms
+ * ===============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbtypelogic;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver;

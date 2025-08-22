@@ -1,3 +1,33 @@
+/**
+ * ===============================================================
+ *  SBEngine - SBStringTypeLogic
+ * ===============================================================
+ *  Layer: Component (Logic) — SBType
+ *
+ *  Purpose
+ *  -------
+ *  Implements the SBEngine "string" type:
+ *   • Binary I/O (read/write) with UTF-8 encoding
+ *   • Parsing from arbitrary Object (via String.valueOf)
+ *   • JSON bridge using SBJson* wrappers
+ *   • Reflection-style method dispatch via SBMethodResolver
+ *
+ *  Responsibilities
+ *  ----------------
+ *  • Define type name: "string"
+ *  • Ensure consistent UTF-8 encoding/decoding
+ *  • Support parsing from objects, JSON, and binary streams
+ *  • Expose runtime utility methods (e.g., length)
+ *
+ *  Notes
+ *  -----
+ *  • Binary length prefix uses unsigned short (max 65535 chars)
+ *  • Could be upgraded to VarInt encoding for MC-like protocols
+ *  • JSON form is a plain string primitive
+ * ===============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbtypelogic;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver;

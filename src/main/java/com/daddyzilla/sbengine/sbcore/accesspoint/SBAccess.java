@@ -1,29 +1,9 @@
-package com.daddyzilla.sbengine.sbcore.accesspoint;
-
-import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbjsondata.SBJsonObjectData;
-import com.daddyzilla.sbengine.sbcore.productionlayer.facade.facademanager.*;
-import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factorycache.factorycachelogic.*;
-import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryclass.*;
-import com.daddyzilla.sbengine.sbcore.servicelayer.ServiceFactory;
-import com.daddyzilla.sbengine.sbcore.bridgelayer.AccessManager;
-import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbjsonlogic.SBJsonElementLogic;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.backend.SBCanvasSurface;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.fontmanagers.FontWrapper;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.fontsetlist.BitmapSet;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.fontsetlist.VectorSet;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.fontutils.TextMetrics;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.textstylers.TextElement;
-import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.NBTTagInterface;
-import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.SBTypeInterface;
-import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.PersistentInterface;
-
-import java.util.Collection;
-import java.util.Set;
-import java.util.function.Function;
-
 /**
- * SBAccess
- * ----------------------------------------------------------------
+ * ==============================================================
+ * 
+ *                          SBAccess
+ * 
+ * ==============================================================
  * ROLE
  *   Central static facade for all SBCore subsystems.
  *   Plugins and external modules should only depend on this class
@@ -53,6 +33,31 @@ import java.util.function.Function;
  *   - After bootstrap initializers run, all factories/caches/facades
  *     become available through SBAccess.
  */
+
+package com.daddyzilla.sbengine.sbcore.accesspoint;
+
+import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbjsondata.SBJsonObjectData;
+import com.daddyzilla.sbengine.sbcore.productionlayer.facade.facademanager.*;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factorycache.factorycachelogic.*;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryclass.*;
+import com.daddyzilla.sbengine.sbcore.servicelayer.ServiceFactory;
+import com.daddyzilla.sbengine.sbcore.bridgelayer.AccessManager;
+import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbjsonlogic.SBJsonElementLogic;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.backend.SBCanvasSurface;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.fontmanagers.FontWrapper;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.fontsetlist.BitmapSet;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.fontsetlist.VectorSet;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.fontutils.TextMetrics;
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.textstylers.TextElement;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.NBTTagInterface;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.SBTypeInterface;
+import com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.PersistentInterface;
+
+import java.util.Collection;
+import java.util.Set;
+import java.util.function.Function;
+
+
 public final class SBAccess {
 
     private SBAccess() { }

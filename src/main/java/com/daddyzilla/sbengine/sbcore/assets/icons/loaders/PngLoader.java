@@ -1,3 +1,42 @@
+/**
+ * ===============================================================
+ * 
+ *                     PngLoader
+ * 
+ * ===============================================================
+ * Minimal, dependency-free PNG decoder for SBEngine.
+ *
+ * PURPOSE
+ *   - Load PNG images directly from a raw byte[] without using java.io or AWT.
+ *   - Produces an {@link SBRawImage} with ARGB pixels (straight alpha).
+ *
+ * SUPPORTED FEATURES
+ *   - Bit depth: 8-bit only.
+ *   - Color types:
+ *       0 → Grayscale
+ *       2 → RGB
+ *       3 → Indexed (palette, PLTE)
+ *       4 → Grayscale + Alpha
+ *       6 → RGBA
+ *   - Transparency (tRNS chunk) for grayscale, RGB, and indexed.
+ *   - Non-interlaced PNGs (interlace method 0).
+ *   - PNG scanline filters: None, Sub, Up, Average, Paeth.
+ *
+ * UNSUPPORTED FEATURES
+ *   - Adam7 interlacing (interlace method 1).
+ *   - Bit depths other than 8.
+ *   - PNGs requiring preset dictionaries for inflation.
+ *
+ * EXCEPTIONS
+ *   - Throws {@link PngLoader.PngException} for all decode errors
+ *     (invalid format, CRC mismatch, unsupported feature, etc.).
+ *
+ * USE CASES
+ *   - Engine asset loading without relying on AWT or ImageIO.
+ *   - Headless environments (e.g. server-side).
+ *   - Minimal builds where external image libraries are not desired.
+ */
+
 package com.daddyzilla.sbengine.sbcore.assets.icons.loaders;
 
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
@@ -17,9 +56,9 @@ import java.util.zip.Inflater;
  *
  * Returns SBRawImage with ARGB pixels (straight alpha).
  */
-public final class SBPngLoader {
+public final class PngLoader {
 
-    private SBPngLoader() {}
+    private PngLoader() {}
 
     /** Unchecked exception for PNG decode errors (avoids java.io). */
     public static final class PngException extends RuntimeException {

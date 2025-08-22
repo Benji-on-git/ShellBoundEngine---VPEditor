@@ -1,3 +1,28 @@
+/**
+ * ===============================================================
+ *  SBEngine - SBBooleanTypeLogic
+ * ===============================================================
+ *  Layer: Component (Logic) — SBType
+ *
+ *  Purpose
+ *  -------
+ *  Logic wrapper for Boolean values providing:
+ *   • Serialization/deserialization to binary streams
+ *   • Parsing from strings, numbers, and raw objects
+ *   • JSON conversion to/from SBJsonElementLogic (primitive form)
+ *   • Dynamic method resolution through SBMethodResolver
+ *
+ *  Responsibilities
+ *  ----------------
+ *  • Define "boolean" as a registered SBType
+ *  • Read/write boolean values via DataInputStream/DataOutputStream
+ *  • Parse boolean data from Boolean, String, or numeric inputs
+ *  • Convert boolean values to/from SBJsonPrimitiveLogic
+ *  • Expose reflective/dynamic access via SBMethodResolver
+ * ===============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbtypelogic;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver;

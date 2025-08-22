@@ -1,3 +1,28 @@
+/**
+ * ===============================================================
+ *  SBEngine - SBByteTypeLogic
+ * ===============================================================
+ *  Layer: Component (Logic) — SBType
+ *
+ *  Purpose
+ *  -------
+ *  Logic wrapper for single byte values providing:
+ *   • Serialization/deserialization of byte data
+ *   • Parsing from String, Number, or Byte inputs
+ *   • JSON conversion to/from SBJsonPrimitiveLogic
+ *   • Dynamic method resolution through SBMethodResolver
+ *
+ *  Responsibilities
+ *  ----------------
+ *  • Define "byte" as a registered SBType
+ *  • Read/write bytes via DataInputStream/DataOutputStream
+ *  • Parse values from native Byte, Number, or String inputs
+ *  • Convert bytes to/from JSON primitives
+ *  • Expose reflective/dynamic access via SBMethodResolver
+ * ===============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbtypelogic;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver;

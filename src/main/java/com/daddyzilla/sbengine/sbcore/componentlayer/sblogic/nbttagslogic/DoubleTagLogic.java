@@ -1,3 +1,58 @@
+/**
+ * ===============================================================
+ *  SBEngine - DoubleTagLogic
+ * ===============================================================
+ *  Layer: Component (Logic) — NBT
+ *
+ *  Purpose
+ *  -------
+ *  • Logic-layer wrapper around {@link com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.nbttagsdata.DoubleTagData}.
+ *  • Implements {@link com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.NBTTagInterface}
+ *    for NBT compliance and {@link com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver}
+ *    for dynamic method invocation.
+ *
+ *  Responsibilities
+ *  ---------------
+ *  • Manage a named NBT double value.
+ *  • Provide standard operations:
+ *      - {@link #getName()}, {@link #setName(String)}
+ *      - {@link #getValue()}, {@link #setValue(double)}
+ *  • Identify itself as {@link com.daddyzilla.sbengine.sbcore.services.sbtools.sbtype.TagType#DOUBLE}.
+ *  • Bridge JSON ↔ NBT:
+ *      - {@link #toJson()} → {@link com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbjsondata.SBJsonObjectData}.
+ *  • Expose dynamic API surface via {@link #getAvailableMethods()} and {@link #invoke(String, Map)}.
+ *
+ *  Usage
+ *  -----
+ *  <pre>{@code
+ *  DoubleTagData raw = new DoubleTagData(42.42);
+ *  raw.setName("speed");
+ *  DoubleTagLogic tag = new DoubleTagLogic(raw);
+ *
+ *  // Access value
+ *  double v = tag.getValue();   // 42.42
+ *
+ *  // Change value
+ *  tag.setValue(99.99);
+ *
+ *  // Serialize to JSON
+ *  SBJsonElementData json = tag.toJson();
+ *  }</pre>
+ *
+ *  Notes
+ *  -----
+ *  • `toJson()` encodes value as a string for consistency with other numeric tags.
+ *  • {@code invoke("setValue", ...)} accepts any {@link Number} and coerces to double.
+ *  • This class is strictly logic-only; raw data is kept in {@link DoubleTagData}.
+ *
+ *  Part of
+ *  -------
+ *  • NBT tag logic family (byte, short, int, long, float, double, arrays, compound, list).
+ *  • Integrates with SBEngine caches and AccessManager.
+ * ===============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.nbttagslogic;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver;

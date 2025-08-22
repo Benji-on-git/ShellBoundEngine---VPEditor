@@ -1,3 +1,29 @@
+/**
+ * ===============================================================
+ *  SBEngine - SBLongTypeLogic
+ * ===============================================================
+ *  Layer: Component (Logic) — SBType
+ *
+ *  Purpose
+ *  -------
+ *  Provides logic for SBEngine's "long" type:
+ *   • Wraps a primitive long into SBLongTypeData
+ *   • Supports serialization to/from binary streams
+ *   • Parses from Java inputs (Long, Number, String)
+ *   • Converts to/from SBJson representation
+ *   • Exposes reflection-style runtime methods
+ *
+ *  Responsibilities
+ *  ----------------
+ *  • Define "long" as a registered SBType
+ *  • Handle serialization/deserialization with DataInput/Output
+ *  • Parse generic inputs into SBLongTypeData
+ *  • Bridge JSON <-> SBLongTypeData
+ *  • Provide dynamic runtime methods (isPositive, isNegative, abs, etc.)
+ * ===============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbtypelogic;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver;

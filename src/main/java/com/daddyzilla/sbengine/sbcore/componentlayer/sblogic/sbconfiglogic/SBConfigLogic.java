@@ -1,3 +1,26 @@
+/**
+ * ===============================================================
+ *  SBEngine - SBConfigLogic
+ * ===============================================================
+ *  Layer: Component (Logic) — SBConfig
+ *
+ *  Purpose
+ *  -------
+ *  Logic wrapper around SBConfigData, handling file I/O and JSON 
+ *  manipulation for config files. Provides typed accessors and 
+ *  supports dynamic method resolution through SBMethodResolver.
+ *
+ *  Responsibilities
+ *  ----------------
+ *  • Wraps SBConfigData and exposes SBJsonObjectLogic root
+ *  • Loads/saves config files to disk
+ *  • Allows typed getters (int, long, boolean, string, double, float)
+ *  • Supports dot-path lookup ("database.mysql.host")
+ *  • Integrates with SBMethodResolver for dynamic invocation
+ * ===============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbconfiglogic;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver;

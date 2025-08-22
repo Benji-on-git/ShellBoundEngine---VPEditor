@@ -1,3 +1,28 @@
+/**
+ * ===============================================================
+ *  SBEngine - SBAngleTypeLogic
+ * ===============================================================
+ *  Layer: Component (Logic) — SBType
+ *
+ *  Purpose
+ *  -------
+ *  Logic wrapper for SBAngleTypeData providing:
+ *   • Serialization/deserialization to streams
+ *   • Parsing from strings, arrays, and raw objects
+ *   • JSON conversion to/from SBJsonElementLogic
+ *   • Dynamic method resolution through SBMethodResolver
+ *
+ *  Responsibilities
+ *  ----------------
+ *  • Define "angle" as a registered SBType (yaw, pitch floats)
+ *  • Read/write angle values via DataInputStream/DataOutputStream
+ *  • Parse angle data from various input formats
+ *  • Convert SBAngleTypeData to/from JSON arrays
+ *  • Expose reflective/dynamic access via SBMethodResolver
+ * ===============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbtypelogic;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver;

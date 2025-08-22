@@ -1,3 +1,25 @@
+/**
+ * ===============================================================
+ *  SBEngine - SBJsonElementLogic
+ * ===============================================================
+ *  Layer: Component (Logic) — SBJson
+ *
+ *  Purpose
+ *  -------
+ *  Abstract base logic wrapper for all JSON element types.
+ *  Extends SBJsonElementData and provides type-checking,
+ *  safe casting, and uniform access methods.
+ *
+ *  Responsibilities
+ *  ----------------
+ *  • Identify element type (primitive, object, or array)
+ *  • Provide safe getters with fallback defaults
+ *  • Wrap SBJsonElementData into the correct logic subclass
+ *  • Define contract for accessing underlying data
+ * ===============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbjsonlogic;
 
 import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbjsondata.*;

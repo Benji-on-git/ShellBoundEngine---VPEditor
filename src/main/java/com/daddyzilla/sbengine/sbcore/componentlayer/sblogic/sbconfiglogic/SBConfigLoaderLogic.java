@@ -1,3 +1,35 @@
+/**
+ * ===============================================================
+ *  SBEngine - SBConfigLoaderLogic
+ * ===============================================================
+ *  Layer: Component (Logic) — SBConfig
+ *
+ *  Purpose
+ *  -------
+ *  • Provides logic for loading SBConfig files from disk.
+ *  • Supports merging user configs with default values.
+ *
+ *  Responsibilities
+ *  ----------------
+ *  • Wraps {@link SBConfigLoaderData}.
+ *  • Loads raw configs into {@link SBConfigLogic}.
+ *  • Optionally merges with a JSON defaults stream.
+ *  • Ensures missing keys are filled with defaults without overwriting.
+ *
+ *  Usage
+ *  -----
+ *  <pre>{@code
+ *  SBConfigLoaderLogic loader = new SBConfigLoaderLogic(loaderData);
+ *  SBConfigLogic config = loader.loadWithDefaults();
+ *  }</pre>
+ *
+ *  Notes
+ *  -----
+ *  • Uses {@link SBJsonUtils} for JSON parsing.
+ *  • mergeDefaults() is recursive for nested objects.
+ * ===============================================================
+ */
+
 package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbconfiglogic;
 
 import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbconfigdata.SBConfigLoaderData;

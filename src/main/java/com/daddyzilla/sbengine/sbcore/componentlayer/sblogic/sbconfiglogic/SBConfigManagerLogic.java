@@ -1,3 +1,25 @@
+/**
+ * ===============================================================
+ *  SBEngine - SBConfigManagerLogic
+ * ===============================================================
+ *  Layer: Component (Logic) — SBConfig
+ *
+ *  Purpose
+ *  -------
+ *  Manages multiple configuration files within a base folder. 
+ *  Provides centralized access, load, save, and reload operations 
+ *  for configs, while supporting both instance-based and static 
+ *  singleton access.
+ *
+ *  Responsibilities
+ *  ----------------
+ *  • Load configs by name or custom filename
+ *  • Expose root JSON logic (SBJsonObjectLogic) or raw config logic
+ *  • Save or reload all managed configs
+ *  • Provide static convenience accessors for typed values
+ *  • Maintain a singleton instance for global access
+ * ===============================================================
+ */
 package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbconfiglogic;
 
 import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbconfigdata.SBConfigManagerData;

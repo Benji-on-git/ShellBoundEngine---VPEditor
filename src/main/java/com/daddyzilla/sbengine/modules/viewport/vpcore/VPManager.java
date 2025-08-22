@@ -36,7 +36,7 @@ import com.daddyzilla.sbengine.sbcore.frameworks.corecanvas.CanvasMode;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayerContract;
 
 import com.daddyzilla.sbengine.sbcore.assets.AssetPack;
-import com.daddyzilla.sbengine.sbcore.assets.icons.loaders.SBPngLoader;
+import com.daddyzilla.sbengine.sbcore.assets.icons.loaders.PngLoader;
 
 import java.io.File;
 import java.nio.file.Files;
@@ -500,7 +500,7 @@ public class VPManager {
         try {
             if (path == null) return null;
             byte[] bytes = Files.readAllBytes(Paths.get(path));
-            return SBPngLoader.load(bytes); // <- correct API
+            return PngLoader.load(bytes); // <- correct API
         } catch (Exception ignored) {
             return null;
         }

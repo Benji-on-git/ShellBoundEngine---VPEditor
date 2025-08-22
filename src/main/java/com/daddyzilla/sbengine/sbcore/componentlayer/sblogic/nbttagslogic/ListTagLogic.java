@@ -1,3 +1,67 @@
+/**
+ * ===============================================================
+ *  SBEngine - ListTagLogic
+ * ===============================================================
+ *  Layer: Component (Logic) — NBT
+ *
+ *  Purpose
+ *  -------
+ *  • Logic-layer wrapper around {@link com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.nbttagsdata.ListTagData}.
+ *  • Implements {@link com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.NBTTagInterface}
+ *    for NBT contract compliance and {@link com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver}
+ *    for dynamic reflection-style access.
+ *
+ *  Responsibilities
+ *  ---------------
+ *  • Manage an ordered list of child NBT tags with a uniform element type.
+ *  • Provide element manipulation:
+ *      - {@link #add(NBTTagInterface)}
+ *      - {@link #get(int)}
+ *      - {@link #size()}
+ *      - {@link #getElements()}
+ *  • Track element type (enforces uniform NBT type).
+ *  • Bridge JSON ↔ NBT:
+ *      - {@link #toJson()} → serialize list into JSON with "type", "name", "elementType", and "value" (array).
+ *      - {@link #fromJson(SBJsonObjectData)} → reconstruct logic wrapper and nested tags using {@link NBTJsonConverter}.
+ *  • Expose reflective API surface through {@link #getAvailableMethods()} and {@link #invoke(String, java.util.Map)}.
+ *
+ *  JSON Format
+ *  -----------
+ *  {
+ *    "type": "list",
+ *    "name": "<string>",
+ *    "elementType": "<byte id>",
+ *    "value": [ <element-json>, ... ]
+ *  }
+ *
+ *  Usage
+ *  -----
+ *  <pre>{@code
+ *  ListTagData raw = new ListTagData("Items", TagType.INT.getId());
+ *  ListTagLogic list = new ListTagLogic(raw);
+ *
+ *  list.add(new IntTagLogic(new IntTagData("count", 64)));
+ *
+ *  int size = list.size();   // 1
+ *  SBJsonElementData json = list.toJson();
+ *
+ *  ListTagLogic restored = ListTagLogic.fromJson((SBJsonObjectData) json);
+ *  }</pre>
+ *
+ *  Notes
+ *  -----
+ *  • The first added element sets the {@code elementType} if unset.
+ *  • {@code fromJson()} uses {@link NBTJsonConverter} to reconstruct elements.
+ *  • {@code invoke("add", ...)} requires "element" argument to be an {@link NBTTagInterface}.
+ *
+ *  Part of
+ *  -------
+ *  • NBT tag logic family (byte, short, int, long, float, double, arrays, compound, list).
+ *  • Integrates with SBEngine caches and AccessManager via the bridge layer.
+ * ===============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.nbttagslogic;
 
 import java.util.*;

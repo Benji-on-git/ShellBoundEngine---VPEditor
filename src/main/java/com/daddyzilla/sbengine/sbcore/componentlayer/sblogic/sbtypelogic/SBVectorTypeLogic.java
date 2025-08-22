@@ -1,3 +1,38 @@
+/**
+ * ===============================================================
+ *  SBEngine - SBVectorTypeLogic
+ * ===============================================================
+ *  Layer: Component (Logic) — SBType
+ *
+ *  Purpose
+ *  -------
+ *  Defines the "vector" type (double x,y,z) and provides:
+ *   • Binary I/O (read/write three doubles)
+ *   • Parsing from String "x,y,z" or double[3]
+ *   • JSON bridge via SBJson* wrappers (comma-separated string)
+ *   • Reflection-style dispatch via SBMethodResolver
+ *
+ *  Responsibilities
+ *  ----------------
+ *  • Name: "vector"
+ *  • read(...)  -> SBVectorTypeData from DataInputStream (x,y,z as doubles)
+ *  • write(...) -> three doubles to DataOutputStream
+ *  • parse(...) -> accept SBVectorTypeData | double[3] | "x,y,z"
+ *  • fromJson(...) / toJson(...) as primitive JSON string "x,y,z"
+ *  • Extra method "magnitude" (Euclidean length) via resolver
+ *
+ *  JSON Form
+ *  ---------
+ *  Primitive string: "<x>,<y>,<z>" (e.g., "1.0,0.5,-2.25")
+ *
+ *  Notes
+ *  -----
+ *  • Throws IllegalArgumentException on malformed inputs.
+ *  • Keep binary and JSON conventions consistent across modules.
+ * ===============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbtypelogic;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver;

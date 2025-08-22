@@ -1,3 +1,52 @@
+/**
+ * ===============================================================
+ *  SBEngine - IntTagLogic
+ * ===============================================================
+ *  Layer: Component (Logic) — NBT
+ *
+ *  Purpose
+ *  -------
+ *  • Logic-layer wrapper around {@link com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.nbttagsdata.IntTagData}.
+ *  • Implements {@link com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.NBTTagInterface}
+ *    for NBT compliance and {@link com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver}
+ *    for dynamic invocation.
+ *
+ *  Responsibilities
+ *  ---------------
+ *  • Manage a named NBT int value:
+ *      - {@link #getName()}, {@link #setName(String)}
+ *      - {@link #getValue()}, {@link #setValue(int)}
+ *  • Identify its NBT kind via {@link com.daddyzilla.sbengine.sbcore.services.sbtools.sbtype.TagType#INT}.
+ *  • Bridge JSON ↔ NBT:
+ *      - {@link #toJson()} → {@link com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbjsondata.SBJsonElementData}
+ *        as an object with fields: "type", "name", "value".
+ *  • Expose dynamic API surface via {@link #getAvailableMethods()} and {@link #invoke(String, java.util.Map)}.
+ *
+ *  Usage
+ *  -----
+ *  <pre>{@code
+ *  IntTagData raw = new IntTagData(128);
+ *  raw.setName("score");
+ *  IntTagLogic tag = new IntTagLogic(raw);
+ *
+ *  int v = tag.getValue();      // 128
+ *  tag.setValue(256);           // mutate
+ *
+ *  SBJsonElementData json = tag.toJson(); // serialize
+ *  }</pre>
+ *
+ *  Notes
+ *  -----
+ *  • {@code toJson()} writes the numeric value as a string for consistency with other tags.
+ *  • {@code invoke("setValue", ...)} accepts any {@link Number} and coerces to {@code int}.
+ *  • Logic-only wrapper; storage and naming live in {@link com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.nbttagsdata.IntTagData}.
+ *
+ *  Part of
+ *  -------
+ *  • NBT tag logic family (byte, short, int, long, float, double, arrays, compound, list).
+ *  • Integrates with SBEngine caches and AccessManager via the bridge layer.
+ * ===============================================================
+ */
 package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.nbttagslogic;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver;

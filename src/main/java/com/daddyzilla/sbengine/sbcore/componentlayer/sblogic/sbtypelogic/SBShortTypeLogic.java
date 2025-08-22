@@ -1,3 +1,32 @@
+/**
+ * ===============================================================
+ *  SBEngine - SBShortTypeLogic
+ * ===============================================================
+ *  Layer: Component (Logic) — SBType
+ *
+ *  Purpose
+ *  -------
+ *  Implements the SBEngine "short" primitive type:
+ *   • Binary I/O (read/write) via DataInputStream/DataOutputStream
+ *   • Parsing from Object inputs (Short, Number, String)
+ *   • JSON bridge using SBJson* wrappers
+ *   • Reflection-style dynamic invocation (SBMethodResolver)
+ *
+ *  Responsibilities
+ *  ----------------
+ *  • Define the registered type name: "short"
+ *  • Provide strict conversions: parse(), fromJson(), toJson()
+ *  • Expose metadata: getTypeClass()
+ *  • Support runtime dispatch through getAvailableMethods()/invoke()
+ *
+ *  Notes
+ *  -----
+ *  • String parsing uses Java's Short.parseShort()
+ *  • JSON form is a primitive stringified short (e.g., "123")
+ * ===============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbtypelogic;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver;

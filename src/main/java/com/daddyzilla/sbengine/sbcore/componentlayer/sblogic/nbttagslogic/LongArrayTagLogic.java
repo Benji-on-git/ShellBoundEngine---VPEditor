@@ -1,3 +1,64 @@
+/**
+ * ===============================================================
+ *  SBEngine - LongArrayTagLogic
+ * ===============================================================
+ *  Layer: Component (Logic) — NBT
+ *
+ *  Purpose
+ *  -------
+ *  • Logic-layer wrapper around {@link com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.nbttagsdata.LongArrayTagData}.
+ *  • Implements {@link com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.NBTTagInterface}
+ *    for core NBT contract compliance and {@link com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver}
+ *    for dynamic reflection-style access.
+ *
+ *  Responsibilities
+ *  ---------------
+ *  • Encapsulate a named array of {@code long} primitives.
+ *  • Provide getters/setters for raw value array and tag metadata:
+ *      - {@link #getValue()}
+ *      - {@link #setValue(long[])}
+ *      - {@link #getName()}
+ *      - {@link #setName(String)}
+ *  • Convert to and from JSON for persistence:
+ *      - {@link #toJson()} → serialize into object with "type", "name", "value" (array of numbers).
+ *      - {@link #fromJson(SBJsonObjectData)} → parse from JSON array of primitive elements.
+ *  • Expose reflective API surface for dynamic use by AccessManager and scripting:
+ *      - {@link #getAvailableMethods()}
+ *      - {@link #invoke(String, java.util.Map)}.
+ *
+ *  JSON Format
+ *  -----------
+ *  {
+ *    "type": "long_array",
+ *    "name": "<string>",
+ *    "value": [ "<long>", "<long>", ... ]
+ *  }
+ *
+ *  Usage
+ *  -----
+ *  <pre>{@code
+ *  long[] values = { 1L, 2L, 3L };
+ *  LongArrayTagData raw = new LongArrayTagData("coords", values);
+ *  LongArrayTagLogic tag = new LongArrayTagLogic(raw);
+ *
+ *  SBJsonElementData json = tag.toJson();
+ *  LongArrayTagLogic restored = LongArrayTagLogic.fromJson((SBJsonObjectData) json);
+ *  }</pre>
+ *
+ *  Notes
+ *  -----
+ *  • {@code fromJson()} enforces all array elements to be {@link SBJsonPrimitiveData} convertible to {@code long}.
+ *  • {@code invoke("setValue", ...)} accepts either {@code long[]} or {@code List<Number>}.
+ *  • This tag is distinct from {@code ListTagLogic}: it stores *raw primitive longs*, not nested NBT tags.
+ *
+ *  Part of
+ *  -------
+ *  • NBT tag logic family (byte, short, int, long, float, double, arrays, compound, list).
+ *  • Used by serialization pipelines, dynamic adapters, and caching subsystems in SBEngine.
+ * ===============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.nbttagslogic;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver;

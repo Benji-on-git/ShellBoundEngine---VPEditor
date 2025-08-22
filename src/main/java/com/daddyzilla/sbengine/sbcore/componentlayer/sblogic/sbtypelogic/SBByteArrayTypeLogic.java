@@ -1,3 +1,28 @@
+/**
+ * ===============================================================
+ *  SBEngine - SBByteArrayTypeLogic
+ * ===============================================================
+ *  Layer: Component (Logic) — SBType
+ *
+ *  Purpose
+ *  -------
+ *  Logic wrapper for byte array values providing:
+ *   • Serialization/deserialization of raw byte arrays
+ *   • Parsing from strings or direct byte[] inputs
+ *   • JSON conversion to/from SBJsonPrimitiveLogic (string form)
+ *   • Dynamic method resolution through SBMethodResolver
+ *
+ *  Responsibilities
+ *  ----------------
+ *  • Define "byte_array" as a registered SBType
+ *  • Read/write byte arrays via DataInputStream/DataOutputStream
+ *  • Parse values from native byte[] or String inputs
+ *  • Convert byte arrays to/from JSON strings
+ *  • Expose reflective/dynamic access via SBMethodResolver
+ * ===============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbtypelogic;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver;

@@ -1,3 +1,29 @@
+/**
+ * ===============================================================
+ *  SBEngine - SBIntTypeLogic
+ * ===============================================================
+ *  Layer: Component (Logic) — SBType
+ *
+ *  Purpose
+ *  -------
+ *  Provides logic for SBEngine's "int" type:
+ *   • Encapsulates primitive integer handling
+ *   • Supports serialization to/from binary streams
+ *   • Parses from Java objects (Integer, Number, String)
+ *   • Converts to/from SBJson representation
+ *   • Exposes reflection-style runtime methods
+ *
+ *  Responsibilities
+ *  ----------------
+ *  • Define "int" as a registered SBType
+ *  • Manage serialization/deserialization via DataInput/Output
+ *  • Parse generic inputs into SBIntTypeData
+ *  • Bridge JSON <-> SBIntTypeData
+ *  • Provide dynamic resolution with SBMethodResolver ("isZero", etc.)
+ * ===============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbtypelogic;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver;

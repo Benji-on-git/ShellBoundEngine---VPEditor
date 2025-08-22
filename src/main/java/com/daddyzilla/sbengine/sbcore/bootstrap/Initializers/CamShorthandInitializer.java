@@ -1,3 +1,67 @@
+/**
+ * ============================================================
+ *  SBEngine – CamShorthandInitializer
+ * ============================================================
+ *  Layer: Bootstrap / Initializers
+ *
+ *  Purpose
+ *  -------
+ *  Registers a single, canonical camera-resize handler under the
+ *  method name {@code "camera.setViewport"} and wires a large set
+ *  of human-friendly aliases (e.g. {@code "display"}, {@code "view"},
+ *  {@code "CameraView"}, {@code "screen"}, etc.) to resolve to it.
+ *
+ *  What the handler does
+ *  ---------------------
+ *  Invoking {@code camera.setViewport(camera, width, height)} will:
+ *    1) Reflect on the provided camera object and try, in order:
+ *       • {@code setViewportSize(int,int)}
+ *       • {@code setViewportSize(float,float)}
+ *       • {@code setViewport(int,int)}
+ *       • {@code setViewportWidth(int/float)} + {@code setViewportHeight(int/float)}
+ *    2) If none of the above are found, the call is ignored (forgiving, no throw).
+ *
+ *  When to call
+ *  ------------
+ *  Call {@link #init()} once during boot, **after** {@link AccessManager} /
+ *  {@link SBAccess} have been initialized:
+ *
+ *    AccessManager.initialize(...);
+ *    CamShorthandInitializer.init();
+ *
+ *  Aliases
+ *  -------
+ *  A curated list of synonyms (mixed case, dotted forms, etc.) are registered to
+ *  resolve to {@code "camera.setViewport"}. Canonical name is never aliased to itself.
+ *  Both original and lowercase variants are considered; duplicates are deduped.
+ *
+ *  Arguments
+ *  ---------
+ *  • {@code camera}:  any object exposing one of the methods above.
+ *  • {@code width}:   {@code int} (or convertible number).
+ *  • {@code height}:  {@code int} (or convertible number).
+ *
+ *  Thread-safety
+ *  -------------
+ *  Registration is guarded via double-checked locking on this class. Reflection
+ *  and invocation are best-effort and swallow target-method exceptions to keep
+ *  the bootstrap path resilient.
+ *
+ *  Error handling
+ *  --------------
+ *  • If fewer than 3 args are provided, an {@link IllegalArgumentException} is thrown.
+ *  • If no matching setter exists on the camera, the call is a no-op.
+ *  • Any reflective invocation failures are suppressed (by design).
+ *
+ *  Rationale
+ *  ---------
+ *  This initializer lets plugins and runtime scripts use intuitive names
+ *  (like "display", "view", "screen", etc.) while keeping a single canonical
+ *  behavior with loose coupling to the camera implementation.
+ * ============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.bootstrap.Initializers;
 
 import com.daddyzilla.sbengine.sbcore.accesspoint.SBAccess;

@@ -1,3 +1,62 @@
+/**
+ * ===============================================================
+ *  SBEngine - CompoundTagLogic
+ * ===============================================================
+ *  Layer: Component (Logic) — NBT
+ *
+ *  Purpose
+ *  -------
+ *  • Logic-layer wrapper around {@link com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.nbttagsdata.CompoundTagData}.
+ *  • Implements {@link com.daddyzilla.sbengine.sbcore.productionlayer.factory.factoryinterface.NBTTagInterface}
+ *    for NBT compliance and {@link com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver}
+ *    for dynamic method invocation.
+ *
+ *  Responsibilities
+ *  ---------------
+ *  • Manage a named compound (map) of child NBT tags.
+ *  • Provide standard operations:
+ *      - {@link #get(String)}, {@link #put(String, NBTTagInterface)},
+ *        {@link #containsKey(String)}, {@link #keySet()}, {@link #size()}.
+ *  • Identify itself as {@link com.daddyzilla.sbengine.sbcore.services.sbtools.sbtype.TagType#COMPOUND}.
+ *  • Bridge JSON ↔ NBT:
+ *      - {@link #toJson()} → {@link com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbjsondata.SBJsonObjectData}
+ *      - {@link #fromJson(SBJsonObjectData)} → CompoundTagLogic
+ *  • Expose dynamic API surface via {@link #getAvailableMethods()} and {@link #invoke(String, Map)}.
+ *
+ *  Usage
+ *  -----
+ *  <pre>{@code
+ *  CompoundTagData raw = new CompoundTagData();
+ *  raw.setName("playerData");
+ *  CompoundTagLogic compound = new CompoundTagLogic(raw);
+ *
+ *  // Put child tags
+ *  compound.put("health", new ByteTagLogic(new ByteTagData((byte) 20)));
+ *
+ *  // Access child
+ *  NBTTagInterface health = compound.get("health");
+ *
+ *  // Serialize to JSON
+ *  SBJsonElementData json = compound.toJson();
+ *
+ *  // Round-trip
+ *  CompoundTagLogic copy = CompoundTagLogic.fromJson((SBJsonObjectData) json);
+ *  }</pre>
+ *
+ *  Notes
+ *  -----
+ *  • Each child must implement {@code toJson()}, otherwise it is skipped during serialization.
+ *  • Deserialization uses {@code NBTJsonConverter.fromJson(...)} to construct appropriate child tags.
+ *  • {@code invoke("put", ...)} requires {@link NBTTagInterface} as the value or throws.
+ *
+ *  Part of
+ *  -------
+ *  • NBT tag logic family (compound, list, arrays, primitives).
+ *  • Integrates with SBEngine caches and AccessManager.
+ * ===============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.nbttagslogic;
 
 import java.util.Map;

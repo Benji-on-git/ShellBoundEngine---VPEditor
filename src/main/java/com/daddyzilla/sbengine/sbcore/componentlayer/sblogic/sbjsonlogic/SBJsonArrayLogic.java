@@ -1,3 +1,27 @@
+/**
+ * ===============================================================
+ *  SBEngine - SBJsonArrayLogic
+ * ===============================================================
+ *  Layer: Component (Logic) — SBJson
+ *
+ *  Purpose
+ *  -------
+ *  Provides logic wrapper around SBJsonArrayData.
+ *  Supports iterable behavior, JSON serialization, and 
+ *  dynamic method resolution for array operations.
+ *
+ *  Responsibilities
+ *  ----------------
+ *  • Wrap SBJsonArrayData and expose logic-based API
+ *  • Add, get, clear, and check elements
+ *  • Convert elements to SBJsonElementLogic or raw lists
+ *  • Provide safe iteration over array elements
+ *  • Serialize contents to JSON string
+ *  • Expose dynamic method access via SBMethodResolver
+ * ===============================================================
+ */
+
+ 
 package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbjsonlogic;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver;

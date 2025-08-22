@@ -1,3 +1,27 @@
+/**
+ * ===============================================================
+ *  SBEngine - SBJsonObjectLogic
+ * ===============================================================
+ *  Layer: Component (Logic) — SBJson
+ *
+ *  Purpose
+ *  -------
+ *  Logic wrapper for SBJsonObjectData providing JSON object 
+ *  operations, type-safe retrieval, property building, and 
+ *  serialization.
+ *
+ *  Responsibilities
+ *  ----------------
+ *  • Add/put properties with primitive or nested JSON values
+ *  • Retrieve values with type safety and fallback defaults
+ *  • Provide strict typed accessors (int, long, double, string)
+ *  • Convert to list or iterate over entries
+ *  • Escape keys and serialize to JSON string
+ *  • Expose methods dynamically via SBMethodResolver
+ * ===============================================================
+ */
+
+
 package com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbjsonlogic;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.SBMethodResolver;
