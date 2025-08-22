@@ -2,8 +2,8 @@ package com.daddyzilla.sbengine.sbcore.services.sbcolor.config;
 
 import java.util.*;
 
+import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.textapi.TextApi;
 import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.textstylers.TextElement;
-import com.daddyzilla.sbengine.sbcore.services.sbtools.serializers.SBText;
 
 /**
  * Loads and provides access to formatted messages using markup and placeholders.
@@ -39,7 +39,7 @@ public class SBMessageManager {
                 base = base.replace(token, entry.getValue());
             }
         }
-        return SBText.parse(base);
+        return TextApi.parse(base);
     }
 
     /**

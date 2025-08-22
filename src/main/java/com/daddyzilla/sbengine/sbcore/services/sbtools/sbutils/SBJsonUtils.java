@@ -1,3 +1,27 @@
+/**
+ * ============================================================
+ *  SBEngine - SBJsonUtils
+ * ------------------------------------------------------------
+ *  Lightweight helper utilities for working with SBJson.
+ *
+ *  Responsibilities:
+ *   • Read JSON data from InputStreams safely (UTF-8)
+ *   • Parse into SBJsonElementData via SBJsonTokenizer + SBJsonParser
+ *   • Wrap into SBJsonElementLogic for higher-level use
+ *   • Guarantee root element is an SBJsonObjectLogic
+ *
+ *  Scope:
+ *   • For config files, manifests, project files, or any JSON
+ *     resources where the root must be a JSON object.
+ *   • Internal engine helper (not meant for plugin authors).
+ *
+ *  Notes:
+ *   • Throws IOException if root is not an object.
+ *   • Can be extended later with more convenience methods
+ *     (e.g. writeJson, parseString, safe optional access).
+ * ============================================================
+ */
+
 package com.daddyzilla.sbengine.sbcore.services.sbtools.sbutils;
 
 import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbjsondata.*;

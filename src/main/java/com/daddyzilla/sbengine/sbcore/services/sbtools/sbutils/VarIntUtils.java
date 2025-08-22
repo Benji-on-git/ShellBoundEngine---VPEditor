@@ -1,3 +1,26 @@
+/**
+ *=================================================
+
+ *                   VarIntUtils
+ * 
+ *=================================================
+ * Utility methods for encoding and decoding VarInt values.
+ * 
+ * VarInt is a variable-length integer encoding format:
+ * - Uses the lower 7 bits of each byte for the number
+ * - The MSB (bit 8) is a continuation flag (1 = more bytes follow)
+ * - Efficient for small numbers, but can encode up to 32-bit integers
+ *
+ * Methods:
+ * - readVarInt:   Reads a VarInt from a DataInputStream
+ * - writeVarInt:  Writes a VarInt to a DataOutputStream
+ * - getVarIntLength: Calculates how many bytes a given int would take
+ *
+ * Typical usage:
+ * - Network protocols (e.g. Minecraft, Protobuf) to reduce bandwidth
+ * - Compact serialization where small numbers are common
+ */
+
 package com.daddyzilla.sbengine.sbcore.services.sbtools.sbutils;
 
 import java.io.*;
