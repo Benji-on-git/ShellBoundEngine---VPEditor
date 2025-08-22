@@ -146,7 +146,6 @@ public final class VPHud {
     }
 
     /** Register our four controls on sbcore HUD if supported; else wire fallback. */
-    @SuppressWarnings({ "unchecked", "rawtypes" })
     private void registerControls() {
         if (sbcoreHud != null) {
             boolean ok = true;
