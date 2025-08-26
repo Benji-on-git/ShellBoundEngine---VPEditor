@@ -41,7 +41,7 @@ public class SplashScreen extends JWindow {
         setVisible(true);
 
         // Fade out after delay
-        new Timer(visibleDurationMillis, _ -> fadeOut()).start();
+        new Timer(visibleDurationMillis, __unused -> fadeOut()).start();
     }
 
     private void fadeOut() {
@@ -69,3 +69,4 @@ public class SplashScreen extends JWindow {
         }).start();
     }
 }
+

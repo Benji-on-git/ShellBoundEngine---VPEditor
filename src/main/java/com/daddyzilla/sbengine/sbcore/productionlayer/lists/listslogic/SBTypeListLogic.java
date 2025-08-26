@@ -17,25 +17,26 @@ public class SBTypeListLogic extends UniversalRegistryLogic<SBTypeInterface<?>, 
     }
 
     private void registerDefaults() {
-        register("varint",     (byte) 0x00, _ -> new SBVarIntTypeLogic());
-        register("position",   (byte) 0x01, _ -> new SBPositionTypeLogic());
-        register("angle",      (byte) 0x02, _ -> new SBAngleTypeLogic());
-        register("block_pos",  (byte) 0x03, _ -> new SBBlockPosTypeLogic());
-        register("boolean",    (byte) 0x04, _ -> new SBBooleanTypeLogic());
-        register("byte",       (byte) 0x05, _ -> new SBByteTypeLogic());
-        register("short",      (byte) 0x06, _ -> new SBShortTypeLogic());
-        register("int",        (byte) 0x07, _ -> new SBIntTypeLogic());
-        register("long",       (byte) 0x08, _ -> new SBLongTypeLogic());
-        register("float",      (byte) 0x09, _ -> new SBFloatTypeLogic());
-        register("double",     (byte) 0x0A, _ -> new SBDoubleTypeLogic());
-        register("string",     (byte) 0x0B, _ -> new SBStringTypeLogic());
-        register("byte_array", (byte) 0x0C, _ -> new SBByteArrayTypeLogic());
-        register("int_array",  (byte) 0x0D, _ -> new SBIntArrayTypeLogic());
-        register("long_array", (byte) 0x0E, _ -> new SBLongArrayTypeLogic());
-        register("vector",     (byte) 0x0F, _ -> new SBVectorTypeLogic());
-        register("uuid",       (byte) 0x10, _ -> new SBUUIDTypeLogic());
-        register("cache",      (byte) 0x11, _ -> new SBCacheTypeLogic());
+        register("varint",     (byte) 0x00, __unused -> new SBVarIntTypeLogic());
+        register("position",   (byte) 0x01, __unused -> new SBPositionTypeLogic());
+        register("angle",      (byte) 0x02, __unused -> new SBAngleTypeLogic());
+        register("block_pos",  (byte) 0x03, __unused -> new SBBlockPosTypeLogic());
+        register("boolean",    (byte) 0x04, __unused -> new SBBooleanTypeLogic());
+        register("byte",       (byte) 0x05, __unused -> new SBByteTypeLogic());
+        register("short",      (byte) 0x06, __unused -> new SBShortTypeLogic());
+        register("int",        (byte) 0x07, __unused -> new SBIntTypeLogic());
+        register("long",       (byte) 0x08, __unused -> new SBLongTypeLogic());
+        register("float",      (byte) 0x09, __unused -> new SBFloatTypeLogic());
+        register("double",     (byte) 0x0A, __unused -> new SBDoubleTypeLogic());
+        register("string",     (byte) 0x0B, __unused -> new SBStringTypeLogic());
+        register("byte_array", (byte) 0x0C, __unused -> new SBByteArrayTypeLogic());
+        register("int_array",  (byte) 0x0D, __unused -> new SBIntArrayTypeLogic());
+        register("long_array", (byte) 0x0E, __unused -> new SBLongArrayTypeLogic());
+        register("vector",     (byte) 0x0F, __unused -> new SBVectorTypeLogic());
+        register("uuid",       (byte) 0x10, __unused -> new SBUUIDTypeLogic());
+        register("cache",      (byte) 0x11, __unused -> new SBCacheTypeLogic());
 
         logger.info("[SBTypeListLogic] Registered SBTypes: " + getAll().keySet());
     }
 }
+

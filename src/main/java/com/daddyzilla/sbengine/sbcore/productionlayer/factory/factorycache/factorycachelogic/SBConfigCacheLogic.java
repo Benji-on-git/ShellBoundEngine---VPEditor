@@ -55,7 +55,7 @@ public class SBConfigCacheLogic implements PersistentCacheLogic<SBConfigLogic> {
 
     @Override
     public SBConfigLogic getOrCreate(String key) {
-    return data.getCache().computeIfAbsent(key.toLowerCase(), _ -> new SBConfigLogic());
+    return data.getCache().computeIfAbsent(key.toLowerCase(), __unused -> new SBConfigLogic());
     }
 
     @Override
@@ -127,3 +127,4 @@ public class SBConfigCacheLogic implements PersistentCacheLogic<SBConfigLogic> {
     throw new UnsupportedOperationException("SBConfigCacheData does not implement PersistentInterface");
     }
 }
+

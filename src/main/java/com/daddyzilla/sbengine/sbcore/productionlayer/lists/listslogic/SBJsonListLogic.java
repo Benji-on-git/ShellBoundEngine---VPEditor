@@ -13,9 +13,10 @@ public class SBJsonListLogic extends UniversalRegistryLogic<SBJsonElementLogic, 
     }
 
     private void init() {
-        register("null", (byte) 0x00, _ -> new SBJsonPrimitiveLogic(new SBJsonPrimitiveData("null")));
+        register("null", (byte) 0x00, __unused -> new SBJsonPrimitiveLogic(new SBJsonPrimitiveData("null")));
         register("primitive", (byte) 0x01, args -> new SBJsonPrimitiveLogic(new SBJsonPrimitiveData(args[0].toString())));
-        register("object", (byte) 0x02, _ -> new SBJsonObjectLogic(new SBJsonObjectData()));
-        register("array", (byte) 0x03, _ -> new SBJsonArrayLogic(new SBJsonArrayData()));
+        register("object", (byte) 0x02, __unused -> new SBJsonObjectLogic(new SBJsonObjectData()));
+        register("array", (byte) 0x03, __unused -> new SBJsonArrayLogic(new SBJsonArrayData()));
     }
 }
+

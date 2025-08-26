@@ -12,7 +12,7 @@ public final class ServiceRegistry {
         return s.trim().toLowerCase();
     }
     private static <V> Map<String, V> bucket(Map<String, Map<String, V>> root, String domain) {
-        return root.computeIfAbsent(key(domain), _ -> new ConcurrentHashMap<>());
+        return root.computeIfAbsent(key(domain), __unused -> new ConcurrentHashMap<>());
     }
 
     // --- Factories ---
@@ -61,3 +61,4 @@ public final class ServiceRegistry {
         return (T) o;
     }
 }
+

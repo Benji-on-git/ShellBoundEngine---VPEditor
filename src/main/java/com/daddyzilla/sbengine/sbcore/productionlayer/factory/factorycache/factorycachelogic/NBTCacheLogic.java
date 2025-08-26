@@ -60,7 +60,7 @@ public class NBTCacheLogic implements PersistentCacheLogic<NBTTagInterface> {
 
     @Override
     public NBTTagInterface getOrCreate(String key) {
-        return data.getCache().computeIfAbsent(key.toLowerCase(), _ -> new CompoundTagLogic(new CompoundTagData()));
+        return data.getCache().computeIfAbsent(key.toLowerCase(), __unused -> new CompoundTagLogic(new CompoundTagData()));
     }
 
     @Override
@@ -129,3 +129,4 @@ public class NBTCacheLogic implements PersistentCacheLogic<NBTTagInterface> {
         throw new UnsupportedOperationException("NBTCacheData is data-only; use logic for persistence.");
     }
 }
+

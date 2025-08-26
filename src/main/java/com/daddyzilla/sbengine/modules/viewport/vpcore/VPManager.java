@@ -1,9 +1,5 @@
 package com.daddyzilla.sbengine.modules.viewport.vpcore;
 
-import com.daddyzilla.rig.Rig;
-import com.daddyzilla.rig.RigCallbacks;
-import com.daddyzilla.rig.RigWindow;
-
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
 import com.daddyzilla.sbengine.modules.viewport.vpcamera.CameraManager;
 
@@ -17,8 +13,10 @@ import com.daddyzilla.sbengine.modules.viewport.vptoolsystem.EditorToolManager;
 import com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.VPToolPanel;
 import com.daddyzilla.sbengine.modules.viewport.vpui.viewportshell.VPEditorFrame;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.pipelinemanagers.TextManager;
+
 import com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImage;
 import com.daddyzilla.sbengine.sbcore.services.rendering.sbcompositor.SB2DCanvas;
+
 import com.daddyzilla.sbengine.sbcore.services.sbinput.inputmanagers.InputBindings;
 import com.daddyzilla.sbengine.sbcore.services.sbinput.inputmanagers.InputManager;
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CameraController;
@@ -33,7 +31,7 @@ import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayerContr
 import com.daddyzilla.sbengine.sbcore.assets.AssetPack;
 import com.daddyzilla.sbengine.sbcore.assets.icons.loaders.PngLoader;
 
-import static com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImageAccess.*;
+import com.daddyzilla.sbengine.sbcore.services.rendering.gpurendering.bridge.GpuPresentSurface;
 
 import java.io.File;
 import java.nio.file.Files;
@@ -78,11 +76,9 @@ public class VPManager {
     // Layers panel overlay
     private final VPEditorFrame editor;
 
-    // RIG window
-    private RigWindow window;
-    private long hwnd = 0L;
-    private int winW, winH;
-    private final boolean[] running = { true };
+    // GPU window
+    private GpuPresentSurface surface;
+    private volatile boolean running = true;
 
     // Mouse tracking for dx/dy
     private int lastMouseX = 0, lastMouseY = 0;
@@ -94,6 +90,11 @@ public class VPManager {
     // ===== Canvas host (tile/free) =====
     private CanvasHost canvasHost;
     private CoreLayerContract activeCanvasLayerInScene = null;
+
+    // --- tiny debug limiter so we don't spam the console
+    private static final boolean DEBUG_INPUT = true;
+    private int dbgKeyLeft   = 25;
+    private int dbgMouseLeft = 25;
 
     public VPManager(VPConfig cfg) {
         this.config = cfg;
@@ -157,12 +158,11 @@ public class VPManager {
             pack.addIcon("icons/ui_actions/CanvasMode/FREE",  canvasIcon);
         }
 
-        // Typed assets provider for VPEditorFrame (assumes VPEditorFrame only has the Assets ctor)
+        // Typed assets provider for VPEditorFrame
         VPEditorFrame.Assets assets = new VPEditorFrame.Assets() {
             @Override public RawImage get(String key) {
                 RawImage img = pack.getIcon(key);
                 if (img != null) return img;
-                // simple fallback if only one icon exists
                 if ("icons/ui_actions/CanvasMode/FREE".equals(key)) {
                     return pack.getIcon("icons/ui_actions/CanvasMode/TILED");
                 }
@@ -170,7 +170,6 @@ public class VPManager {
             }
         };
 
-        // Layers overlay (VPEditorFrame)
         this.editor = new VPEditorFrame(
             this,
             new VPEditorFrame.RigBridge() {
@@ -184,7 +183,6 @@ public class VPManager {
             },
             assets
         );
-        // -------------------------------------------------------------
     }
 
     // =========================
@@ -229,7 +227,7 @@ public class VPManager {
     }
 
     // =========================
-    // Viewport lifecycle
+    // Viewport lifecycle (GPU window)
     // =========================
 
     public void onViewportResized(int width, int height) {
@@ -242,176 +240,150 @@ public class VPManager {
     }
 
     public void launch() {
-        Rig.init();
-        try {
-            renderer.init(config);
-            tools.register(placementTool);
-            tools.activate("Placement");
+        // Open GPU window
+        surface = new GpuPresentSurface("SBEngine Viewport (GPU)", config.getWidth(), config.getHeight());
+        surface.setBackgroundARGB(VIEWPORT_BG_ARGB);
 
-            RigWindow.Desc d = new RigWindow.Desc();
-            d.title = "SBEngine Viewport";
-            d.width = config.getWidth();
-            d.height = config.getHeight();
-            d.resizable = true;
-            d.visible = true;
+        // Keep canvas sized with window
+        surface.onResize(sfc -> onViewportResized(sfc.getLogicalWidth(), sfc.getLogicalHeight()));
 
-            window = new RigWindow(d, new RigCallbacks() {
-                @Override
-                public void onKey(int type, int keycode, int modifiers, long timeNanos) {
-                    if (type == RigCallbacks.KEY_PRESS) {
-                        coreInput.pushEvent(InputManager.keyDown(mapKeycode(keycode, modifiers)));
-                    } else if (type == RigCallbacks.KEY_RELEASE) {
-                        coreInput.pushEvent(InputManager.keyUp(mapKeycode(keycode, modifiers)));
-                    }
+        // ---- KEYBOARD → InputManager
+        surface.setKeyHandler((type, keycode, mods) -> {
+            if (DEBUG_INPUT && dbgKeyLeft-- > 0) {
+                System.out.printf("[GPU] Key type=%d code=%d mods=%d%n", type, keycode, mods);
+            }
+            // Convention: 1=press, 2=release (handle accidental 0 as press too)
+            boolean press   = (type == 1 || type == 0);
+            boolean release = (type == 2);
 
-                    tools.onKey(coreInput);
+            if (press) {
+                coreInput.pushEvent(InputManager.keyDown(mapKeycode(keycode, mods)));
+                // ESC (GLFW 256) or legacy 27
+                if (keycode == 256 || keycode == 27) running = false;
 
-                    if (type == RigCallbacks.KEY_PRESS && keycode == 27) {
-                        running[0] = false;
-                    }
-
-                    if (type == RigCallbacks.KEY_PRESS && keycode == 122 /* F11 */) {
-                        borderless = !borderless;
-                        window.setDecorated(!borderless);
-                        window.maximize();
-                        window.requestFocus();
-                    }
+                // F11 (GLFW F1=290 → F11=301). Also accept legacy 122.
+                if (keycode == 301 || keycode == 122) {
+                    borderless = !borderless;
+                    surface.setDecorated(!borderless);
+                    surface.maximize();
+                    surface.requestFocus();
                 }
+            }
+            if (release) {
+                coreInput.pushEvent(InputManager.keyUp(mapKeycode(keycode, mods)));
+            }
+            tools.onKey(coreInput);
+        });
 
-                @Override
-                public void onMouse(int type, int x, int y, int button, int wheelDelta, int modifiers, long timeNanos) {
-                    boolean hudConsumed = toolHUD.onMouse(type, x, y, button, wheelDelta, modifiers, timeNanos);
-
-                    int dx = haveLastMouse ? (x - lastMouseX) : 0;
-                    int dy = haveLastMouse ? (y - lastMouseY) : 0;
-                    lastMouseX = x; lastMouseY = y; haveLastMouse = true;
-
-                    if (type == RigCallbacks.MOUSE_MOVE || type == RigCallbacks.MOUSE_DRAG) {
-                        coreInput.pushEvent(InputManager.moveTo(x, y, dx, dy));
-                    }
-
-                    switch (type) {
-                        case RigCallbacks.MOUSE_DOWN:
-                            coreInput.pushEvent(InputManager.mouseDown(mapMouseButton(button)));
-                            break;
-                        case RigCallbacks.MOUSE_UP:
-                            coreInput.pushEvent(InputManager.mouseUp(mapMouseButton(button)));
-                            break;
-                        case RigCallbacks.MOUSE_WHEEL:
-                            break;
-                        default:
-                            break;
-                    }
-
-                    if (!hudConsumed) {
-                        boolean lmbHeld = coreInput.is(InputManager.MS.LMB);
-                        boolean rmbHeld = coreInput.is(InputManager.MS.RMB);
-                        boolean mmbHeld = coreInput.is(InputManager.MS.MMB);
-
-                        switch (type) {
-                            case RigCallbacks.MOUSE_DOWN:
-                                if (button == RigCallbacks.BUTTON_LEFT && !rmbHeld && !mmbHeld) {
-                                    tools.onMousePressed(coreInput);
-                                }
-                                break;
-                            case RigCallbacks.MOUSE_UP:
-                                if (button == RigCallbacks.BUTTON_LEFT) {
-                                    tools.onMouseReleased(coreInput);
-                                }
-                                break;
-                            case RigCallbacks.MOUSE_MOVE:
-                            case RigCallbacks.MOUSE_DRAG:
-                                if (lmbHeld && !rmbHeld && !mmbHeld) {
-                                    tools.onMouseDragged(coreInput);
-                                } else {
-                                    tools.onMouseMoved(coreInput);
-                                }
-                                break;
-                            case RigCallbacks.MOUSE_WHEEL:
-                                float steps = wheelDelta / 120.0f;
-                                coreInput.pushEvent(InputManager.moveTo(x, y, 0f, 0f));
-                                coreInput.pushEvent(InputManager.wheel(steps));
-                                tools.onMouseMoved(coreInput);
-                                break;
-                            default:
-                                break;
-                        }
-                    }
-
-                    if (editor != null) {
-                        switch (type) {
-                            case RigCallbacks.MOUSE_MOVE:
-                            case RigCallbacks.MOUSE_DRAG:
-                                editor.onMouseMove(x, y);
-                                break;
-                            case RigCallbacks.MOUSE_DOWN:
-                                editor.onMouseDown(x, y, button);
-                                break;
-                            case RigCallbacks.MOUSE_UP:
-                                editor.onMouseUp(x, y, button);
-                                break;
-                            case RigCallbacks.MOUSE_WHEEL: {
-                                int steps = Math.round(wheelDelta / 120.0f);
-                                if (steps != 0) editor.onMouseScroll(x, y, steps * 48);
-                                break;
-                            }
-                            default:
-                                break;
-                        }
-                    }
-                }
-
-                @Override
-                public void onResize(int w, int h) {
-                    onViewportResized(w, h);
-                }
-            });
-
-            window.maximize();
-            window.requestFocus();
-
-            hwnd = window.getHandle();
-            winW = d.width;
-            winH = d.height;
-
-            long last = System.nanoTime();
-            while (running[0]) {
-                long now = System.nanoTime();
-                float dt = (now - last) * 1e-9f;
-                last = now;
-
-                coreInput.beginFrame();
-                Rig.poll();
-
-                int ww = Math.max(1, window.width());
-                int hh = Math.max(1, window.height());
-                if (ww != winW || hh != winH) {
-                    winW = ww; winH = hh;
-                    onViewportResized(ww, hh);
-                }
-
-                boolean camChanged = controller.update(dt);
-                if (camChanged) renderer.markDirty();
-
-                tools.update(coreInput, dt);
-
-                renderer.render(state, toolHUD);
-
-                RawImage frame = renderer.getFrame();
-                if (frame != null) {
-                    if (editor != null) editor.drawOverlays(frame);
-                    Rig.present(hwnd, pixels(frame), width(frame), height(frame));
-                }
-
-                coreInput.endFrame();
-
-                try { Thread.sleep(1); } catch (InterruptedException ignored) {}
+        // ---- MOUSE → InputManager (+ HUD + tools)
+        surface.setMouseHandler((type, x, y, button, wheelDelta, mods, timeNanos) -> {
+            if (DEBUG_INPUT && dbgMouseLeft-- > 0) {
+                System.out.printf("[GPU] Mouse type=%d x=%d y=%d btn=%d wheel=%d mods=%d%n",
+                        type, x, y, button, wheelDelta, mods);
             }
 
-            window.close();
-        } finally {
-            Rig.shutdown();
+            boolean hudConsumed = toolHUD.onMouse(type, x, y, button, wheelDelta, mods, timeNanos);
+
+            int dx = haveLastMouse ? (x - lastMouseX) : 0;
+            int dy = haveLastMouse ? (y - lastMouseY) : 0;
+            lastMouseX = x; lastMouseY = y; haveLastMouse = true;
+
+            // 0=move, 4=drag in our bridge. If your bridge uses 0/1 for move/drag,
+            // the next line still works because we always feed move deltas.
+            if (type == 0 /*move*/ || type == 4 /*drag*/) {
+                coreInput.pushEvent(InputManager.moveTo(x, y, dx, dy));
+            }
+
+            switch (type) {
+                case 1 -> { // down
+                    // snap focus on first click (Windows can steal focus on create)
+                    surface.requestFocus();
+                    coreInput.pushEvent(InputManager.mouseDown(mapMouseButton(button)));
+                }
+                case 2 -> coreInput.pushEvent(InputManager.mouseUp(mapMouseButton(button))); // up
+                case 3 -> { /* wheel handled below */ }
+                default -> {}
+            }
+
+            if (!hudConsumed) {
+                boolean lmbHeld = coreInput.is(InputManager.MS.LMB);
+                boolean rmbHeld = coreInput.is(InputManager.MS.RMB);
+                boolean mmbHeld = coreInput.is(InputManager.MS.MMB);
+
+                switch (type) {
+                    case 1 -> { // down
+                        if (button == 0 /* LMB */ && !rmbHeld && !mmbHeld) tools.onMousePressed(coreInput);
+                    }
+                    case 2 -> { // up
+                        if (button == 0 /* LMB */) tools.onMouseReleased(coreInput);
+                    }
+                    case 0, 4 -> { // move/drag
+                        if (lmbHeld && !rmbHeld && !mmbHeld) tools.onMouseDragged(coreInput);
+                        else tools.onMouseMoved(coreInput);
+                    }
+                    case 3 -> { // wheel
+                        // Accept both Windows-style ±120 and GLFW-style ±1 steps
+                        float steps = (Math.abs(wheelDelta) >= 100) ? (wheelDelta / 120.0f) : (float) wheelDelta;
+                        coreInput.pushEvent(InputManager.moveTo(x, y, 0f, 0f)); // keep hover current
+                        coreInput.pushEvent(InputManager.wheel(steps));
+                        tools.onMouseMoved(coreInput);
+                    }
+                    default -> {}
+                }
+            }
+
+            if (editor != null) {
+                switch (type) {
+                    case 0, 4 -> editor.onMouseMove(x, y);
+                    case 1     -> editor.onMouseDown(x, y, button);
+                    case 2     -> editor.onMouseUp(x, y, button);
+                    case 3     -> {
+                        int steps = (Math.abs(wheelDelta) >= 100)
+                                ? Math.round(wheelDelta / 120.0f)
+                                : wheelDelta;
+                        if (steps != 0) editor.onMouseScroll(x, y, steps * 48);
+                    }
+                    default -> {}
+                }
+            }
+        });
+
+        surface.maximize();
+        surface.requestFocus();
+
+        // Tools
+        renderer.init(config);
+        tools.register(placementTool);
+        tools.activate("Placement");
+
+        long last = System.nanoTime();
+        while (running && !surface.shouldClose()) {
+            long now = System.nanoTime();
+            float dt = (now - last) * 1e-9f;
+            last = now;
+
+            coreInput.beginFrame();
+
+            boolean camChanged = controller.update(dt);
+            if (camChanged) renderer.markDirty();
+
+            tools.update(coreInput, dt);
+
+            renderer.render(state, toolHUD);
+
+            RawImage frame = renderer.getFrame();
+            if (frame != null) {
+                if (editor != null) editor.drawOverlays(frame);
+                surface.present(frame); // GPU blit of CPU canvas into the window
+            }
+
+            coreInput.endFrame();
+
+            surface.pollEvents();
+            try { Thread.sleep(1); } catch (InterruptedException ignored) {}
         }
+
+        surface.close();
     }
 
     /* ========= getters ========= */
@@ -435,49 +407,58 @@ public class VPManager {
 
     public void centerCameraOnOrigin() { cameraManager.centerOnOrigin(); }
 
-    private static String mapKeycode(int keycode, int modifiers) {
+    // Accept both GLFW and legacy VK-like ranges
+    private static String mapKeycode(int keycode, int mods) {
+        // Letters (GLFW uses ASCII for A..Z)
         if (keycode >= 65 && keycode <= 90) {
             char c = (char) keycode;
             return "kb." + c;
         }
+        // Digits (main row)
         if (keycode >= 48 && keycode <= 57) {
-            switch (keycode) {
-                case 48: return InputManager.KB.DIGIT0;
-                case 49: return InputManager.KB.DIGIT1;
-                case 50: return InputManager.KB.DIGIT2;
-                case 51: return InputManager.KB.DIGIT3;
-                case 52: return InputManager.KB.DIGIT4;
-                case 53: return InputManager.KB.DIGIT5;
-                case 54: return InputManager.KB.DIGIT6;
-                case 55: return InputManager.KB.DIGIT7;
-                case 56: return InputManager.KB.DIGIT8;
-                case 57: return InputManager.KB.DIGIT9;
-            }
+            return switch (keycode) {
+                case 48 -> InputManager.KB.DIGIT0;
+                case 49 -> InputManager.KB.DIGIT1;
+                case 50 -> InputManager.KB.DIGIT2;
+                case 51 -> InputManager.KB.DIGIT3;
+                case 52 -> InputManager.KB.DIGIT4;
+                case 53 -> InputManager.KB.DIGIT5;
+                case 54 -> InputManager.KB.DIGIT6;
+                case 55 -> InputManager.KB.DIGIT7;
+                case 56 -> InputManager.KB.DIGIT8;
+                case 57 -> InputManager.KB.DIGIT9;
+                default -> InputManager.KB.ESC;
+            };
         }
-        if (keycode == 37) return InputManager.KB.LEFT;
-        if (keycode == 38) return InputManager.KB.UP;
-        if (keycode == 39) return InputManager.KB.RIGHT;
-        if (keycode == 40) return InputManager.KB.DOWN;
 
-        if (keycode == 16) return InputManager.KB.SHIFT;
-        if (keycode == 17) return InputManager.KB.CTRL;
-        if (keycode == 18) return InputManager.KB.ALT;
-        if (keycode == 27) return InputManager.KB.ESC;
-        if (keycode == 32) return InputManager.KB.SPACE;
-        if (keycode == 10 || keycode == 13) return InputManager.KB.ENTER;
+        // Arrows: GLFW (262..265), legacy (37..40)
+        if (keycode == 262 || keycode == 39) return InputManager.KB.RIGHT;
+        if (keycode == 263 || keycode == 37) return InputManager.KB.LEFT;
+        if (keycode == 264 || keycode == 40) return InputManager.KB.DOWN;
+        if (keycode == 265 || keycode == 38) return InputManager.KB.UP;
 
-        if (keycode == 187) return InputManager.KB.EQUAL;
-        if (keycode == 189) return InputManager.KB.MINUS;
-        if (keycode == 107) return InputManager.KB.NUM_PLUS;
-        if (keycode == 109) return InputManager.KB.NUM_MINUS;
+        // Modifiers (handle left/right)
+        if (keycode == 340 || keycode == 344 || keycode == 16) return InputManager.KB.SHIFT;
+        if (keycode == 341 || keycode == 345 || keycode == 17) return InputManager.KB.CTRL;
+        if (keycode == 342 || keycode == 346 || keycode == 18) return InputManager.KB.ALT;
+
+        // Common
+        if (keycode == 256 || keycode == 27) return InputManager.KB.ESC;    // ESC
+        if (keycode == 32) return InputManager.KB.SPACE;                    // SPACE
+        if (keycode == 257 || keycode == 10 || keycode == 13) return InputManager.KB.ENTER; // ENTER
+        if (keycode == 61 || keycode == 187) return InputManager.KB.EQUAL;  // '='
+        if (keycode == 45 || keycode == 189) return InputManager.KB.MINUS;  // '-'
+        if (keycode == 334) return InputManager.KB.NUM_PLUS;                // KP '+'
+        if (keycode == 333) return InputManager.KB.NUM_MINUS;               // KP '-'
 
         return InputManager.KB.ESC;
     }
 
     private static String mapMouseButton(int button) {
-        if (button == RigCallbacks.BUTTON_LEFT)   return InputManager.MS.LMB;
-        if (button == RigCallbacks.BUTTON_RIGHT)  return InputManager.MS.RMB;
-        if (button == RigCallbacks.BUTTON_MIDDLE) return InputManager.MS.MMB;
+        // GLFW: 0 LMB, 1 RMB, 2 MMB
+        if (button == 0) return InputManager.MS.LMB;
+        if (button == 1) return InputManager.MS.RMB;
+        if (button == 2) return InputManager.MS.MMB;
         return InputManager.MS.LMB;
     }
 

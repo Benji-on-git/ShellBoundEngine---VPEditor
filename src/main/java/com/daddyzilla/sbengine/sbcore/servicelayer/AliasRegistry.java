@@ -23,13 +23,13 @@ public final class AliasRegistry {
 
     /** Alias a SERVICE lookup as a callable method. Returns the service instance. */
     public static void service(String canonical, String domain, String name, String... also) {
-        am().registerMethod(canonical, _ -> SBAccess.getService(domain, name));
+        am().registerMethod(canonical, __unused -> SBAccess.getService(domain, name));
         for (String a : also) am().alias(a, canonical);
     }
 
     /** Alias a HELPER lookup (adapter) as a callable method. Returns the helper instance. */
     public static <T> void helper(String canonical, Class<T> type, String... also) {
-        am().registerMethod(canonical, _ -> SBAccess.as(type));
+        am().registerMethod(canonical, __unused -> SBAccess.as(type));
         for (String a : also) am().alias(a, canonical);
     }
 
@@ -38,3 +38,4 @@ public final class AliasRegistry {
         for (String a : also) am().alias(a, canonicalExisting);
     }
 }
+

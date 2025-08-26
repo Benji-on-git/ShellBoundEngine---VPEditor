@@ -53,7 +53,7 @@ public class SBJsonCacheLogic implements PersistentCacheLogic<SBJsonObjectLogic>
 
     @Override
     public SBJsonObjectLogic getOrCreate(String key) {
-        return data.getCache().computeIfAbsent(key.toLowerCase(), _ -> new SBJsonObjectLogic(new SBJsonObjectData()));
+        return data.getCache().computeIfAbsent(key.toLowerCase(), __unused -> new SBJsonObjectLogic(new SBJsonObjectData()));
     }
 
     @Override
@@ -118,3 +118,4 @@ public class SBJsonCacheLogic implements PersistentCacheLogic<SBJsonObjectLogic>
         throw new UnsupportedOperationException("SBJsonCacheData does not implement PersistentInterface");
     }
 }
+

@@ -1,8 +1,8 @@
 /**
  * ==============================================================
- * 
+ *
  *                          SBAccess
- * 
+ *
  * ==============================================================
  * ROLE
  *   Central static facade for all SBCore subsystems.
@@ -57,6 +57,16 @@ import java.util.Collection;
 import java.util.Set;
 import java.util.function.Function;
 
+// NEW: rendering bridge imports
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.DrawList;
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImage;
+import com.daddyzilla.sbengine.sbcore.services.rendering.gpurendering.bridge.Renderer2D;
+import com.daddyzilla.sbengine.sbcore.services.rendering.gpurendering.bridge.GpuViewportRenderer;
+import com.daddyzilla.sbengine.sbcore.services.rendering.gpurendering.bridge.SoftwareRenderer2D;
+import com.daddyzilla.sbengine.sbcore.services.rendering.gpurendering.gpurenderers.GPUBackend;
+import com.daddyzilla.sbengine.sbcore.services.rendering.gpurendering.gpurenderers.GPUFactory;
+import com.daddyzilla.sbengine.sbcore.services.rendering.gpurendering.platform.windows.SBGPUBackendWindows;
+import com.daddyzilla.sbengine.sbcore.services.sbinput.inputmanagers.InputManager;
 
 public final class SBAccess {
 
@@ -420,4 +430,104 @@ public final class SBAccess {
     // Convenience aliases to avoid long names at call sites:
     public interface CoreCameraContract { }
     public interface SBSurface  extends Ext.Surface  { }
+
+    // =====================================================================
+    // Viewport rendering facade (GPU+CPU fallback)
+    // =====================================================================
+
+    /** Facade your editor uses to render with GPU (or CPU fallback) + access input bus if desired. */
+    public interface RenderingFacade {
+        Renderer2D renderer();                // current renderer (GPU bridge or CPU fallback)
+        void useGPU(boolean on);
+        boolean isGPU();
+        void invalidateTexture(RawImage img); // notify backend a RawImage changed
+        void presentIfSoftware();             // no-op on GPU path
+        long glfwWindow();                    // for wiring adapters
+        void shutdown();
+        // Optional: expose your existing input bus if you like:
+        default InputManager input() { return null; }
+    }
+
+    /** Obtain the registered RenderingFacade (register via initRendering or setFacade). */
+    public static RenderingFacade rendering() {
+        RenderingFacade rf = as(RenderingFacade.class);
+        if (rf == null) {
+            throw new IllegalStateException("""
+                RenderingFacade not registered. Call SBAccess.initRendering(width, height, title, inputBus)
+                or SBAccess.setFacade(RenderingFacade.class, impl) during bootstrap.""");
+        }
+        return rf;
+    }
+
+    // ---- Convenience static shortcuts (so call sites stay terse) ----
+    public static Renderer2D renderer()                  { return rendering().renderer(); }
+    public static void       useGPU(boolean on)          { rendering().useGPU(on); }
+    public static boolean    isGPU()                     { return rendering().isGPU(); }
+    public static void       invalidateTexture(RawImage img) { rendering().invalidateTexture(img); }
+    public static void       presentIfSoftware()         { rendering().presentIfSoftware(); }
+    public static long       glfwWindow()                { return rendering().glfwWindow(); }
+    public static void       shutdownRendering()         { rendering().shutdown(); }
+
+    /**
+     * Bootstrap a default RenderingFacade that mirrors the smoke test behavior.
+     * This does not install GLFW callbacks (so your existing input system remains intact).
+     */
+    public static void initRendering(int width, int height, String title, InputManager inputBus) {
+        setFacade(RenderingFacade.class, new DefaultRenderingFacade(width, height, title, inputBus));
+    }
+
+    // --- Default facade implementation (mirrors GpuViewportSmoke structure) ---
+    private static final class DefaultRenderingFacade implements RenderingFacade {
+        private final GPUBackend backend;
+        private final SBGPUBackendWindows win;
+        private final SoftwareRenderer2D cpu;
+        private final Renderer2D gpu;
+        private Renderer2D current;
+        private final InputManager input;
+
+        DefaultRenderingFacade(int width, int height, String title, InputManager inputBus) {
+            this.backend = GPUFactory.create();
+            this.win = (SBGPUBackendWindows) backend;
+            this.win.init(title != null ? title : "ShellBound Viewport", width, height);
+
+            this.cpu = new SoftwareRenderer2D();
+            this.gpu = new GpuViewportRenderer(win);
+            this.current = gpu; // GPU by default
+
+            this.input = inputBus; // your existing bus (no callbacks set here)
+        }
+
+        @Override public Renderer2D renderer() { return current; }
+
+        @Override public void useGPU(boolean on) { this.current = on ? gpu : cpu; }
+
+        @Override public boolean isGPU() { return current == gpu; }
+
+        @Override public void invalidateTexture(RawImage img) {
+            if (img != null) win.invalidateTexture(img);
+        }
+
+        @Override public void presentIfSoftware() {
+            if (current != cpu) return; // GPU path handles present/poll internally at end()
+            RawImage frame = cpu.getFrameImage();
+            int W = win.getFramebufferWidth();
+            int H = win.getFramebufferHeight();
+
+            DrawList dl = new DrawList();
+            dl.beginFrame(W, H);
+            long h = dl.ensureImageHandle(frame);
+            dl.add(new DrawList.DrawCommand(h, 0, 0, W, H, 0xFFFFFFFF));
+            dl.endFrame();
+
+            backend.submit(dl);
+            backend.present();
+            win.pollEvents();
+        }
+
+        @Override public long glfwWindow() { return win.getWindow(); }
+
+        @Override public void shutdown() { win.shutdown(); }
+
+        @Override public InputManager input() { return input; }
+    }
 }

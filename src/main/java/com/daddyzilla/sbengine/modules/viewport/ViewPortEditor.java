@@ -8,15 +8,11 @@ import com.daddyzilla.sbengine.sbcore.bootstrap.Initializers.RenderingInitialize
 import com.daddyzilla.sbengine.sbcore.bridgelayer.AccessManager;
 import com.daddyzilla.sbengine.sbcore.productionlayer.productionlayerregistry.ProductionRegistry;
 
-/**
- * Headless entry point for the SBEngine Viewport Editor.
- * No Swing/AWT. Let VPManager/RIG own the window & render loop.
- */
 public final class ViewportEditor {
     private ViewportEditor() {}
 
     public static void main(String[] args) {
-        // 0) Ensure AccessManager singleton exists, then initialize it with your registry.
+        // 0) AccessManager singleton + production registry
         AccessManager.init();
         AccessManager.initialize(new ProductionRegistry(
             /* nbtFacadeManager   */ null,
@@ -33,22 +29,38 @@ public final class ViewportEditor {
             /* sbTypeCacheLogic   */ null
         ));
 
-        // 1) Register render/image/helpers + method-bus + aliases
+        // 1) Render/image/helpers + method-bus + aliases
         RenderingInitializer.init();
 
-        // 2) Register your camera viewport shorthand aliases ("Cam", "CamResize", etc.)
+        // 2) Camera shorthand aliases (“Cam*” helpers)
         CamShorthandInitializer.init();
 
-        // 3) Usual app setup
+        // 3) App config (logical size)
         VPConfig config = new VPConfig(1024, 768, false);
 
-        // 4) Construct the editor/viewport manager (now safe—SBAccess is ready)
-        VPManager manager = new VPManager(config);
+        // 4) Start the GPU bridge window now.  - Test GPU Window
+        //    - Title appears on the GLFW window
+        //    - F10 toggles GPU <-> CPU fallback (handled internally)
+        //    - Pass null for InputManager for now (we can wire later)
+       // RenderingInitializer.initGPUBridge(
+        //        1024, 768,
+        //        "Viewport Editor (GPU)",
+        //        null /* InputManager facade if you’ve registered one */
+       // );
 
-        // Optional: initial camera setup
+        // Optional: start in CPU mode instead of GPU
+        // RenderingInitializer.useGPU(false);
+
+        // 5) Build viewport manager
+        VPManager manager = new VPManager(config);
         manager.centerCameraOnOrigin();
 
-        // 5) Hand off to the engine’s main loop
-        manager.launch();
+        // 6) Hand off to your main loop
+        try {
+            manager.launch();
+        } finally {
+            // Ensure the GLFW window and GPU backend are released
+           // RenderingInitializer.shutdownGPUBridge(); - just commented this out to stop the second gpu test window.
+        }
     }
 }

@@ -27,7 +27,7 @@
  *
  * DESIGN NOTES:
  *   - Register services explicitly; nothing is auto-discovered.
- *   - Overwrites are allowed — last registration wins.
+ *   - Overwrites are allowed â€” last registration wins.
  *   - This does not enforce lifecycle (start/stop); caller manages that.
  *
  * EXAMPLE:
@@ -55,7 +55,7 @@ public final class ServiceRegistryHelper {
 
     /** Register a service under domain + name. */
     public void registerService(String domain, String name, Object service) {
-        domains.computeIfAbsent(domain, _ -> new ConcurrentHashMap<>())
+        domains.computeIfAbsent(domain, __unused -> new ConcurrentHashMap<>())
                .put(name, java.util.Objects.requireNonNull(service));
     }
 
@@ -80,3 +80,4 @@ public final class ServiceRegistryHelper {
         return (T) s;
     }
 }
+

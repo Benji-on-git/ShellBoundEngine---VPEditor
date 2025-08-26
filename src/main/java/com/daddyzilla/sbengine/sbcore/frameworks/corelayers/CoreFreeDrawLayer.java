@@ -12,10 +12,10 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * CoreFreeDrawLayer — pixel-based free drawing layer (chunked & sparse).
+ * CoreFreeDrawLayer â€” pixel-based free drawing layer (chunked & sparse).
  * - No CoreLayerContract changes.
  * - UI label via getTypeName(): "FreeDraw Layer".
- * - Uses FrameworkUtils for clamping, naming, world→screen conversion, culling, image ops, and SBGraphics2D adapters.
+ * - Uses FrameworkUtils for clamping, naming, worldâ†’screen conversion, culling, image ops, and SBGraphics2D adapters.
  */
 public final class CoreFreeDrawLayer implements CoreLayerContract {
 
@@ -90,7 +90,7 @@ public final class CoreFreeDrawLayer implements CoreLayerContract {
             int worldX = cx * chunkSize;
             int worldY = cy * chunkSize;
 
-            // WORLD → SCREEN origin
+            // WORLD â†’ SCREEN origin
             PointF s = FrameworkUtils.worldToScreenF(worldX, worldY, cam, screenW, screenH);
             int sx = Math.round(s.x);
             int sy = Math.round(s.y);
@@ -314,7 +314,7 @@ public final class CoreFreeDrawLayer implements CoreLayerContract {
 
     // ---------- Chunk helpers ----------
     private RawImage getOrCreateChunk(int cx, int cy) {
-        return chunks.computeIfAbsent(FrameworkUtils.pack2i(cx, cy), _ -> new RawImage(chunkSize, chunkSize));
+        return chunks.computeIfAbsent(FrameworkUtils.pack2i(cx, cy), __unused -> new RawImage(chunkSize, chunkSize));
     }
 
     private int minChunkX() { int m = Integer.MAX_VALUE; for (long k: chunks.keySet()) { int x = FrameworkUtils.unpackX(k); if (x < m) m = x; } return m; }
@@ -418,3 +418,4 @@ public final class CoreFreeDrawLayer implements CoreLayerContract {
         return out;
     }
 }
+

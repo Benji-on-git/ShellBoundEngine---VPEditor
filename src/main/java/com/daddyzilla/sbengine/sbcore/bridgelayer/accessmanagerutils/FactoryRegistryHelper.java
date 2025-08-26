@@ -28,7 +28,7 @@
  * DESIGN NOTES:
  *   - Factories are created once and registered here; they are not auto-discovered.
  *   - You can replace an existing factory by re-registering it.
- *   - This helper doesn’t cache instances — it delegates to the factory each call.
+ *   - This helper doesnâ€™t cache instances â€” it delegates to the factory each call.
  *
  * EXAMPLE:
  *   // Define a factory for Foo:
@@ -59,7 +59,7 @@ public final class FactoryRegistryHelper {
     /** Register a factory under domain + name. */
     public <T> void registerFactory(String domain, String name, ServiceFactory<T> factory) {
         java.util.Objects.requireNonNull(factory, "factory");
-        domains.computeIfAbsent(domain, _ -> new ConcurrentHashMap<>()).put(name, factory);
+        domains.computeIfAbsent(domain, __unused -> new ConcurrentHashMap<>()).put(name, factory);
     }
 
     /** Remove a factory by domain + name. */
@@ -95,3 +95,4 @@ public final class FactoryRegistryHelper {
         return (T) o;
     }
 }
+

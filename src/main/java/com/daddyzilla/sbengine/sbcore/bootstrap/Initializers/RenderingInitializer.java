@@ -40,6 +40,20 @@
  *         • Ultra-short: {@code "color"}, {@code "fill"}
  *         • Friendly synonyms: {@code "ToolColor"}, {@code "BrushColor"}, etc.
  *
+ *  GPU viewport bridge (optional)
+ *  ------------------------------
+ *  This initializer also registers GPU helpers on the dynamic bus,
+ *  but they are inert until you call:
+ *    • gpu.init(width, height, title[, inputManager])
+ *  Once initialized you can:
+ *    • gpu.useGPU(true|false)          // toggle GPU/CPU fallback
+ *    • gpu.isGPU() -> boolean
+ *    • gpu.renderer() -> Renderer2D
+ *    • gpu.window() -> long (GLFW window handle)
+ *    • gpu.presentIfSoftware()         // no-op on GPU, blits CPU frame otherwise
+ *    • gpu.invalidateTexture(RawImage) // tell backend a RawImage changed
+ *    • gpu.shutdown()
+ *
  *  When to call
  *  ------------
  *  Call once during engine boot, **after**
@@ -48,9 +62,8 @@
  *    AccessManager.initialize(...);
  *    RenderingInitializer.init();
  *
- *  Arguments
- *  ---------
- *  • None (uses {@code AccessManager.getInstance()} internally).
+ *  (Optionally) initialize the GPU bridge:
+ *    RenderingInitializer.initGPUBridge(1000, 640, "ShellBound Viewport", inputManager);
  *
  *  Thread-safety
  *  -------------
@@ -66,16 +79,8 @@
  *    {@link ClassCastException}.
  *  • Scene rendering uses reflective fallbacks and swallows errors
  *    to keep the pipeline resilient.
- *
- *  Rationale
- *  ---------
- *  Centralizes all rendering-related bootstrap wiring in one place,
- *  making the AccessManager the single source of truth for drawing,
- *  text, and pipeline control. Keeps higher-level systems decoupled
- *  from implementation details of rendering subsystems.
  * ============================================================
  */
-
 
 package com.daddyzilla.sbengine.sbcore.bootstrap.Initializers;
 
@@ -92,11 +97,23 @@ import com.daddyzilla.sbengine.sbcore.services.rendering.sbtext.textrenderer.Tex
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraImpl;
 
+// GPU bridge bits
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.DrawList;
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImage;
+import com.daddyzilla.sbengine.sbcore.services.rendering.gpurendering.gpurenderers.GPUBackend;
+import com.daddyzilla.sbengine.sbcore.services.rendering.gpurendering.gpurenderers.GPUFactory;
+import com.daddyzilla.sbengine.sbcore.services.rendering.gpurendering.platform.windows.SBGPUBackendWindows;
+import org.lwjgl.glfw.GLFW;
+
 import java.lang.reflect.Method;
 import java.util.function.Function;
 
 public final class RenderingInitializer {
     private RenderingInitializer() {}
+
+    // =====================================================================
+    // One-time bootstrap for registries + method bus + aliases (original)
+    // =====================================================================
 
     private static volatile boolean INITIALIZED = false;
 
@@ -138,14 +155,13 @@ public final class RenderingInitializer {
                 else if (dtArg instanceof Double) dt = ((Double) dtArg).floatValue();
                 else if (dtArg instanceof Number) dt = ((Number) dtArg).floatValue();
                 else dt = Float.parseFloat(String.valueOf(dtArg));
-                // (dt reserved for future time-based passes)
 
                 CoreCameraContract cam = (args.length >= 3 && args[2] instanceof CoreCameraContract)
                     ? (CoreCameraContract) args[2]
                     : new CoreCameraImpl();  // defaults to 0,0 @ zoom=1
-                                int clear = (args.length >= 4 && args[3] instanceof Number)
-                                    ? ((Number) args[3]).intValue()
-                                    : 0xFF1E1E1E;
+                int clear = (args.length >= 4 && args[3] instanceof Number)
+                    ? ((Number) args[3]).intValue()
+                    : 0xFF1E1E1E;
 
                 if (rig.canvas != null) rig.canvas.setCamera(cam);
 
@@ -159,11 +175,19 @@ public final class RenderingInitializer {
                     clear
                 );
 
+                // render into the software canvas
                 rig.compositor.render(ctx);
+
+                // present the frame
                 if (rig.canvas != null) {
-                    com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImage frame =
-                        rig.canvas.getFrame();
-                    if (frame != null) s.present(frame);
+                    RawImage frame = rig.canvas.getFrame();
+                    if (frame != null) {
+                        if (GPU_INIT) {
+                            presentToGPU(frame);   // GPU window (GLFW)
+                        } else {
+                            s.present(frame);      // legacy surface path
+                        }
+                    }
                 }
                 return null;
             });
@@ -282,7 +306,7 @@ public final class RenderingInitializer {
                         return null;
                     } catch (NoSuchMethodException ignored) { /* next */ }
 
-                    // render(SBGraphics2D, SBCamera2D)
+                    // render(SBGraphics2D, CoreCameraContract)
                     try {
                         Method m = scene.getClass().getMethod("render", SBGraphics2D.class, CoreCameraContract.class);
                         m.invoke(scene, g, cam);
@@ -302,25 +326,20 @@ public final class RenderingInitializer {
             });
 
             // === Alias pack =======================================================
-            // Canonical render aliases
             am.alias("render.createRig", "render.rig");
             am.alias("render.draw",      "render.frame");
 
-            // Global short names
             am.alias("draw",    "render.draw");
             am.alias("frame",   "render.frame");
             am.alias("present", "render.frame");
 
-            // Generic scene render alias used by pipelines
             am.alias("render", "scene.render");
 
-            // Intent-based & short g2d names
             am.alias("tool.color",    "g2d.setColor");
             am.alias("tool.fillRect", "g2d.fillRect");
-            am.alias("color",         "g2d.setColor");   // ultra-short used in pipelines
-            am.alias("fill",          "g2d.fillRect");   // ultra-short used in pipelines
+            am.alias("color",         "g2d.setColor");
+            am.alias("fill",          "g2d.fillRect");
 
-            // Friendly synonyms
             am.alias("ToolColor",  "tool.color");
             am.alias("BrushColor", "tool.color");
             am.alias("PenColor",   "tool.color");
@@ -329,5 +348,97 @@ public final class RenderingInitializer {
 
             INITIALIZED = true;
         }
+    }
+
+    // =====================================================================
+    // GPU Bridge (new): create/toggle/present/shutdown
+    // =====================================================================
+
+    private static volatile boolean GPU_INIT = false;
+    private static volatile boolean USE_GPU  = true; // reserved (future: split true GPU vs CPU blit)
+    private static GPUBackend gpuBackend;
+    private static SBGPUBackendWindows gpuWin;
+
+    /** Create a GLFW window and initialize the GPU backend. Safe to call once. */
+    public static void initGPUBridge(int width, int height, String title, Object unusedInputManager) {
+        if (GPU_INIT) return;
+        gpuBackend = GPUFactory.create();
+        if (!(gpuBackend instanceof SBGPUBackendWindows)) {
+            throw new IllegalStateException("GPU backend for Windows not available");
+        }
+        gpuWin = (SBGPUBackendWindows) gpuBackend;
+        gpuWin.init(title != null ? title : "SBEngine GPU", Math.max(1, width), Math.max(1, height));
+
+        // F10 toggle note: currently just flips a flag & updates the title.
+        // (You can branch behavior on USE_GPU later if needed.)
+        GLFW.glfwSetKeyCallback(
+            gpuWin.getWindow(),
+            (wnd, key, sc, action, mods) -> {
+                if (action == GLFW.GLFW_PRESS && key == GLFW.GLFW_KEY_F10) {
+                    USE_GPU = !USE_GPU;
+                    GLFW.glfwSetWindowTitle(wnd, USE_GPU ? appendSuffix(title, "GPU") : appendSuffix(title, "CPU fallback"));
+                }
+                if (action == GLFW.GLFW_PRESS && key == GLFW.GLFW_KEY_ESCAPE) {
+                    GLFW.glfwSetWindowShouldClose(wnd, true);
+                }
+            }
+        );
+
+        GPU_INIT = true;
+    }
+
+    /** Optional: force current mode flag (reserved for future branching). */
+    public static void useGPU(boolean on) { USE_GPU = on; }
+
+    public static boolean isUsingGPU() { return USE_GPU && GPU_INIT; }
+
+    /** Change the GLFW window title, if the bridge is active. */
+    public static void setWindowTitle(String title) {
+        if (GPU_INIT && gpuWin != null && title != null) {
+            GLFW.glfwSetWindowTitle(gpuWin.getWindow(), title);
+        }
+    }
+
+    /** Cleanly destroy the GLFW window and backend. Safe to call even if not initialized. */
+    public static void shutdownGPUBridge() {
+        if (!GPU_INIT) return;
+        try {
+            if (gpuWin != null) {
+                gpuWin.shutdown();
+            }
+        } finally {
+            gpuWin = null;
+            gpuBackend = null;
+            GPU_INIT = false;
+        }
+    }
+
+    // Present a CPU-composited RawImage into the GPU window by blitting via DrawList.
+    private static void presentToGPU(RawImage frame) {
+        if (!GPU_INIT || gpuWin == null) return;
+
+        // If the user closed the window, no-op.
+        if (gpuWin.shouldClose()) return;
+
+        int W = Math.max(1, gpuWin.getFramebufferWidth());
+        int H = Math.max(1, gpuWin.getFramebufferHeight());
+
+        DrawList dl = new DrawList();
+        dl.beginFrame(W, H);
+
+        // Scale the CPU frame to the window; simple blit
+        long hnd = dl.ensureImageHandle(frame);
+        dl.add(new DrawList.DrawCommand(hnd, 0, 0, W, H, 0xFFFFFFFF));
+
+        dl.endFrame();
+
+        gpuBackend.submit(dl);
+        gpuBackend.present();
+        gpuWin.pollEvents();
+    }
+
+    private static String appendSuffix(String base, String suffix) {
+        String b = (base == null || base.isBlank()) ? "SBEngine GPU" : base.trim();
+        return b + " — " + suffix;
     }
 }

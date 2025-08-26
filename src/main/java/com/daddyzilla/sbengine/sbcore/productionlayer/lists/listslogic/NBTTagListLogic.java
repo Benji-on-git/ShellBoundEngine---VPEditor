@@ -14,7 +14,7 @@ public class NBTTagListLogic extends UniversalRegistryLogic<NBTTagInterface, NBT
     }
 
     private void init() {
-        register("end",        (byte) 0x00, _ -> null);
+        register("end",        (byte) 0x00, __unused -> null);
         register("byte",       (byte) 0x01, args -> new ByteTagLogic(new ByteTagData((byte) args[0])));
         register("short",      (byte) 0x02, args -> new ShortTagLogic(new ShortTagData((short) args[0])));
         register("int",        (byte) 0x03, args -> new IntTagLogic(new IntTagData((int) args[0])));
@@ -29,7 +29,8 @@ public class NBTTagListLogic extends UniversalRegistryLogic<NBTTagInterface, NBT
             listData.setElementType(elementType);
             return new ListTagLogic(listData);
         });
-        register("compound",   (byte) 0x0A, _ -> new CompoundTagLogic(new CompoundTagData()));
+        register("compound",   (byte) 0x0A, __unused -> new CompoundTagLogic(new CompoundTagData()));
         register("long_array", (byte) 0x0C, args -> new LongArrayTagLogic(new LongArrayTagData((long[]) args[0])));
     }
 }
+

@@ -1,6 +1,6 @@
 /**
  * ============================================================
- *  SBEngine – UiKit
+ *  SBEngine â€“ UiKit
  * ============================================================
  *  Layer: Frameworks / CoreKits
  *
@@ -14,19 +14,19 @@
  *
  *  What it does
  *  ------------
- *  • Stores concrete instances of:
+ *  â€¢ Stores concrete instances of:
  *      - {@link RendererInterface} (low-level drawing backend).
  *      - {@link AssetsInterface}   (asset lookup/management).
  *
- *  • Provides:
+ *  â€¢ Provides:
  *      - {@link #provide(RendererInterface, AssetsInterface)}  
- *        → supply the implementations once during boot.
+ *        â†’ supply the implementations once during boot.
  *
  *      - {@link #install(AccessManager)}  
- *        → registers methods and aliases for global access:
- *          • {@code ui.renderer.get} → returns renderer instance.  
- *          • {@code ui.assets.get}   → returns assets instance.  
- *          • Aliases: {@code renderer.ui}, {@code assets.ui}.
+ *        â†’ registers methods and aliases for global access:
+ *          â€¢ {@code ui.renderer.get} â†’ returns renderer instance.  
+ *          â€¢ {@code ui.assets.get}   â†’ returns assets instance.  
+ *          â€¢ Aliases: {@code renderer.ui}, {@code assets.ui}.
  *
  *  Usage
  *  -----
@@ -67,11 +67,12 @@ public final class UiKit {
 
     /** Expose to the access bus so modules can fetch them via SBAccess/AccessManager. */
     public static void install(AccessManager am) {
-        am.registerMethod("ui.renderer.get",_ -> RENDERER);
-        am.registerMethod("ui.assets.get",   _ -> ASSETS);
+        am.registerMethod("ui.renderer.get",__unused -> RENDERER);
+        am.registerMethod("ui.assets.get",   __unused -> ASSETS);
 
         // convenient aliases
         am.alias("renderer.ui", "ui.renderer.get");
         am.alias("assets.ui",   "ui.assets.get");
     }
 }
+

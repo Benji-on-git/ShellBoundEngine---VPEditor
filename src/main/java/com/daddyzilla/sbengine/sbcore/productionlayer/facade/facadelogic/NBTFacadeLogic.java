@@ -22,7 +22,7 @@ public class NBTFacadeLogic {
     }
 
     private void initialize() {
-        register("end", (byte) 0x00, _ -> null);
+        register("end", (byte) 0x00, __unused -> null);
         register("byte", (byte) 0x01, args -> new ByteTagLogic(new ByteTagData((byte) args[0])));
         register("short", (byte) 0x02, args -> new ShortTagLogic(new ShortTagData((short) args[0])));
         register("int", (byte) 0x03, args -> new IntTagLogic(new IntTagData((int) args[0])));
@@ -37,7 +37,7 @@ public class NBTFacadeLogic {
             listData.setElementType(elementType);
             return new ListTagLogic(listData);
         });
-        register("compound", (byte) 0x0A, _ -> new CompoundTagLogic(new CompoundTagData()));
+        register("compound", (byte) 0x0A, __unused -> new CompoundTagLogic(new CompoundTagData()));
     }
 
     public void register(String name, byte id, SBUniversalInterface<NBTTagInterface> factory) {
@@ -54,3 +54,4 @@ public class NBTFacadeLogic {
 
     // Additional methods or interfaces (e.g., SBMethodResolver) can be added here if needed.
 }
+
