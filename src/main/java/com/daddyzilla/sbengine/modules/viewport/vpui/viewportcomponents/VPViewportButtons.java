@@ -1,7 +1,7 @@
 package com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents;
 
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPManager;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SB2DCanvas;
+import com.daddyzilla.sbengine.sbcore.services.rendering.sbcompositor.SB2DCanvas;
 
 /**
  * RIG/SBEngine version of the old Swing toolbar.

@@ -2,7 +2,7 @@ package com.daddyzilla.sbengine.modules.viewport.vpbackend;
 
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraImpl;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImage;
 import com.daddyzilla.sbengine.sbcore.services.sbscheduler.SBTask;
 import com.daddyzilla.sbengine.sbcore.services.sbscheduler.SBTaskHandle;
 import com.daddyzilla.sbengine.sbcore.services.sbscheduler.SBTaskScheduler;
@@ -53,7 +53,7 @@ public class SBHWController {
         // TODO: issue GPU draw calls from SceneGraph using camera
     }
 
-    public void present(SBRawImage frame) {
+    public void present(RawImage frame) {
         if (!initialized) { warn("[SBHWController] present() before init()."); return; }
         if (frame == null) return;
         // TODO: upload frame to texture, draw fullscreen quad, swap buffers

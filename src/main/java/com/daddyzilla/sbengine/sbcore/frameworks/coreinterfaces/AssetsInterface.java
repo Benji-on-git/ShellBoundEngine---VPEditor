@@ -13,7 +13,7 @@
  *  What it defines
  *  ---------------
  *  • {@link #get(String)}  
- *    Retrieves an {@link SBRawImage} associated with the given key.  
+ *    Retrieves an {@link RawImage} associated with the given key.  
  *    - Keys are implementation-specific (e.g. "icons.save", "ui.cursor").  
  *    - Returns {@code null} if no asset is bound to the key.
  *
@@ -46,8 +46,8 @@
 
 package com.daddyzilla.sbengine.sbcore.frameworks.coreinterfaces;
 
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImage;
 
 public interface AssetsInterface {
-    SBRawImage get(String key);
+    RawImage get(String key);
 }

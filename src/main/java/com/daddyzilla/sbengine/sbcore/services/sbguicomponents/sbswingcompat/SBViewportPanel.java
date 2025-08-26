@@ -2,8 +2,8 @@ package com.daddyzilla.sbengine.sbcore.services.sbguicomponents.sbswingcompat;
 
 import javax.swing.*;
 
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.backend.SBCanvasSurface;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImage;
+import com.daddyzilla.sbengine.sbcore.services.rendering.sbcompositor.backend.SBCanvasSurface;
 
 import java.awt.*;
 import java.awt.geom.AffineTransform;
@@ -18,7 +18,7 @@ import java.util.function.Consumer;
 public final class SBViewportPanel implements SBCanvasSurface {
 
     // ===== Engine-facing state =====
-    private volatile SBRawImage frame;   // last device-pixel frame
+    private volatile RawImage frame;   // last device-pixel frame
     private volatile int logicalW;       // logical size (Swing layout)
     private volatile int logicalH;
     private volatile int scaleX = 1;     // device scale (from Bridge GC)
@@ -39,7 +39,7 @@ public final class SBViewportPanel implements SBCanvasSurface {
     /* ================= SBViewportSurface ================= */
 
     @Override
-    public void present(SBRawImage frame) {
+    public void present(RawImage frame) {
         this.frame = frame;
         bridge.repaintIfShowing();
     }
@@ -119,7 +119,7 @@ public final class SBViewportPanel implements SBCanvasSurface {
 
         @Override
         protected void paintComponent(Graphics g) {
-            final SBRawImage fb = frame;
+            final RawImage fb = frame;
 
             Graphics2D g2 = (Graphics2D) g.create();
             try {

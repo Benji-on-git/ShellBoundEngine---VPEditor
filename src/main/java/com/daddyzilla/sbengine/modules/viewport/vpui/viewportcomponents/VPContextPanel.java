@@ -1,11 +1,11 @@
 package com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents;
 
-import static com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImageAccess.*;
+import static com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImageAccess.*;
 
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPManager;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.systemcolor.ColorObject;
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImage;
+import com.daddyzilla.sbengine.sbcore.services.rendering.cpurendering.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.services.rendering.sbcolor.systemcolor.ColorObject;
 
 /**
  * Headless context panel (no Swing/AWT).
@@ -47,7 +47,7 @@ public final class VPContextPanel {
 
     /** RIG host bridge for text + repaint. */
     public interface Listener {
-        void drawText(SBRawImage dst, int x, int y, String text, int argb);
+        void drawText(RawImage dst, int x, int y, String text, int argb);
         void requestRepaint();
     }
 
@@ -77,7 +77,7 @@ public final class VPContextPanel {
     public boolean isVisible() { return visible; }
 
     /** Host calls when it wants the panel to render into dst. */
-    public void draw(SBRawImage dst) {
+    public void draw(RawImage dst) {
         if (!visible) return;
 
         // keep in sync with target size if host didn't set explicitly

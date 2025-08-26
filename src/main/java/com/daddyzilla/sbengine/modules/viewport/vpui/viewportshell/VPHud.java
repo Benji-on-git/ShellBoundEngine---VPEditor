@@ -1,8 +1,8 @@
 package com.daddyzilla.sbengine.modules.viewport.vpui.viewportshell;
 
 import com.daddyzilla.sbengine.sbcore.frameworks.corecanvas.CanvasMode;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImage;
+import com.daddyzilla.sbengine.sbcore.services.rendering.cpurendering.graphics2d.SBGraphics2D;
 
 import java.lang.reflect.Method;
 
@@ -79,7 +79,7 @@ public final class VPHud {
         syncToggle("Snap", v);
     }
 
-    public void draw(SBRawImage dst) {
+    public void draw(RawImage dst) {
         if (sbcoreHud != null && mDraw != null) {
             safeInvoke(mDraw, sbcoreHud, dst);
         } else {
@@ -116,7 +116,7 @@ public final class VPHud {
             // Common methods we’ll try to use if they exist:
             mSetPos   = find(cls, "setPosition", int.class, int.class);
             mSetSize  = find(cls, "setSize", int.class, int.class);
-            mDraw     = find(cls, "draw", SBRawImage.class);
+            mDraw     = find(cls, "draw", RawImage.class);
             mContains = find(cls, "contains", int.class, int.class);
             mMouseDown= find(cls, "onMouseDown", int.class, int.class, int.class);
 
@@ -246,7 +246,7 @@ public final class VPHud {
             return mx>=x && mx<x+w && my>=y && my<y+h;
         }
 
-        void draw(SBRawImage dst, CanvasMode mode, boolean grid, boolean snap) {
+        void draw(RawImage dst, CanvasMode mode, boolean grid, boolean snap) {
             SBGraphics2D g = dst.createGraphics();
 
             // bar background

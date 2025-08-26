@@ -21,9 +21,9 @@ package com.daddyzilla.sbengine.sbcore.services.sbtools.sbutils;
 
 import javax.swing.*;
 
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImage;
+import com.daddyzilla.sbengine.sbcore.services.rendering.sbcompositor.backend.SBCanvasSurface;
 import com.daddyzilla.sbengine.sbcore.services.sbguicomponents.sbswingcompat.SBViewportPanel;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.backend.SBCanvasSurface;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
 
 import java.awt.*;
 import java.util.Objects;
@@ -94,7 +94,7 @@ public final class ViewPortHostUtil {
     }
 
     /** Present a new frame from your engine to the surface (thread-safe for callers). */
-    public static void present(SBCanvasSurface surface, SBRawImage frame) {
+    public static void present(SBCanvasSurface surface, RawImage frame) {
         surface.present(frame);
     }
 

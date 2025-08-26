@@ -7,7 +7,7 @@
  *  Purpose
  *  -------
  *  Provides central helpers for drawing and manipulating raw
- *  images ({@link SBRawImage}). Acts as a thin, stable wrapper
+ *  images ({@link RawImage}). Acts as a thin, stable wrapper
  *  around {@link FrameworkUtils}’s image operations so that
  *  higher-level code can depend on a single facade without
  *  needing to import the full framework helper set.
@@ -15,23 +15,23 @@
  *  Features
  *  --------
  *  • Drawing:
- *      - {@link #drawAt(SBGraphics2D, SBRawImage, int, int)}  
+ *      - {@link #drawAt(SBGraphics2D, RawImage, int, int)}  
  *        Draw an image at (x,y) without scaling.  
  *
- *      - {@link #drawScaled(SBGraphics2D, SBRawImage, int, int, int, int)}  
+ *      - {@link #drawScaled(SBGraphics2D, RawImage, int, int, int, int)}  
  *        Draw an image scaled into the specified rectangle.  
  *
- *      - {@link #drawCentered(SBGraphics2D, SBRawImage, int, int, int, int, boolean, int)}  
+ *      - {@link #drawCentered(SBGraphics2D, RawImage, int, int, int, int, boolean, int)}  
  *        Draw centered inside a box, maintaining aspect ratio
  *        and optional upscaling, with padding.  
  *
  *  • Image operations (delegates to FrameworkUtils):  
- *      - {@link #scaleImageNN(SBRawImage, int, int)} – nearest-neighbor resize.  
- *      - {@link #applyOpacity(SBRawImage, float)} – apply alpha (0..1).  
- *      - {@link #scaleAndApplyOpacityNN(SBRawImage, int, int, float)} – combine scale + opacity.  
- *      - {@link #copyImage(SBRawImage)} – full copy.  
- *      - {@link #readARGB(SBRawImage, int, int)} – read pixel ARGB.  
- *      - {@link #writeARGB(SBRawImage, int, int, int)} – write pixel ARGB.  
+ *      - {@link #scaleImageNN(RawImage, int, int)} – nearest-neighbor resize.  
+ *      - {@link #applyOpacity(RawImage, float)} – apply alpha (0..1).  
+ *      - {@link #scaleAndApplyOpacityNN(RawImage, int, int, float)} – combine scale + opacity.  
+ *      - {@link #copyImage(RawImage)} – full copy.  
+ *      - {@link #readARGB(RawImage, int, int)} – read pixel ARGB.  
+ *      - {@link #writeARGB(RawImage, int, int, int)} – write pixel ARGB.  
  *
  *  Usage
  *  -----
@@ -55,8 +55,8 @@
 
 package com.daddyzilla.sbengine.sbcore.helpers.coreutils;
 
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImage;
+import com.daddyzilla.sbengine.sbcore.services.rendering.cpurendering.graphics2d.SBGraphics2D;
 
 /**
  * ImageUtils — central helpers for icon and raw image drawing.
@@ -70,19 +70,19 @@ public final class ImageUtils {
     /* -------------------- Drawing -------------------- */
 
     /** Draw an image at (x,y) without scaling. */
-    public static boolean drawAt(SBGraphics2D g, SBRawImage img, int x, int y) {
+    public static boolean drawAt(SBGraphics2D g, RawImage img, int x, int y) {
         if (img == null) return false;
         return FrameworkUtils.drawImageAt(g, img, x, y);
     }
 
     /** Draw an image scaled into (w,h) box. */
-    public static void drawScaled(SBGraphics2D g, SBRawImage img, int x, int y, int w, int h) {
+    public static void drawScaled(SBGraphics2D g, RawImage img, int x, int y, int w, int h) {
         if (img == null) return;
         FrameworkUtils.drawImageScaled(g, img, x, y, w, h);
     }
 
     /** Convenience: draw centered inside given box, keeping aspect. */
-    public static void drawCentered(SBGraphics2D g, SBRawImage img,
+    public static void drawCentered(SBGraphics2D g, RawImage img,
                                     int boxX, int boxY, int boxW, int boxH,
                                     boolean allowUpscale, int padding) {
         if (img == null) return;
@@ -107,7 +107,7 @@ public final class ImageUtils {
         if (dw == iw && dh == ih) {
             FrameworkUtils.drawImageAt(g, img, dx, dy);
         } else {
-            SBRawImage scaled = FrameworkUtils.scaleImageNN(img, dw, dh);
+            RawImage scaled = FrameworkUtils.scaleImageNN(img, dw, dh);
             if (!FrameworkUtils.drawImageAt(g, scaled, dx, dy)) {
                 FrameworkUtils.drawImageScaled(g, scaled, dx, dy, dw, dh);
             }
@@ -117,32 +117,32 @@ public final class ImageUtils {
     /* -------------------- Image ops (delegates) -------------------- */
 
     /** Nearest-neighbor scaled copy. */
-    public static SBRawImage scaleImageNN(SBRawImage src, int newW, int newH) {
+    public static RawImage scaleImageNN(RawImage src, int newW, int newH) {
         return FrameworkUtils.scaleImageNN(src, newW, newH);
     }
 
     /** Apply opacity (0..1) to a copy. */
-    public static SBRawImage applyOpacity(SBRawImage src, float opacity) {
+    public static RawImage applyOpacity(RawImage src, float opacity) {
         return FrameworkUtils.applyOpacity(src, opacity);
     }
 
     /** NN scale + apply opacity (0..1) in one go. */
-    public static SBRawImage scaleAndApplyOpacityNN(SBRawImage src, int newW, int newH, float opacity) {
+    public static RawImage scaleAndApplyOpacityNN(RawImage src, int newW, int newH, float opacity) {
         return FrameworkUtils.scaleAndApplyOpacityNN(src, newW, newH, opacity);
     }
 
     /** Full pixel-for-pixel copy. */
-    public static SBRawImage copyImage(SBRawImage src) {
+    public static RawImage copyImage(RawImage src) {
         return FrameworkUtils.copyImage(src);
     }
 
     /** Read ARGB pixel (0xAARRGGBB) at (x,y). */
-    public static int readARGB(SBRawImage img, int x, int y) {
+    public static int readARGB(RawImage img, int x, int y) {
         return FrameworkUtils.readARGB(img, x, y);
     }
 
     /** Write ARGB pixel (0xAARRGGBB) at (x,y). */
-    public static void writeARGB(SBRawImage img, int x, int y, int argb) {
+    public static void writeARGB(RawImage img, int x, int y, int argb) {
         FrameworkUtils.writeARGB(img, x, y, argb);
     }
 }

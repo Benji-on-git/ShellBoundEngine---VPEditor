@@ -4,8 +4,7 @@ import java.lang.reflect.Field;
 
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraImpl;
-
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgeometry.IntRect2D;
+import com.daddyzilla.sbengine.sbcore.services.rendering.sbgeometry.IntRect2D;
 
 /**
  * Dedicated camera for thumbnails.

@@ -1,15 +1,15 @@
 package com.daddyzilla.sbengine.modules.viewport.vpui.viewportshell;
 
-import static com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImageAccess.*;
+import static com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImageAccess.*;
 
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPManager;
 import com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.layers.VPLayerPanel;
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CameraController;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SB2DCanvas;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.systemcolor.ColorObject;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.textrenderer.TextRenderer;
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImage;
+import com.daddyzilla.sbengine.sbcore.services.rendering.cpurendering.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.services.rendering.sbcolor.systemcolor.ColorObject;
+import com.daddyzilla.sbengine.sbcore.services.rendering.sbcompositor.SB2DCanvas;
+import com.daddyzilla.sbengine.sbcore.services.rendering.sbtext.textrenderer.TextRenderer;
 
 /**
  * Headless viewport panel (no Swing/AWT).
@@ -47,7 +47,7 @@ public final class VPViewportPanel {
     private int panelY = UI_MARGIN;
 
     private VPLayerPanel layerPanel;                  // the UI panel (draws into its own buffer)
-    private SBRawImage   layerPanelImg;               // buffer for the panel drawing
+    private RawImage   layerPanelImg;               // buffer for the panel drawing
 
     public VPViewportPanel(VPManager vpManager) {
         this.vpManager = vpManager;
@@ -68,7 +68,7 @@ public final class VPViewportPanel {
 
         // Create the Layers panel with a tiny text bridge (render via SBTextRenderer).
         this.layerPanel = new VPLayerPanel(vpManager, LAYER_PANEL_W, 1, new VPLayerPanel.PanelListener() {
-            @Override public void drawText(SBRawImage dst, int x, int y, String text, int argb) {
+            @Override public void drawText(RawImage dst, int x, int y, String text, int argb) {
                 SBGraphics2D gg = dst.createGraphics();
                 TextRenderer.drawText(gg, text, x, y, LAYER_TEXT_SCALE, argb);
             }
@@ -107,7 +107,7 @@ public final class VPViewportPanel {
     public void toggleLayers() { this.showLayers = !this.showLayers; }
 
     /** Render viewport if needed and composite into the given target (1:1). */
-    public void draw(SBRawImage target) {
+    public void draw(RawImage target) {
         // keep our size in sync with target (if host didn't setSize explicitly)
         int tw = width(target), th = height(target);
         if (tw != width || th != height) {
@@ -120,7 +120,7 @@ public final class VPViewportPanel {
         }
 
         // Make sure the SB2DCanvas framebuffer matches our panel size
-        SBRawImage frame = sbCanvas.getFrame();
+        RawImage frame = sbCanvas.getFrame();
         if (frame == null || width(frame) != width || height(frame) != height) {
             vpManager.onViewportResized(width, height); // triggers sbCanvas.resize(...)
             // renderNow() replacement:
@@ -186,7 +186,7 @@ public final class VPViewportPanel {
         int ph = Math.max(1, height - UI_MARGIN * 2);
         int pw = Math.min(LAYER_PANEL_W, Math.max(120, width / 2)); // keep sane on small windows
         if (layerPanelImg == null || width(layerPanelImg) != pw || height(layerPanelImg) != ph) {
-            layerPanelImg = new SBRawImage(pw, ph, 0x00000000); // transparent
+            layerPanelImg = new RawImage(pw, ph, 0x00000000); // transparent
             // When the buffer changes, force the panel to redraw
             forceRenderNext = true;
         }
@@ -195,7 +195,7 @@ public final class VPViewportPanel {
 
     // ---- Fallback (headless, no text) -------------------------------------------
 
-    private void drawFallback(SBRawImage dst) {
+    private void drawFallback(RawImage dst) {
         SBGraphics2D g = dst.createGraphics();
         g.setColor(BG_FALLBACK.argb()).fillRect(0, 0, width(dst), height(dst));
         // simple “X” and border as a visual indicator

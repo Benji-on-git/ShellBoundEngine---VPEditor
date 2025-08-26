@@ -1,0 +1,7 @@
+--release
+21
+-cp
+lib/lwjgl-glfw-javadoc.jar;lib/lwjgl-glfw-natives-windows.jar;lib/lwjgl-glfw-sources.jar;lib/lwjgl-glfw.jar;lib/lwjgl-javadoc.jar;lib/lwjgl-natives-windows.jar;lib/lwjgl-opengl-javadoc.jar;lib/lwjgl-opengl-natives-windows.jar;lib/lwjgl-opengl-sources.jar;lib/lwjgl-opengl.jar;lib/lwjgl-sources.jar;lib/lwjgl-vulkan-javadoc.jar;lib/lwjgl-vulkan-sources.jar;lib/lwjgl-vulkan.jar;lib/lwjgl.jar
+-d
+bin
+@gpu_sources.txt

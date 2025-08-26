@@ -39,9 +39,9 @@
  *        → delegates to {@link LayerRenderUtils#removeLayer}.
  *
  *  • Image utilities:
- *      - {@link #scaleImageNN(SBRawImage, int, int)}
+ *      - {@link #scaleImageNN(RawImage, int, int)}
  *        → delegates to {@link ImageUtils#scaleImageNN}.
- *      - {@link #applyOpacity(SBRawImage, float)}
+ *      - {@link #applyOpacity(RawImage, float)}
  *        → delegates to {@link ImageUtils#applyOpacity}.
  *
  *  Usage
@@ -71,9 +71,9 @@ import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraCon
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayerContract;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreRenderable2D;
 import com.daddyzilla.sbengine.sbcore.helpers.coreutils.*;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgeometry.IntRect2D;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImage;
+import com.daddyzilla.sbengine.sbcore.services.rendering.cpurendering.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.services.rendering.sbgeometry.IntRect2D;
 
 public final class FrameworkFacadeImpl implements FrameworkFacade {
 
@@ -125,12 +125,12 @@ public final class FrameworkFacadeImpl implements FrameworkFacade {
     }
 
     @Override
-    public SBRawImage scaleImageNN(SBRawImage src, int newW, int newH) {
+    public RawImage scaleImageNN(RawImage src, int newW, int newH) {
         return ImageUtils.scaleImageNN(src, newW, newH);
     }
 
     @Override
-    public SBRawImage applyOpacity(SBRawImage src, float opacity) {
+    public RawImage applyOpacity(RawImage src, float opacity) {
         return ImageUtils.applyOpacity(src, opacity);
     }
 }

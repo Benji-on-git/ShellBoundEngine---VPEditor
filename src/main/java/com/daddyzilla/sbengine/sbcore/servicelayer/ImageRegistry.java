@@ -1,8 +1,8 @@
 package com.daddyzilla.sbengine.sbcore.servicelayer;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.AccessManager;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImageAccess;
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImage;
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImageAccess;
 
 /**
  * Wires image creation and common SBRawImage helpers into SBAccess:
@@ -19,12 +19,12 @@ public final class ImageRegistry {
     /** Call once at startup (e.g., inside RenderingInitializer.init()). */
     public static void register(AccessManager am) {
         // ---- Factory: image:raw -------------------------------------------------
-        ServiceFactory<SBRawImage> rawFactory = (Object... params) -> {
+        ServiceFactory<RawImage> rawFactory = (Object... params) -> {
             if (params.length < 2) throw new IllegalArgumentException("image:raw(w,h[,argb])");
             int w    = ((Number) params[0]).intValue();
             int h    = ((Number) params[1]).intValue();
             int argb = (params.length >= 3) ? ((Number) params[2]).intValue() : 0x00000000;
-            return new SBRawImage(Math.max(1, w), Math.max(1, h), argb);
+            return new RawImage(Math.max(1, w), Math.max(1, h), argb);
         };
         am.registerFactory(DOMAIN, FACTORY_RAW, rawFactory);
 
@@ -38,26 +38,26 @@ public final class ImageRegistry {
         am.alias("img.create",   "image.new");
 
         // ---- Method bus: queries ------------------------------------------------
-        am.registerMethod("image.width",  (Object[] args) -> ((SBRawImage) args[0]).getWidth());
-        am.registerMethod("image.height", (Object[] args) -> ((SBRawImage) args[0]).getHeight());
-        am.registerMethod("image.pixels", (Object[] args) -> SBRawImageAccess.pixels((SBRawImage) args[0]));
+        am.registerMethod("image.width",  (Object[] args) -> ((RawImage) args[0]).getWidth());
+        am.registerMethod("image.height", (Object[] args) -> ((RawImage) args[0]).getHeight());
+        am.registerMethod("image.pixels", (Object[] args) -> RawImageAccess.pixels((RawImage) args[0]));
 
         // ---- Method bus: blit ---------------------------------------------------
         // image.blit(src, dst, dx, dy)    -> full blit at (dx,dy)
         am.registerMethod("image.blit", (Object[] args) -> {
             if (args.length < 4) throw new IllegalArgumentException("image.blit(src, dst, dx, dy)");
-            SBRawImage src = (SBRawImage) args[0];
-            SBRawImage dst = (SBRawImage) args[1];
+            RawImage src = (RawImage) args[0];
+            RawImage dst = (RawImage) args[1];
             int dx = ((Number) args[2]).intValue();
             int dy = ((Number) args[3]).intValue();
-            SBRawImageAccess.blit(src, dst, dx, dy);
+            RawImageAccess.blit(src, dst, dx, dy);
             return null;
         });
 
         // ---- Method bus: g2d creation ------------------------------------------
         am.registerMethod("g2d.from", (Object[] args) -> {
             if (args.length < 1) throw new IllegalArgumentException("g2d.from(image)");
-            SBRawImage img = (SBRawImage) args[0];
+            RawImage img = (RawImage) args[0];
             return img.createGraphics();
         });
         am.alias("g2d",      "g2d.from");

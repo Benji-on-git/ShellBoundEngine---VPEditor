@@ -2,8 +2,8 @@ package com.daddyzilla.sbengine.modules.viewport.vpbackend;
 
 import java.util.function.Consumer;
 
-import com.daddyzilla.sbengine.sbcore.services.sbgpu.gpurenderers.SBGPUBackend;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBDrawList;
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.DrawList;
+import com.daddyzilla.sbengine.sbcore.services.rendering.gpurendering.gpurenderers.GPUBackend;
 
 /**
  * Small helper to build a frame's command list and push it to the selected backend.
@@ -11,15 +11,15 @@ import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.
  */
 public final class VPFrameRunner {
 
-    private final SBGPUBackend backend;
+    private final GPUBackend backend;
 
-    public VPFrameRunner(SBGPUBackend backend) {
+    public VPFrameRunner(GPUBackend backend) {
         this.backend = backend;
     }
 
     /** width/height are the current drawable size in pixels. */
-    public void runFrame(int width, int height, Consumer<SBDrawList> record) {
-        SBDrawList list = new SBDrawList();
+    public void runFrame(int width, int height, Consumer<DrawList> record) {
+        DrawList list = new DrawList();
         list.beginFrame(width, height);
         try {
             record.accept(list);

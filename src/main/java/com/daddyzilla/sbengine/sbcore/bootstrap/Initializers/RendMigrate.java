@@ -16,9 +16,9 @@
  *  Invoking {@code RendMigrate.install(accessManager)} will:
  *    1) Register renderer-interface draw methods on the
  *       {@link AccessManager} bus:
- *         • {@code "ri.drawText"}  – draw text into an {@link SBRawImage}
- *         • {@code "ri.fillRect"}  – fill a rectangle into an {@link SBRawImage}
- *         • {@code "ri.drawImage"} – draw an {@link SBRawImage} into another
+ *         • {@code "ri.drawText"}  – draw text into an {@link RawImage}
+ *         • {@code "ri.fillRect"}  – fill a rectangle into an {@link RawImage}
+ *         • {@code "ri.drawImage"} – draw an {@link RawImage} into another
  *    2) Resolve the active {@link RendererInterface} via
  *       {@code SBAccess.invoke("ui.renderer.get")}.
  *    3) Expose optional short aliases:
@@ -64,7 +64,7 @@ package com.daddyzilla.sbengine.sbcore.bootstrap.Initializers;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.AccessManager;
 import com.daddyzilla.sbengine.sbcore.frameworks.coreinterfaces.RendererInterface;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImage;
 import com.daddyzilla.sbengine.sbcore.accesspoint.SBAccess;
 
 public final class RendMigrate {
@@ -83,7 +83,7 @@ public final class RendMigrate {
                 if (a.length < 6)
                     throw new IllegalArgumentException("ri.drawText(dst, text, x, y, scale, argb)");
 
-                SBRawImage dst = (SBRawImage) a[0];
+                RawImage dst = (RawImage) a[0];
                 String text    = String.valueOf(a[1]);
                 int x          = ((Number)a[2]).intValue();
                 int y          = ((Number)a[3]).intValue();
@@ -102,7 +102,7 @@ public final class RendMigrate {
                 if (a.length < 6)
                     throw new IllegalArgumentException("ri.fillRect(dst, x, y, w, h, argb)");
 
-                SBRawImage dst = (SBRawImage) a[0];
+                RawImage dst = (RawImage) a[0];
                 int x          = ((Number)a[1]).intValue();
                 int y          = ((Number)a[2]).intValue();
                 int w          = ((Number)a[3]).intValue();
@@ -121,8 +121,8 @@ public final class RendMigrate {
                 if (a.length < 6)
                     throw new IllegalArgumentException("ri.drawImage(dst, img, x, y, w, h)");
 
-                SBRawImage dst = (SBRawImage) a[0];
-                SBRawImage img = (SBRawImage) a[1];
+                RawImage dst = (RawImage) a[0];
+                RawImage img = (RawImage) a[1];
                 int x          = ((Number)a[2]).intValue();
                 int y          = ((Number)a[3]).intValue();
                 int w          = ((Number)a[4]).intValue();

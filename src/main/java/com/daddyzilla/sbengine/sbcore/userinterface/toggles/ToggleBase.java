@@ -2,7 +2,7 @@ package com.daddyzilla.sbengine.sbcore.userinterface.toggles;
 
 import com.daddyzilla.sbengine.sbcore.userinterface.hud.HudElement;
 import com.daddyzilla.sbengine.sbcore.helpers.coreutils.FrameworkUtils;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.services.rendering.cpurendering.graphics2d.SBGraphics2D;
 
 /** Common drawing/behavior for pill-like toggles & buttons. */
 public abstract class ToggleBase implements HudElement {

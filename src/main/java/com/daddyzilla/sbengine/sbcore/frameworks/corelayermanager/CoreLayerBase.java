@@ -1,8 +1,8 @@
 package com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager;
 
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImage;
+import com.daddyzilla.sbengine.sbcore.services.rendering.cpurendering.graphics2d.SBGraphics2D;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -74,8 +74,8 @@ public abstract class CoreLayerBase implements CoreLayerContract {
     @Override public boolean isThumbnailDirty() { return thumbnailDirty; }
     @Override public void markThumbnailDirty() { this.thumbnailDirty = true; }
     @Override public void clearThumbnailDirty() { this.thumbnailDirty = false; }
-    @Override public SBRawImage generateThumbnailRaw(int size) {
-        SBRawImage thumb = new SBRawImage(size, size);
+    @Override public RawImage generateThumbnailRaw(int size) {
+        RawImage thumb = new RawImage(size, size);
         SBGraphics2D g = new SBGraphics2D(thumb);
         CoreCameraContract cam = new CoreCameraStub(0, 0, 1.0f, size, size);
         renderRaw(g, cam);

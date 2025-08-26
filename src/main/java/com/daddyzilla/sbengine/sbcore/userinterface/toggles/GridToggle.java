@@ -1,8 +1,8 @@
 package com.daddyzilla.sbengine.sbcore.userinterface.toggles;
     
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
-
 import java.util.function.Consumer;
+
+import com.daddyzilla.sbengine.sbcore.services.rendering.cpurendering.graphics2d.SBGraphics2D;
 
 /** Show/Hide grid toggle. */
 public final class GridToggle extends ToggleBase {

@@ -5,8 +5,8 @@ import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayerContr
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreRenderable2D;
 import com.daddyzilla.sbengine.sbcore.helpers.coreutils.FrameworkUtils;
 import com.daddyzilla.sbengine.sbcore.helpers.coreutils.FrameworkUtils.PointF;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImage;
+import com.daddyzilla.sbengine.sbcore.services.rendering.cpurendering.graphics2d.SBGraphics2D;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -31,7 +31,7 @@ public final class CoreFreeDrawLayer implements CoreLayerContract {
 
     // --- Storage: sparse chunked canvas (WORLD pixels) ---
     private final int chunkSize;
-    private final Map<Long, SBRawImage> chunks = new ConcurrentHashMap<>();
+    private final Map<Long, RawImage> chunks = new ConcurrentHashMap<>();
 
     // --- Elements (none; paint layer has no CoreRenderable2D children) ---
     private static final List<CoreRenderable2D> NO_ELEMENTS = Collections.emptyList();
@@ -83,7 +83,7 @@ public final class CoreFreeDrawLayer implements CoreLayerContract {
 
         final float zoom = cam.getZoom();
 
-        for (Map.Entry<Long, SBRawImage> e : chunks.entrySet()) {
+        for (Map.Entry<Long, RawImage> e : chunks.entrySet()) {
             long key = e.getKey();
             int cx = FrameworkUtils.unpackX(key);
             int cy = FrameworkUtils.unpackY(key);
@@ -103,10 +103,10 @@ public final class CoreFreeDrawLayer implements CoreLayerContract {
             // Frustum cull in screen space
             if (sx >= screenW || sy >= screenH || (sx + sw) <= 0 || (sy + sh) <= 0) continue;
 
-            SBRawImage img = e.getValue();
+            RawImage img = e.getValue();
 
             // Scale & opacity preparation (we pre-bake both for compatibility)
-            SBRawImage prepared = (sw != img.getWidth() || sh != img.getHeight() || opacity < 0.9999f)
+            RawImage prepared = (sw != img.getWidth() || sh != img.getHeight() || opacity < 0.9999f)
                     ? FrameworkUtils.scaleAndApplyOpacityNN(img, sw, sh, opacity)
                     : img;
 
@@ -121,9 +121,9 @@ public final class CoreFreeDrawLayer implements CoreLayerContract {
 
     // ---------- CoreLayerContract: Thumbnail ----------
     @Override
-    public SBRawImage generateThumbnailRaw(int size) {
+    public RawImage generateThumbnailRaw(int size) {
         if (size <= 0) size = 128;
-        if (chunks.isEmpty()) return new SBRawImage(size, size);
+        if (chunks.isEmpty()) return new RawImage(size, size);
 
         // Bounds in WORLD
         int minCx = Integer.MAX_VALUE, minCy = Integer.MAX_VALUE;
@@ -141,7 +141,7 @@ public final class CoreFreeDrawLayer implements CoreLayerContract {
         int worldH = Math.max(1, worldMaxY - worldMinY);
 
         // Fit into square (nearest-Neighbor sampling)
-        SBRawImage thumb = new SBRawImage(size, size);
+        RawImage thumb = new RawImage(size, size);
         float sx = (float) worldW / size;
         float sy = (float) worldH / size;
         float s  = Math.max(sx, sy);
@@ -173,7 +173,7 @@ public final class CoreFreeDrawLayer implements CoreLayerContract {
         copy.opacity = this.opacity;
         copy.defaultBrushARGB = this.defaultBrushARGB;
 
-        for (Map.Entry<Long, SBRawImage> e : this.chunks.entrySet()) {
+        for (Map.Entry<Long, RawImage> e : this.chunks.entrySet()) {
             copy.chunks.put(e.getKey(), FrameworkUtils.copyImage(e.getValue()));
         }
         copy.thumbDirty = true;
@@ -227,7 +227,7 @@ public final class CoreFreeDrawLayer implements CoreLayerContract {
 
         for (int cy = startCy; cy <= endCy; cy++) {
             for (int cx = startCx; cx <= endCx; cx++) {
-                SBRawImage chunk = getOrCreateChunk(cx, cy);
+                RawImage chunk = getOrCreateChunk(cx, cy);
                 int ox = cx * chunkSize;
                 int oy = cy * chunkSize;
                 stampIntoChunk(chunk, left - ox, top - oy, colorARGB, mask, erase, brushOpacity);
@@ -235,7 +235,7 @@ public final class CoreFreeDrawLayer implements CoreLayerContract {
         }
     }
 
-    private void stampIntoChunk(SBRawImage dst, int lx, int ly, int colorARGB, BrushMask mask, boolean erase, float brushOpacity) {
+    private void stampIntoChunk(RawImage dst, int lx, int ly, int colorARGB, BrushMask mask, boolean erase, float brushOpacity) {
         final int size = mask.size;
         final int w = dst.getWidth();
         final int h = dst.getHeight();
@@ -304,7 +304,7 @@ public final class CoreFreeDrawLayer implements CoreLayerContract {
     private int sampleWorldNearest(int wx, int wy) {
         int cx = FrameworkUtils.floorDiv(wx, chunkSize);
         int cy = FrameworkUtils.floorDiv(wy, chunkSize);
-        SBRawImage chunk = chunks.get(FrameworkUtils.pack2i(cx, cy));
+        RawImage chunk = chunks.get(FrameworkUtils.pack2i(cx, cy));
         if (chunk == null) return 0;
         int lx = wx - cx * chunkSize;
         int ly = wy - cy * chunkSize;
@@ -313,8 +313,8 @@ public final class CoreFreeDrawLayer implements CoreLayerContract {
     }
 
     // ---------- Chunk helpers ----------
-    private SBRawImage getOrCreateChunk(int cx, int cy) {
-        return chunks.computeIfAbsent(FrameworkUtils.pack2i(cx, cy), _ -> new SBRawImage(chunkSize, chunkSize));
+    private RawImage getOrCreateChunk(int cx, int cy) {
+        return chunks.computeIfAbsent(FrameworkUtils.pack2i(cx, cy), _ -> new RawImage(chunkSize, chunkSize));
     }
 
     private int minChunkX() { int m = Integer.MAX_VALUE; for (long k: chunks.keySet()) { int x = FrameworkUtils.unpackX(k); if (x < m) m = x; } return m; }

@@ -7,13 +7,13 @@ import com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.panelman
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayer;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayerManager;
 import com.daddyzilla.sbengine.sbcore.helpers.coreutils.FrameworkUtils;
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImage;
+import com.daddyzilla.sbengine.sbcore.services.rendering.cpurendering.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.services.rendering.sbcolor.systemcolor.ColorObject;
+import com.daddyzilla.sbengine.sbcore.services.rendering.sbcompositor.SB2DCanvas;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayerContract;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SB2DCanvas;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.systemcolor.ColorObject;
 
-import static com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImageAccess.*;
+import static com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImageAccess.*;
 
 import java.util.HashMap;
 import java.util.List;
@@ -53,7 +53,7 @@ public final class VPLayerPanel {
     private final CoreLayerManager layerManager;
     private final VPThumbnailManager thumbService;
 
-    private final Map<CoreLayerContract, SBRawImage> thumbCache = new HashMap<>();
+    private final Map<CoreLayerContract, RawImage> thumbCache = new HashMap<>();
 
     private final PanelListener listener;
 
@@ -65,7 +65,7 @@ public final class VPLayerPanel {
     private HoverPart hoverPart = HoverPart.NONE;
 
     public interface PanelListener {
-        void drawText(SBRawImage dst, int x, int y, String text, int argb);
+        void drawText(RawImage dst, int x, int y, String text, int argb);
         String prompt(String title, String initial);
         boolean confirm(String message);
         void requestRepaint();
@@ -111,7 +111,7 @@ public final class VPLayerPanel {
     }
 
     /** Draw the panel into dst. Call each frame or when {@link #isDirty()} becomes true. */
-    public void draw(SBRawImage dst) {
+    public void draw(RawImage dst) {
         int W = width(dst), H = height(dst);
         if (W != this.width || H != this.height) {
             this.width = W; this.height = H;
@@ -145,7 +145,7 @@ public final class VPLayerPanel {
 
             int thX = rowX + PAD;
             int thY = rowY + (rowH - THUMB) / 2;
-            SBRawImage thumb = thumbCache.get(layer);
+            RawImage thumb = thumbCache.get(layer);
             if (thumb == null) thumb = makePlaceholderRaw(THUMB, THUMB);
             blit(thumb, dst, thX, thY);
 
@@ -268,7 +268,7 @@ public final class VPLayerPanel {
 
     private void requestAllThumbnails() {
         for (CoreLayerContract l : layerManager.getUserLayers()) {
-            SBRawImage c = thumbService.getCached(l);
+            RawImage c = thumbService.getCached(l);
             if (c != null) thumbCache.put(l, c);
             thumbService.request(l);
         }
@@ -325,8 +325,8 @@ public final class VPLayerPanel {
         return HoverPart.NAME;
     }
 
-    private static SBRawImage makePlaceholderRaw(int w, int h) {
-        SBRawImage raw = new SBRawImage(w, h);
+    private static RawImage makePlaceholderRaw(int w, int h) {
+        RawImage raw = new RawImage(w, h);
         for (int yy = 0; yy < h; yy++) {
             for (int xx = 0; xx < w; xx++) {
                 boolean b = (xx == 0 || yy == 0 || xx == w - 1 || yy == h - 1);

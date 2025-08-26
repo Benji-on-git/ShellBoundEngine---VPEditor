@@ -52,7 +52,7 @@
 package com.daddyzilla.sbengine.sbcore.helpers.coreutils;
 
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgeometry.IntRect2D;
+import com.daddyzilla.sbengine.sbcore.services.rendering.sbgeometry.IntRect2D;
 
 public final class WorldScreenUtils {
     private WorldScreenUtils(){}

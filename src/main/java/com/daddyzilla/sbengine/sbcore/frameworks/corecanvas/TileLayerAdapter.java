@@ -61,11 +61,11 @@ package com.daddyzilla.sbengine.sbcore.frameworks.corecanvas;
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayers.CoreTileLayer;
 import com.daddyzilla.sbengine.sbcore.helpers.coreutils.FrameworkUtils;
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImage;
+import com.daddyzilla.sbengine.sbcore.services.rendering.cpurendering.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.services.rendering.sbgeometry.IntRect2D;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayerContract;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreRenderable2D;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgeometry.IntRect2D;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
 import java.util.Collections;
 import java.util.List;
@@ -124,9 +124,9 @@ public final class TileLayerAdapter implements CoreLayerContract {
     }
 
     // --- Thumbnail ---
-    @Override public SBRawImage generateThumbnailRaw(int size) {
+    @Override public RawImage generateThumbnailRaw(int size) {
         // Minimal neutral thumb; you can later render a tiny snapshot if desired.
-        return new SBRawImage(Math.max(1, size), Math.max(1, size));
+        return new RawImage(Math.max(1, size), Math.max(1, size));
     }
     @Override public boolean isThumbnailDirty() { return true; }
     @Override public void markThumbnailDirty() { /* no-op */ }

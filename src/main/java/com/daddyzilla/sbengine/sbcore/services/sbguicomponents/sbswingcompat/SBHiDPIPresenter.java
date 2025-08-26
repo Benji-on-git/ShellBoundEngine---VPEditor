@@ -2,8 +2,8 @@ package com.daddyzilla.sbengine.sbcore.services.sbguicomponents.sbswingcompat;
 
 import javax.swing.*;
 
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBPixelPresenter;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.PixelPresenter;
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImage;
 
 import java.awt.*;
 import java.awt.event.ComponentAdapter;
@@ -16,10 +16,10 @@ import java.awt.image.DataBufferInt;
  * Presents SBRawImage to a window 1:1 in device pixels.
  * All AWT/Swing usage is contained here; the rest of the engine remains AWT-free.
  */
-public final class SBHiDPIPresenter implements SBPixelPresenter {
+public final class SBHiDPIPresenter implements PixelPresenter {
     private JFrame frame;
     private JComponent canvas;
-    private volatile SBRawImage lastFrame;
+    private volatile RawImage lastFrame;
 
     private int logicalW, logicalH;
     private int scaleX = 1, scaleY = 1;
@@ -80,7 +80,7 @@ public final class SBHiDPIPresenter implements SBPixelPresenter {
     }
 
     @Override
-    public void present(SBRawImage frameImg) {
+    public void present(RawImage frameImg) {
         // Called by engine thread after SB2DCanvas.renderNow()
         lastFrame = frameImg;
         if (canvas != null) canvas.repaint();
@@ -113,7 +113,7 @@ public final class SBHiDPIPresenter implements SBPixelPresenter {
     }
 
     private void presentInternal(Graphics2D g2) {
-        final SBRawImage fb = lastFrame;
+        final RawImage fb = lastFrame;
         if (fb == null) return;
 
         // 1) Reset to device pixel space (neutralize HiDPI transform)

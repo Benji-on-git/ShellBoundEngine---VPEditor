@@ -57,7 +57,7 @@
 
 package com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager;
 
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgeometry.IntRect2D;
+import com.daddyzilla.sbengine.sbcore.services.rendering.sbgeometry.IntRect2D;
 
 /**
  * Central utility for world-to-screen and screen-to-world coordinate conversions.

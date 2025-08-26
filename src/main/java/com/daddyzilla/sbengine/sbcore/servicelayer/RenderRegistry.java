@@ -3,11 +3,11 @@ package com.daddyzilla.sbengine.sbcore.servicelayer;
 import java.util.Objects;
 
 import com.daddyzilla.sbengine.sbcore.bridgelayer.AccessManager;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.CompositorRig;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SB2DCanvas;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SBCompositor;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreSceneGraph2D;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.backend.SBCanvasSurface;
+import com.daddyzilla.sbengine.sbcore.services.rendering.sbcompositor.CompositorRig;
+import com.daddyzilla.sbengine.sbcore.services.rendering.sbcompositor.SB2DCanvas;
+import com.daddyzilla.sbengine.sbcore.services.rendering.sbcompositor.SBCompositor;
+import com.daddyzilla.sbengine.sbcore.services.rendering.sbcompositor.backend.SBCanvasSurface;
 
 public final class RenderRegistry {
     private RenderRegistry() {}

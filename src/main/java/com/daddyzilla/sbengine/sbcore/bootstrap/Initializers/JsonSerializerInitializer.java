@@ -64,7 +64,7 @@ package com.daddyzilla.sbengine.sbcore.bootstrap.Initializers;
 
 import com.daddyzilla.sbengine.sbcore.accesspoint.SBAccess;
 import com.daddyzilla.sbengine.sbcore.bridgelayer.AccessManager;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.textstylers.TextElement;
+import com.daddyzilla.sbengine.sbcore.services.rendering.sbtext.textstylers.TextElement;
 import com.daddyzilla.sbengine.sbcore.services.sbtools.serializers.JsonSerializer;
 
 public final class JsonSerializerInitializer {

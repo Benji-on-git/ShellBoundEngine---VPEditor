@@ -1,6 +1,6 @@
 package com.daddyzilla.sbengine.sbcore.userinterface.hud;
 
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.services.rendering.cpurendering.graphics2d.SBGraphics2D;
 
 /** Minimal interface every HUD element implements. */
 public interface HudElement {

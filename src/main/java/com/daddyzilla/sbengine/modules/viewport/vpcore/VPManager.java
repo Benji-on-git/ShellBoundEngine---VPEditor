@@ -1,7 +1,5 @@
 package com.daddyzilla.sbengine.modules.viewport.vpcore;
 
-import static com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImageAccess.*;
-
 import com.daddyzilla.rig.Rig;
 import com.daddyzilla.rig.RigCallbacks;
 import com.daddyzilla.rig.RigWindow;
@@ -19,13 +17,10 @@ import com.daddyzilla.sbengine.modules.viewport.vptoolsystem.EditorToolManager;
 import com.daddyzilla.sbengine.modules.viewport.vpui.viewportcomponents.VPToolPanel;
 import com.daddyzilla.sbengine.modules.viewport.vpui.viewportshell.VPEditorFrame;
 import com.daddyzilla.sbengine.modules.viewport.vpcore.pipelinemanagers.TextManager;
-
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImage;
+import com.daddyzilla.sbengine.sbcore.services.rendering.sbcompositor.SB2DCanvas;
 import com.daddyzilla.sbengine.sbcore.services.sbinput.inputmanagers.InputBindings;
 import com.daddyzilla.sbengine.sbcore.services.sbinput.inputmanagers.InputManager;
-
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SB2DCanvas;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
-
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CameraController;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayerManager;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreRenderable2D;
@@ -37,6 +32,8 @@ import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayerContr
 
 import com.daddyzilla.sbengine.sbcore.assets.AssetPack;
 import com.daddyzilla.sbengine.sbcore.assets.icons.loaders.PngLoader;
+
+import static com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImageAccess.*;
 
 import java.io.File;
 import java.nio.file.Files;
@@ -151,7 +148,7 @@ public class VPManager {
         String abs = "C:\\Users\\benja\\OneDrive\\Desktop\\ShellBound\\ShellBoundEngine\\src\\main\\java\\com\\daddyzilla\\sbengine\\sbcore\\assets\\icons\\ui_actions\\png\\CanvasMode.png";
         String rel = "src/main/java/com/daddyzilla/sbengine/sbcore/assets/icons/ui_actions/png/CanvasMode.png";
         String iconPath = firstExisting(abs, rel);
-        SBRawImage canvasIcon = safeLoadIconFromFile(iconPath); // uses SBPngLoader.load(byte[])
+        RawImage canvasIcon = safeLoadIconFromFile(iconPath); // uses SBPngLoader.load(byte[])
 
         AssetPack pack = new AssetPack();
         if (canvasIcon != null) {
@@ -162,8 +159,8 @@ public class VPManager {
 
         // Typed assets provider for VPEditorFrame (assumes VPEditorFrame only has the Assets ctor)
         VPEditorFrame.Assets assets = new VPEditorFrame.Assets() {
-            @Override public SBRawImage get(String key) {
-                SBRawImage img = pack.getIcon(key);
+            @Override public RawImage get(String key) {
+                RawImage img = pack.getIcon(key);
                 if (img != null) return img;
                 // simple fallback if only one icon exists
                 if ("icons/ui_actions/CanvasMode/FREE".equals(key)) {
@@ -178,7 +175,7 @@ public class VPManager {
             this,
             new VPEditorFrame.RigBridge() {
                 @Override
-                public void drawText(SBRawImage dst, int x, int y, String str, int argb) {
+                public void drawText(RawImage dst, int x, int y, String str, int argb) {
                     text.drawYCentered(dst, x, y, str, text.getDefaultScale(), argb);
                 }
                 @Override public String  prompt(String title, String initial) { return null; }
@@ -400,7 +397,7 @@ public class VPManager {
 
                 renderer.render(state, toolHUD);
 
-                SBRawImage frame = renderer.getFrame();
+                RawImage frame = renderer.getFrame();
                 if (frame != null) {
                     if (editor != null) editor.drawOverlays(frame);
                     Rig.present(hwnd, pixels(frame), width(frame), height(frame));
@@ -496,7 +493,7 @@ public class VPManager {
         return (candidates.length > 0) ? candidates[0] : null;
     }
 
-    private static SBRawImage safeLoadIconFromFile(String path) {
+    private static RawImage safeLoadIconFromFile(String path) {
         try {
             if (path == null) return null;
             byte[] bytes = Files.readAllBytes(Paths.get(path));

@@ -14,9 +14,9 @@
  *  What it provides
  *  ----------------
  *  • Image drawing:
- *      - {@link #drawImageAt(SBGraphics2D, SBRawImage, int, int)}  
+ *      - {@link #drawImageAt(SBGraphics2D, RawImage, int, int)}  
  *        Draws an image at (x,y), trying several candidate method names.  
- *      - {@link #drawImageScaled(SBGraphics2D, SBRawImage, int, int, int, int)}  
+ *      - {@link #drawImageScaled(SBGraphics2D, RawImage, int, int, int, int)}  
  *        Draws an image scaled to a rectangle (x,y,w,h).
  *
  *  • Rounded rectangles:
@@ -55,19 +55,19 @@
 
 package com.daddyzilla.sbengine.sbcore.helpers.coreutils;
 
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
-
 import java.lang.reflect.Method;
+
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImage;
+import com.daddyzilla.sbengine.sbcore.services.rendering.cpurendering.graphics2d.SBGraphics2D;
 
 public final class GraphicsAdapters {
     private GraphicsAdapters(){}
 
-    public static boolean drawImageAt(SBGraphics2D g,SBRawImage img,int x,int y){
+    public static boolean drawImageAt(SBGraphics2D g,RawImage img,int x,int y){
         if (g==null || img==null) return false;
         Class<?> gc=g.getClass();
         if (tryCall(gc,g,"drawImage", new Class<?>[]{img.getClass(),int.class,int.class}, img,x,y)) return true;
-        if (tryCall(gc,g,"drawImage", new Class<?>[]{SBRawImage.class,int.class,int.class}, img,x,y)) return true;
+        if (tryCall(gc,g,"drawImage", new Class<?>[]{RawImage.class,int.class,int.class}, img,x,y)) return true;
         if (tryCall(gc,g,"blit",      new Class<?>[]{img.getClass(),int.class,int.class}, img,x,y)) return true;
         if (tryCall(gc,g,"draw",      new Class<?>[]{img.getClass(),int.class,int.class}, img,x,y)) return true;
         if (tryCall(gc,g,"image",     new Class<?>[]{img.getClass(),int.class,int.class}, img,x,y)) return true;
@@ -75,11 +75,11 @@ public final class GraphicsAdapters {
         return false;
     }
 
-    public static boolean drawImageScaled(SBGraphics2D g,SBRawImage img,int x,int y,int w,int h){
+    public static boolean drawImageScaled(SBGraphics2D g,RawImage img,int x,int y,int w,int h){
         if (g==null || img==null) return false;
         Class<?> gc=g.getClass();
         if (tryCall(gc,g,"drawImage", new Class<?>[]{img.getClass(),int.class,int.class,int.class,int.class}, img,x,y,w,h)) return true;
-        if (tryCall(gc,g,"drawImage", new Class<?>[]{SBRawImage.class,int.class,int.class,int.class,int.class}, img,x,y,w,h)) return true;
+        if (tryCall(gc,g,"drawImage", new Class<?>[]{RawImage.class,int.class,int.class,int.class,int.class}, img,x,y,w,h)) return true;
         if (tryCall(gc,g,"blit",      new Class<?>[]{img.getClass(),int.class,int.class,int.class,int.class}, img,x,y,w,h)) return true;
         if (tryCall(gc,g,"draw",      new Class<?>[]{img.getClass(),int.class,int.class,int.class,int.class}, img,x,y,w,h)) return true;
         if (tryCall(gc,g,"putImage",  new Class<?>[]{img.getClass(),int.class,int.class,int.class,int.class}, img,x,y,w,h)) return true;

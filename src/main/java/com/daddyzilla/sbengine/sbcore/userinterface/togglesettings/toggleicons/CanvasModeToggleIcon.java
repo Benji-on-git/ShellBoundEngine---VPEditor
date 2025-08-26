@@ -2,9 +2,9 @@ package com.daddyzilla.sbengine.sbcore.userinterface.togglesettings.toggleicons;
 
 import com.daddyzilla.sbengine.sbcore.frameworks.corecanvas.CanvasMode;
 import com.daddyzilla.sbengine.sbcore.helpers.coreutils.FrameworkUtils;
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImage;
+import com.daddyzilla.sbengine.sbcore.services.rendering.cpurendering.graphics2d.SBGraphics2D;
 import com.daddyzilla.sbengine.sbcore.userinterface.toggles.ToggleBase;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
 import java.util.function.Consumer;
 
@@ -14,15 +14,15 @@ public final class CanvasModeToggleIcon extends ToggleBase {
     private CanvasMode mode = CanvasMode.TILED;
     private final Consumer<CanvasMode> onChange;
 
-    private final SBRawImage iconTiled;    // expected PNG already loaded as SBRawImage
-    private final SBRawImage iconFree;     // expected PNG already loaded as SBRawImage
+    private final RawImage iconTiled;    // expected PNG already loaded as SBRawImage
+    private final RawImage iconFree;     // expected PNG already loaded as SBRawImage
 
     private int iconPad = 6;               // inner padding around icon (px)
     private boolean allowUpscale = false;  // set true if you want icons to scale up to fill
 
     public CanvasModeToggleIcon(CanvasMode initial,
-                                SBRawImage iconTiled,
-                                SBRawImage iconFree,
+                                RawImage iconTiled,
+                                RawImage iconFree,
                                 Consumer<CanvasMode> onChange) {
         this.mode = (initial != null ? initial : CanvasMode.TILED);
         this.iconTiled = iconTiled;
@@ -47,7 +47,7 @@ public final class CanvasModeToggleIcon extends ToggleBase {
         FrameworkUtils.drawRoundRect(g, x, y, w, h, corner, corner);
 
         // choose icon
-        SBRawImage icon = (mode == CanvasMode.TILED) ? iconTiled : iconFree;
+        RawImage icon = (mode == CanvasMode.TILED) ? iconTiled : iconFree;
         if (icon != null) {
             drawIconCentered(g, icon);
         } else {
@@ -57,7 +57,7 @@ public final class CanvasModeToggleIcon extends ToggleBase {
         }
     }
 
-    private void drawIconCentered(SBGraphics2D g, SBRawImage icon) {
+    private void drawIconCentered(SBGraphics2D g, RawImage icon) {
         int iw = icon.getWidth();
         int ih = icon.getHeight();
         if (iw <= 0 || ih <= 0) return;
@@ -84,7 +84,7 @@ public final class CanvasModeToggleIcon extends ToggleBase {
             FrameworkUtils.drawImageAt(g, icon, dx, dy);
         } else {
             // scale with NN (fast & consistent with your utils)
-            SBRawImage scaled = FrameworkUtils.scaleImageNN(icon, dw, dh);
+            RawImage scaled = FrameworkUtils.scaleImageNN(icon, dw, dh);
             if (!FrameworkUtils.drawImageAt(g, scaled, dx, dy)) {
                 FrameworkUtils.drawImageScaled(g, scaled, dx, dy, dw, dh);
             }

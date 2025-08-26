@@ -15,7 +15,7 @@
  *  Features
  *  --------
  *  • Background chrome:
- *      - {@link #drawBarBackground(SBRawImage, int, int, int, int, int, int, int)}
+ *      - {@link #drawBarBackground(RawImage, int, int, int, int, int, int, int)}
  *        Renders rounded bar background with stroke + fill.
  *
  *  • Layout:
@@ -24,7 +24,7 @@
  *        preferred width, min/max clamps, and gaps.
  *
  *  • Drawing:
- *      - {@link #drawToggles(SBRawImage, List)}
+ *      - {@link #drawToggles(RawImage, List)}
  *        Iterates and calls each toggle’s `draw(SBGraphics2D)`.
  *
  *  • Mouse routing:
@@ -69,11 +69,11 @@
 
 package com.daddyzilla.sbengine.sbcore.helpers.coreutils;
 
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
-
 import java.lang.reflect.Method;
 import java.util.List;
+
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImage;
+import com.daddyzilla.sbengine.sbcore.services.rendering.cpurendering.graphics2d.SBGraphics2D;
 
 /**
  * Helper utilities for HudBar:
@@ -104,7 +104,7 @@ public final class HudBarUtils {
      * Chrome (background)
      * ========================= */
 
-    public static void drawBarBackground(SBRawImage dst, int x, int y, int w, int h,
+    public static void drawBarBackground(RawImage dst, int x, int y, int w, int h,
                                          int bgARGB, int strokeARGB, int cornerRadius) {
         SBGraphics2D g = new SBGraphics2D(dst);
         g.setColor(bgARGB);
@@ -146,7 +146,7 @@ public final class HudBarUtils {
      * ========================= */
 
     /** Draw each toggle into the given destination image. */
-    public static void drawToggles(SBRawImage dst, List<?> toggles) {
+    public static void drawToggles(RawImage dst, List<?> toggles) {
         SBGraphics2D g = new SBGraphics2D(dst);
         for (Object t : toggles) {
             invoke(t, "draw", new Class<?>[]{SBGraphics2D.class}, g);

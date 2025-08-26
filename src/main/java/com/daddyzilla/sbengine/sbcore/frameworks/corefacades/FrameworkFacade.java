@@ -30,8 +30,8 @@
  *      - {@link #removeLayer(CoreRenderable2D, CoreLayerContract)}
  *
  *  • Image utilities:
- *      - {@link #scaleImageNN(SBRawImage, int, int)} (nearest-neighbor scaling)
- *      - {@link #applyOpacity(SBRawImage, float)} (alpha modulation)
+ *      - {@link #scaleImageNN(RawImage, int, int)} (nearest-neighbor scaling)
+ *      - {@link #applyOpacity(RawImage, float)} (alpha modulation)
  *
  *  Nested Types
  *  ------------
@@ -61,9 +61,9 @@ package com.daddyzilla.sbengine.sbcore.frameworks.corefacades;
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayerContract;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreRenderable2D;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgeometry.IntRect2D;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImage;
+import com.daddyzilla.sbengine.sbcore.services.rendering.cpurendering.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.services.rendering.sbgeometry.IntRect2D;
 
 public interface FrameworkFacade {
     /* World/Screen */
@@ -83,6 +83,6 @@ public interface FrameworkFacade {
     boolean removeLayer(CoreRenderable2D container, CoreLayerContract layer);
 
     /* Images (commonly used ops) */
-    SBRawImage scaleImageNN(SBRawImage src, int newW, int newH);
-    SBRawImage applyOpacity(SBRawImage src, float opacity);
+    RawImage scaleImageNN(RawImage src, int newW, int newH);
+    RawImage applyOpacity(RawImage src, float opacity);
 }

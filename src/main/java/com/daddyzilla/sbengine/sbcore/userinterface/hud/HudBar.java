@@ -1,7 +1,7 @@
 package com.daddyzilla.sbengine.sbcore.userinterface.hud;
 
 import com.daddyzilla.sbengine.sbcore.helpers.coreutils.HudBarUtils;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImage;
 import com.daddyzilla.sbengine.sbcore.userinterface.toggles.ToggleBase;
 
 import java.util.ArrayList;
@@ -82,7 +82,7 @@ public final class HudBar {
     }
 
     /** Draw the HUD bar and its toggles into the given backbuffer. */
-    public void draw(SBRawImage dst) {
+    public void draw(RawImage dst) {
         if (dst == null) return;
 
         // chrome background

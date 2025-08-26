@@ -5,8 +5,8 @@ import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraImp
 import com.daddyzilla.sbengine.modules.viewport.vpsettings.grid.GridConfig;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayerContract;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreRenderable2D;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImage;
+import com.daddyzilla.sbengine.sbcore.services.rendering.cpurendering.graphics2d.SBGraphics2D;
 
 import java.util.Collections;
 import java.util.List;
@@ -49,9 +49,9 @@ public final class GridLayer implements CoreLayerContract {
 
     /* ===== Thumbnails ===== */
     @Override
-    public SBRawImage generateThumbnailRaw(int size) {
+    public RawImage generateThumbnailRaw(int size) {
         int s = Math.max(1, size);
-        SBRawImage img = new SBRawImage(s, s, backgroundARGB);
+        RawImage img = new RawImage(s, s, backgroundARGB);
         SBGraphics2D g = img.createGraphics();
 
         CoreCameraContract cam = new CoreCameraImpl();

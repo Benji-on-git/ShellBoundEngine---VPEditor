@@ -52,7 +52,7 @@ import com.daddyzilla.sbengine.sbcore.frameworks.coreinterfaces.StatelessFacade;
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
 import com.daddyzilla.sbengine.sbcore.helpers.coreutils.WorldScreenUtils;
 import com.daddyzilla.sbengine.sbcore.helpers.coreutils.WorldSpaceUtils;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgeometry.IntRect2D;
+import com.daddyzilla.sbengine.sbcore.services.rendering.sbgeometry.IntRect2D;
 
 public final class StatelessFacadeImpl implements StatelessFacade {
     @Override

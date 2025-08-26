@@ -91,12 +91,12 @@ package com.daddyzilla.sbengine.sbcore.helpers.coreutils;
 
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayers.CoreTileLayer;
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImage;
+import com.daddyzilla.sbengine.sbcore.services.rendering.cpurendering.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.services.rendering.sbgeometry.IntRect2D;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayerContract;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreRenderable2D;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreSceneGraph2D;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgeometry.IntRect2D;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
 import java.util.List;
 import java.util.Map;
@@ -199,16 +199,16 @@ public final class FrameworkUtils {
     public static int unpackY(long k){ return MathPackUtils.unpackY(k); }
 
     /* ---------- Image helpers ---------- */
-    public static SBRawImage scaleImageNN(SBRawImage s,int nw,int nh){ return ImageUtils.scaleImageNN(s,nw,nh); }
-    public static SBRawImage applyOpacity(SBRawImage s,float op){ return ImageUtils.applyOpacity(s,op); }
-    public static SBRawImage scaleAndApplyOpacityNN(SBRawImage s,int nw,int nh,float op){ return ImageUtils.scaleAndApplyOpacityNN(s,nw,nh,op); }
-    public static SBRawImage copyImage(SBRawImage s){ return ImageUtils.copyImage(s); }
-    public static int readARGB(SBRawImage img,int x,int y){ return ImageUtils.readARGB(img,x,y); }
-    public static void writeARGB(SBRawImage img,int x,int y,int argb){ ImageUtils.writeARGB(img,x,y,argb); }
+    public static RawImage scaleImageNN(RawImage s,int nw,int nh){ return ImageUtils.scaleImageNN(s,nw,nh); }
+    public static RawImage applyOpacity(RawImage s,float op){ return ImageUtils.applyOpacity(s,op); }
+    public static RawImage scaleAndApplyOpacityNN(RawImage s,int nw,int nh,float op){ return ImageUtils.scaleAndApplyOpacityNN(s,nw,nh,op); }
+    public static RawImage copyImage(RawImage s){ return ImageUtils.copyImage(s); }
+    public static int readARGB(RawImage img,int x,int y){ return ImageUtils.readARGB(img,x,y); }
+    public static void writeARGB(RawImage img,int x,int y,int argb){ ImageUtils.writeARGB(img,x,y,argb); }
 
     /* ---------- SBGraphics2D adapters ---------- */
-    public static boolean drawImageAt(SBGraphics2D g,SBRawImage i,int x,int y){ return GraphicsAdapters.drawImageAt(g,i,x,y); }
-    public static boolean drawImageScaled(SBGraphics2D g,SBRawImage i,int x,int y,int w,int h){ return GraphicsAdapters.drawImageScaled(g,i,x,y,w,h); }
+    public static boolean drawImageAt(SBGraphics2D g,RawImage i,int x,int y){ return GraphicsAdapters.drawImageAt(g,i,x,y); }
+    public static boolean drawImageScaled(SBGraphics2D g,RawImage i,int x,int y,int w,int h){ return GraphicsAdapters.drawImageScaled(g,i,x,y,w,h); }
     public static boolean fillRoundRect(SBGraphics2D g,int x,int y,int w,int h,int aw,int ah){ return GraphicsAdapters.fillRoundRect(g,x,y,w,h,aw,ah); }
     public static boolean drawRoundRect(SBGraphics2D g,int x,int y,int w,int h,int aw,int ah){ return GraphicsAdapters.drawRoundRect(g,x,y,w,h,aw,ah); }
     public static boolean drawString(SBGraphics2D g,String t,int x,int y){ return GraphicsAdapters.drawString(g,t,x,y); }

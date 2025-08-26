@@ -3,8 +3,8 @@ package com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager;
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraImpl;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayers.CoreTileLayer;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImage;
+import com.daddyzilla.sbengine.sbcore.services.rendering.cpurendering.graphics2d.SBGraphics2D;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -52,11 +52,11 @@ public class CoreLayer implements CoreLayerContract {
     }
 
     @Override
-    public SBRawImage generateThumbnailRaw(int size) {
+    public RawImage generateThumbnailRaw(int size) {
         final int s = Math.max(1, size);
         final int thumbBG = ((backgroundARGB >>> 24) == 0) ? DEFAULT_THUMB_BG : backgroundARGB;
 
-        SBRawImage img = new SBRawImage(s, s, thumbBG);
+        RawImage img = new RawImage(s, s, thumbBG);
         SBGraphics2D g = img.createGraphics();
 
         g.setBlendMode(SBGraphics2D.BlendMode.OVERWRITE)

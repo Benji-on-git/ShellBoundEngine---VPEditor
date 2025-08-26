@@ -2,7 +2,7 @@ package com.daddyzilla.sbengine.modules.viewport.vpoverlays.world.layer;
 
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayer;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.services.rendering.cpurendering.graphics2d.SBGraphics2D;
 
 /**
  * Thin wrapper around DefaultVPLayer configured as the top editable layer.

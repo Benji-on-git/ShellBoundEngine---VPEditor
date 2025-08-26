@@ -18,7 +18,7 @@
  *   - Backed by a simple {@code Map<String, SBRawImage>}.
  *   - Keys are arbitrary identifiers (e.g., "ui.canvas.tiled", 
  *     "toolbar.brush", "file.save").
- *   - Values are {@link SBRawImage} objects (raw pixel data).
+ *   - Values are {@link RawImage} objects (raw pixel data).
  *
  * METHODS
  *   - {@code addIcon(key, img)}: Registers or replaces an asset.
@@ -36,23 +36,23 @@
  */
 package com.daddyzilla.sbengine.sbcore.assets;
 
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
-
 import java.util.HashMap;
 import java.util.Map;
 
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImage;
+
 /** Minimal AWT-free asset pack for icons/images. */
 public final class AssetPack {
-    private final Map<String, SBRawImage> icons = new HashMap<>();
+    private final Map<String, RawImage> icons = new HashMap<>();
 
     /** Add/replace an icon by key. Keys are arbitrary (e.g., "ui.canvas.tiled"). */
-    public AssetPack addIcon(String key, SBRawImage img) {
+    public AssetPack addIcon(String key, RawImage img) {
         if (key != null && img != null) icons.put(key, img);
         return this;
     }
 
     /** Get an icon by key; may return null if missing. */
-    public SBRawImage getIcon(String key) {
+    public RawImage getIcon(String key) {
         return icons.get(key);
     }
 

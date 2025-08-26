@@ -2,10 +2,10 @@ package com.daddyzilla.sbengine.modules.viewport.vpcore.pipelinemanagers;
 
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreRenderable2D;
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImage;
+import com.daddyzilla.sbengine.sbcore.services.rendering.cpurendering.graphics2d.SBGraphics2D;
 import com.daddyzilla.sbengine.modules.viewport.vptoolsystem.EditorToolManager;
 import com.daddyzilla.sbengine.sbcore.accesspoint.SBAccess;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
 
 /**
  * Stateless pipeline that performs the actual drawing.
@@ -43,7 +43,7 @@ public class CanvasRenderPipeline {
      * @param settings    Rendering settings (interpolation modes etc).
      * @param clip        Optional dirty rect in framebuffer space (nullable).
      */
-    public void renderTo(SBRawImage framebuffer,
+    public void renderTo(RawImage framebuffer,
                          CoreCameraContract camera,
                          Object scene,
                          CoreRenderable2D[] overlays,
@@ -90,7 +90,7 @@ public class CanvasRenderPipeline {
     }
 
     /** Backward-compatible overload: full redraw (no clip). */
-    public void renderTo(SBRawImage framebuffer,
+    public void renderTo(RawImage framebuffer,
                          CoreCameraContract camera,
                          Object scene,
                          CoreRenderable2D[] overlays,

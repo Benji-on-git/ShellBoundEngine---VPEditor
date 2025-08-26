@@ -1,7 +1,7 @@
 package com.daddyzilla.sbengine.modules.viewport.vpui.viewportshell;
 
 import com.daddyzilla.sbengine.modules.viewport.vpcore.VPManager;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImage;
 
 import java.util.Objects;
 
@@ -24,7 +24,7 @@ public final class VPEditorFrame {
 
     // Bridge provided by the viewport for text & repaint hooks
     public interface RigBridge {
-        void    drawText(SBRawImage dst, int x, int y, String str, int argb);
+        void    drawText(RawImage dst, int x, int y, String str, int argb);
         String  prompt(String title, String initial);
         boolean confirm(String message);
         void    requestRepaint();
@@ -32,7 +32,7 @@ public final class VPEditorFrame {
 
     // Lightweight asset resolver for icons/images (key -> image)
     public interface Assets {
-        SBRawImage get(String key);
+        RawImage get(String key);
     }
 
     private final VPManager manager;
@@ -57,7 +57,7 @@ public final class VPEditorFrame {
     }
 
     /** Draw all overlays into the provided backbuffer. */
-    public void drawOverlays(SBRawImage dst) {
+    public void drawOverlays(RawImage dst) {
         if (dst == null) return;
 
         // Example: label current canvas mode

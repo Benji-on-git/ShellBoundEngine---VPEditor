@@ -8,7 +8,7 @@
  *
  * PURPOSE
  *   - Load PNG images directly from a raw byte[] without using java.io or AWT.
- *   - Produces an {@link SBRawImage} with ARGB pixels (straight alpha).
+ *   - Produces an {@link RawImage} with ARGB pixels (straight alpha).
  *
  * SUPPORTED FEATURES
  *   - Bit depth: 8-bit only.
@@ -39,12 +39,12 @@
 
 package com.daddyzilla.sbengine.sbcore.assets.icons.loaders;
 
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
-
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.zip.CRC32;
 import java.util.zip.Inflater;
+
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImage;
 
 /**
  * Tiny, dependency-free PNG loader for SBEngine.
@@ -69,7 +69,7 @@ public final class PngLoader {
     // ---- Public API -------------------------------------------------------------
 
     /** Decode a PNG from a byte array into an SBRawImage (ARGB). */
-    public static SBRawImage load(byte[] pngBytes) {
+    public static RawImage load(byte[] pngBytes) {
         if (pngBytes == null || pngBytes.length < 8) throw new PngException("Empty or invalid PNG data");
         DataInput di = new DataInput(pngBytes);
 
@@ -125,7 +125,7 @@ public final class PngLoader {
         // Convert to ARGB
         int[] argb = toARGB(recon, header, plte, trns);
 
-        SBRawImage out = new SBRawImage(header.width, header.height);
+        RawImage out = new RawImage(header.width, header.height);
         System.arraycopy(argb, 0, out.getPixels(), 0, argb.length);
         return out;
     }

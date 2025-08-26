@@ -6,8 +6,8 @@ import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayerContr
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreRenderable2D;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreSceneGraph2D;
 import com.daddyzilla.sbengine.sbcore.helpers.coreutils.FrameworkUtils;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImage;
+import com.daddyzilla.sbengine.sbcore.services.rendering.cpurendering.graphics2d.SBGraphics2D;
 
 /** OpenGL back-end – software fallback until GL path is implemented. */
 public class LWJGLRenderer implements RenderPass {
@@ -22,7 +22,7 @@ public class LWJGLRenderer implements RenderPass {
         if (st == null) return;
 
         // Backbuffer from state
-        final SBRawImage dst = st.getBackbuffer();
+        final RawImage dst = st.getBackbuffer();
         if (dst == null) return;
 
         // Wrap in G2D
@@ -50,7 +50,7 @@ public class LWJGLRenderer implements RenderPass {
 
         if (st == null || overlays == null || overlays.length == 0) return;
 
-        final SBRawImage dst = st.getBackbuffer();
+        final RawImage dst = st.getBackbuffer();
         final CoreCameraContract cam = st.getCamera();
         if (dst == null || cam == null) return;
 

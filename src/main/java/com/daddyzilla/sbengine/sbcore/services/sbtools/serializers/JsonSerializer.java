@@ -5,8 +5,8 @@ import com.daddyzilla.sbengine.sbcore.accesspoint.SBAccess;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sbdata.sbjsondata.SBJsonObjectData;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbjsonlogic.SBJsonArrayLogic;
 import com.daddyzilla.sbengine.sbcore.componentlayer.sblogic.sbjsonlogic.SBJsonObjectLogic;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.textstylers.TextElement;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.textstylers.TextStyleFormatting;
+import com.daddyzilla.sbengine.sbcore.services.rendering.sbtext.textstylers.TextElement;
+import com.daddyzilla.sbengine.sbcore.services.rendering.sbtext.textstylers.TextStyleFormatting;
 
 /**
  * ============================================================

@@ -83,14 +83,12 @@ import com.daddyzilla.sbengine.sbcore.bridgelayer.AccessManager;
 import com.daddyzilla.sbengine.sbcore.servicelayer.RenderRegistry;
 import com.daddyzilla.sbengine.sbcore.servicelayer.ImageRegistry;
 import com.daddyzilla.sbengine.sbcore.servicelayer.helpers.HelperRegistry;
-
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.CompositorRig;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SBCompositorContext;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.backend.SBCanvasSurface;
-
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.fontsetlist.BitmapSet;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbtext.textrenderer.TextRenderer;
+import com.daddyzilla.sbengine.sbcore.services.rendering.cpurendering.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.services.rendering.sbcompositor.CompositorRig;
+import com.daddyzilla.sbengine.sbcore.services.rendering.sbcompositor.SBCompositorContext;
+import com.daddyzilla.sbengine.sbcore.services.rendering.sbcompositor.backend.SBCanvasSurface;
+import com.daddyzilla.sbengine.sbcore.services.rendering.sbtext.fontsetlist.BitmapSet;
+import com.daddyzilla.sbengine.sbcore.services.rendering.sbtext.textrenderer.TextRenderer;
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraImpl;
 
@@ -163,7 +161,7 @@ public final class RenderingInitializer {
 
                 rig.compositor.render(ctx);
                 if (rig.canvas != null) {
-                    com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage frame =
+                    com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImage frame =
                         rig.canvas.getFrame();
                     if (frame != null) s.present(frame);
                 }

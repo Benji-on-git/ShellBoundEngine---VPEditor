@@ -5,11 +5,10 @@ import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayer;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayermanager.CoreLayerContract;
 import com.daddyzilla.sbengine.sbcore.frameworks.corecameramanager.CoreCameraContract;
 import com.daddyzilla.sbengine.sbcore.frameworks.corelayers.CoreTileLayer;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbcompositor.SB2DCanvas;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgeometry.IntRect2D;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.core.SBRawImage;
-import com.daddyzilla.sbengine.sbcore.services.sbrenderingutils.sbgraphics.graphics2d.SBGraphics2D;
-
+import com.daddyzilla.sbengine.sbcore.services.rendering.core.RawImage;
+import com.daddyzilla.sbengine.sbcore.services.rendering.cpurendering.graphics2d.SBGraphics2D;
+import com.daddyzilla.sbengine.sbcore.services.rendering.sbcompositor.SB2DCanvas;
+import com.daddyzilla.sbengine.sbcore.services.rendering.sbgeometry.IntRect2D;
 
 import java.util.Objects;
 import java.util.Map;
@@ -24,7 +23,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class VPThumbnailManager {
 
     public interface Listener {
-        void onThumbnailUpdated(CoreLayerContract layer, SBRawImage image);
+        void onThumbnailUpdated(CoreLayerContract layer, RawImage image);
     }
 
     @SuppressWarnings("unused")
@@ -33,7 +32,7 @@ public final class VPThumbnailManager {
     private final CoreCameraContract thumbCamera; // API compat
     private final int thumbPx; // fixed output size
 
-    private final Map<CoreLayerContract, SBRawImage> cache = new ConcurrentHashMap<>();
+    private final Map<CoreLayerContract, RawImage> cache = new ConcurrentHashMap<>();
     private volatile Listener listener;
 
     private static final int DEFAULT_THUMB_BG = 0xFF3C3C3C;
@@ -65,7 +64,7 @@ public final class VPThumbnailManager {
     public void refreshNow(CoreLayerContract layer) {
         if (layer == null || layer.isSystemLayer()) return;
 
-        SBRawImage img = render(layer);
+        RawImage img = render(layer);
         cache.put(layer, img);
         layer.clearThumbnailDirty();
         Listener l = this.listener;
@@ -77,12 +76,12 @@ public final class VPThumbnailManager {
         for (CoreLayerContract l : layers) refreshNow(l);
     }
 
-    public SBRawImage getCached(CoreLayerContract layer) { return cache.get(layer); }
+    public RawImage getCached(CoreLayerContract layer) { return cache.get(layer); }
 
     public void drop(CoreLayerContract layer) { cache.remove(layer); }
 
     /** Render a fixed-size thumbnail; camera frames full content + 5-grid padding. */
-    private SBRawImage render(CoreLayerContract layer) {
+    private RawImage render(CoreLayerContract layer) {
         final int s = thumbPx;
 
         int bg = DEFAULT_THUMB_BG;
@@ -91,7 +90,7 @@ public final class VPThumbnailManager {
             if (((argb >>> 24) & 0xFF) != 0) bg = argb;
         }
 
-        SBRawImage img = new SBRawImage(s, s, bg);
+        RawImage img = new RawImage(s, s, bg);
         SBGraphics2D g = img.createGraphics();
 
         ThumbnailCamera cam = new ThumbnailCamera();
